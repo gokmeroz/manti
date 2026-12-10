@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "note": "Transcribed from the owner's photograph of the PSP screen. It was not re-executed by the agent. null means unmeasured, not zero.",
+  "date": "2026-12-09",
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": "6.60 PRO-B (revision unverified)",
+  "firmware_reported": "0x06060010",
+  "benchmark": "MantiBench v0.1",
+  "source_commit": "e2752a2",
+  "source_sha256": {
+    "main.c": "704202bc69fa034a2976e8a0f1ef1147dba5d29a48e80e05393c3c80b6211668",
+    "Makefile": "316e3a387b85ae619433bcaf32a22886719e1906e4c32341b89fe44caab4087d"
+  },
+  "executable_sha256": "5fa07384818f5155b9ec5ca395371f6e871ee1304838b84664f6c9a12a513b33",
+  "toolchain_image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "compiler": "psp-gcc (GCC) 15.2.0",
+  "cflags": "-O2 -G0 -Wall -Wextra -fno-fast-math -ffp-contract=off",
+  "cpu_mhz": 222,
+  "bus_mhz": 111,
+  "ram_allocatable_mib_lower_bound": 50.0,
+  "largest_block_mib_lower_bound": 49.75,
+  "dot": {
+    "vector_len": 1024,
+    "reps": 4096,
+    "flops_per_mac": 2,
+    "trials": 1,
+    "scalar_nominal_mflops": 50.09,
+    "vfpu_nominal_mflops": 70.14,
+    "speedup": 1.40,
+    "check": "PASS",
+    "displayed_values": [-0.35938, -0.35938],
+    "exact_reference": -0.359375
+  },
+  "storage_read_mib_s": null,
+  "storage_error": "0x80010002",
+  "storage_attempted_path": "ms0:/PSP/GAME/MantiBench/read-test.bin",
+  "microphone": {"status": "pending"}
+}

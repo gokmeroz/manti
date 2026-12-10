@@ -1,11 +1,56 @@
-# MantiBench v0.1 (source preview)
+# MantiBench
 
-Requires PSPDEV/PSPSDK, GNU make, and a PSP that can run homebrew. This source has not been cross-compiled or tested on a PSP in the authoring environment. It makes no firmware changes. It uses a small libc heap, probes user-partition RAM, reads a separate test file, times a hot-cache FP32 dot product and compares a scalar and VFPU implementation, and samples the microphone without saving audio. It does not change CPU clocks. RAM estimates exclude memory already occupied by this application and are rounded down. The dot-product rate is a kernel microbenchmark, not model inference speed. Microphone gain and supported sample rate must be checked on real hardware.
+Phase 0 hardware diagnostics for Mantı on a physical PSP. It probes user RAM, sequential
+Memory Stick read throughput, a scalar vs VFPU FP32 dot product and the microphone.
 
-1. Install PSPDEV: https://pspdev.github.io/installation/macos.html
-2. Run `make` in this directory. If the large-memory build fails to launch, build `make clean && make PSP_LARGE_MEMORY=0` and record this difference.
-3. Create a fresh `PSP/GAME/MantiBench` directory on the Memory Stick and copy the built `EBOOT.PBP` there. Do not overwrite any existing folder without inspecting it.
-4. Create a 128 MiB file called `read-test.bin` in the same folder using the Mac command in the chat or `dd if=/dev/urandom of=read-test.bin bs=1m count=128` in the fresh folder. Do not point `of` to a raw disk or any existing file.
-5. Eject the PSP, launch MantiBench in Game > Memory Stick. Photograph the output. Follow the prompts for quiet and speech tests. Press X to exit. Delete only the newly created `read-test.bin` if desired.
+MantiBench is **read-only** towards the Memory Stick (it never writes files). It never changes
+CPU/bus clocks, and it never touches `flash0:` or `flash1:`. Microphone audio is analysed in memory and never saved.
 
-If the app fails to launch, check current firmware/homebrew support rather than installing new firmware blindly. If any probe fails, report the error code. A first-run storage test is an approximate application-level sequential read measurement; repeat after a restart to reduce caching effects.
+## Versions
+
+| Version | Source | EBOOT.PBP SHA-256 | Status |
+|---|---|---|---|
+| v0.1 | git commit `e2752a2` (`main.c` `704202bc…`, `Makefile` `316e3a38…`) | `5fa07384818f5155b9ec5ca395371f6e871ee1304838b84664f6c9a12a513b33` | Ran on PSP-3006; storage failed `0x80010002` |
+| v0.2 | this directory | `3d4f8616b4d0b3572fb5dfef9e4c3497cdc7a0f655252fbbd935eb37dbc9dce2` | Cross-built; **hardware run pending** |
+
+The v0.1 hash reproduces exactly from the committed source with the pinned image below.
+
+## Build (Apple Silicon or x86 host, Docker)
+
+```bash
+cd apps/mantibench
+IMG=pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945
+docker run --rm --platform linux/amd64 -v "$PWD:/source" -w /source "$IMG" sh -c 'make clean && make'
+shasum -a 256 EBOOT.PBP
+xxd -l 16 EBOOT.PBP   # must start 00 50 42 50
+```
+
+The image contains `psp-gcc (GCC) 15.2.0`. The flags are `-O2 -G0 -Wall -Wextra -fno-fast-math -ffp-contract=off` and `PSP_FW_VERSION=660`.
+`PSP_LARGE_MEMORY=1` makes the build write `MEMSIZE=1` into PARAM.SFO (verified in the v0.1 binary), and `build.mak` then warns
+that the flag is unnecessary above FW 3.90. The flag is kept so v0.2 matches the configuration that is known to work.
+
+Host unit tests for the portable helpers (ASan + UBSan):
+
+```bash
+make -C apps/mantibench/tests check
+```
+
+## Layout
+
+- `src/main.c`: PSP program (PSPSDK)
+- `src/benchcore.[ch]`: portable helpers (path candidates, unit maths, median, references). They use no PSP headers.
+- `tests/`: host tests for `benchcore`
+
+## Storage fixture
+
+The storage test requires `readtest.bin`, exactly 67,108,864 bytes (64 MiB), in the app directory.
+It tries these paths in order and prints the return code for each one:
+
+1. `<directory of argv[0]>/readtest.bin`, only if the directory is exactly `ms0:/PSP/GAME/<one dir>/` or `ef0:/…`
+2. `ms0:/PSP/GAME/MantiBench/readtest.bin`
+3. `ms0:/PSP/GAME/MantiBench/read-test.bin`: the name v0.1 opened. It is diagnostic only and must also be exactly 64 MiB.
+
+It then runs three sequential read trials with a 256 KiB aligned buffer and reports MiB/s = bytes / (2^20 × s)
+for each trial, plus the median. Trial 1 is labelled "first read this boot; cache unverified". It is not claimed to be a cold read.
+
+See `docs/deployment-psp.md` for deployment.
