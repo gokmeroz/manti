@@ -10,3 +10,4 @@
 /apps/mantibench/src/*.o
 /apps/mantibench/tests/test_benchcore
 /apps/mantibench/tests/test_benchcore.dSYM/
+/docs/roadmap
