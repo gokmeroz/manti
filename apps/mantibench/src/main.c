@@ -136,13 +136,22 @@ static read_result read_trial(const char *path) {
     if (fd < 0) { res.status = BC_IO_OPEN_FAILED; res.rc = fd; return res; }
 
     uint64_t t0 = sceKernelGetSystemTimeWide();
-    for (;;) {
-        int r = sceIoRead(fd, iobuf, IOBUF);
+    while (res.bytes < BC_FIXTURE_BYTES) {
+        unsigned remaining = BC_FIXTURE_BYTES - (unsigned)res.bytes;
+        unsigned request = remaining < IOBUF ? remaining : IOBUF;
+        int r = sceIoRead(fd, iobuf, request);
         if (r < 0) { res.status = BC_IO_READ_ERROR; res.rc = r; break; }
         if (r == 0) break;
         res.bytes += (unsigned)r;
     }
     uint64_t t1 = sceKernelGetSystemTimeWide();
+    if (res.status == BC_IO_OK && res.bytes == BC_FIXTURE_BYTES) {
+        int eof = sceIoRead(fd, iobuf, 1);
+        if (eof != 0) {
+            res.status = eof < 0 ? BC_IO_READ_ERROR : BC_IO_SIZE_MISMATCH;
+            res.rc = eof;
+        }
+    }
     sceIoClose(fd);
 
     if (res.status != BC_IO_OK) return res;
@@ -152,16 +161,6 @@ static read_result read_trial(const char *path) {
     return res;
 }
 
-/* Returns the size via lseek, or negative PSP error. */
-static SceOff file_size(const char *path, int *rc_out) {
-    SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
-    if (fd < 0) { *rc_out = fd; return -1; }
-    SceOff sz = sceIoLseek(fd, 0, PSP_SEEK_END);
-    sceIoClose(fd);
-    *rc_out = (int)(sz < 0 ? sz : 0);
-    return sz;
-}
-
 static void storage_test(const char *argv0) {
     char cands[MAX_CANDIDATES][BC_PATH_MAX];
     size_t n = bc_storage_candidates(argv0, cands, MAX_CANDIDATES);
@@ -169,10 +168,16 @@ static void storage_test(const char *argv0) {
 
     const char *chosen = NULL;
     for (size_t i = 0; i < n && !chosen; i++) {
-        int rc = 0;
-        SceOff sz = file_size(cands[i], &rc);
         print("[%u] %s\n", (unsigned)i + 1, cands[i]);
-        if (sz < 0) { print("    open/seek 0x%08X\n", (unsigned)rc); continue; }
+        SceUID fd = sceIoOpen(cands[i], PSP_O_RDONLY, 0);
+        print("    open %d (0x%08X)\n", fd, (unsigned)fd);
+        if (fd < 0) continue;
+        SceOff sz = sceIoLseek(fd, 0, PSP_SEEK_END);
+        sceIoClose(fd);
+        if (sz < 0) {
+            print("    seek failed 0x%08X\n", (unsigned)sz);
+            continue;
+        }
         print("    size %lld bytes", (long long)sz);
         if (sz != (SceOff)BC_FIXTURE_BYTES) {
             print(" -> %s (need %u)\n", bc_io_status_name(BC_IO_SIZE_MISMATCH),
@@ -252,9 +257,11 @@ static void compute_test(void) {
     double sc[TRIALS], vf[TRIALS]; int ns = 0, nv = 0;
     for (int t = 0; t < TRIALS; t++) {
         uint64_t us = bench_us(scalar_dot);
+        if (us) print(" scalar T%d: %llu us\n", t + 1, (unsigned long long)us);
         if (us) sc[ns++] = bc_nominal_mflops(N, REPS, us);
         else print(" scalar T%d: timer failed\n", t + 1);
         us = bench_us(vfpu_dot);
+        if (us) print(" vfpu T%d: %llu us\n", t + 1, (unsigned long long)us);
         if (us) vf[nv++] = bc_nominal_mflops(N, REPS, us);
         else print(" vfpu T%d: timer failed\n", t + 1);
     }

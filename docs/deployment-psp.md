@@ -8,7 +8,7 @@ The agent has no access to the physical PSP. The owner runs these steps. Steps 1
 cd ~/Projects/manti/apps/mantibench
 IMG=pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945
 docker run --rm --platform linux/amd64 -v "$PWD:/source" -w /source "$IMG" sh -c 'make clean && make'
-shasum -a 256 EBOOT.PBP   # expected 3d4f8616b4d0b3572fb5dfef9e4c3497cdc7a0f655252fbbd935eb37dbc9dce2
+shasum -a 256 EBOOT.PBP   # expected b3f9f61136f0ae138d5b153e22e99b279abb215dff5a89b635e7b3b87d770c96
 ```
 
 ## 1. Connect the PSP in USB mode and confirm the volume name

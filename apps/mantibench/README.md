@@ -11,7 +11,7 @@ CPU/bus clocks, and it never touches `flash0:` or `flash1:`. Microphone audio is
 | Version | Source | EBOOT.PBP SHA-256 | Status |
 |---|---|---|---|
 | v0.1 | git commit `e2752a2` (`main.c` `704202bc…`, `Makefile` `316e3a38…`) | `5fa07384818f5155b9ec5ca395371f6e871ee1304838b84664f6c9a12a513b33` | Ran on PSP-3006; storage failed `0x80010002` |
-| v0.2 | this directory | `3d4f8616b4d0b3572fb5dfef9e4c3497cdc7a0f655252fbbd935eb37dbc9dce2` | Cross-built; **hardware run pending** |
+| v0.2 | this directory | `b3f9f61136f0ae138d5b153e22e99b279abb215dff5a89b635e7b3b87d770c96` | Cross-built; **hardware run pending** |
 
 The v0.1 hash reproduces exactly from the committed source with the pinned image below.
 
@@ -46,7 +46,7 @@ make -C apps/mantibench/tests check
 The storage test requires `readtest.bin`, exactly 67,108,864 bytes (64 MiB), in the app directory.
 It tries these paths in order and prints the return code for each one:
 
-1. `<directory of argv[0]>/readtest.bin`, only if the directory is exactly `ms0:/PSP/GAME/<one dir>/` or `ef0:/…`
+1. `<directory of argv[0]>/readtest.bin`, only for an `EBOOT.PBP` launch under `ms0:/PSP/GAME/MantiBench/` or its uppercase spelling
 2. `ms0:/PSP/GAME/MantiBench/readtest.bin`
 3. `ms0:/PSP/GAME/MantiBench/read-test.bin`: the name v0.1 opened. It is diagnostic only and must also be exactly 64 MiB.
 

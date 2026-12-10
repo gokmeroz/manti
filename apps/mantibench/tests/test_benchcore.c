@@ -20,7 +20,7 @@ static void test_dirname(void) {
 
 static void test_safe_dir(void) {
     CHECK(bc_is_safe_app_dir("ms0:/PSP/GAME/MantiBench/"));
-    CHECK(bc_is_safe_app_dir("ef0:/PSP/GAME/MantiBench/"));
+    CHECK(!bc_is_safe_app_dir("ef0:/PSP/GAME/MantiBench/"));
     CHECK(!bc_is_safe_app_dir("ms0:/PSP/GAME/"));
     CHECK(!bc_is_safe_app_dir("ms0:/PSP/GAME/MantiBench"));      /* no slash */
     CHECK(!bc_is_safe_app_dir("ms0:/PSP/GAME/a/b/"));             /* nested */
@@ -29,6 +29,7 @@ static void test_safe_dir(void) {
     CHECK(!bc_is_safe_app_dir("flash0:/vsh/"));
     CHECK(!bc_is_safe_app_dir("ms0:/ISO/"));
     CHECK(!bc_is_safe_app_dir("disc0:/PSP_GAME/SYSDIR/"));
+    CHECK(!bc_is_safe_app_dir("ms0:/PSP/GAME/OtherGame/"));
     CHECK(!bc_is_safe_app_dir(NULL));
 }
 

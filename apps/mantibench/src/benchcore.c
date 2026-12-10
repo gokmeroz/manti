@@ -27,22 +27,8 @@ int bc_dirname(const char *path, char *out, size_t cap) {
 }
 
 int bc_is_safe_app_dir(const char *dir) {
-    static const char *const prefixes[] = {"ms0:/PSP/GAME/", "ef0:/PSP/GAME/"};
-    if (!dir) return 0;
-    for (size_t p = 0; p < sizeof prefixes / sizeof prefixes[0]; p++) {
-        size_t plen = strlen(prefixes[p]);
-        if (strncmp(dir, prefixes[p], plen) != 0) continue;
-        const char *app = dir + plen;
-        size_t alen = strlen(app);
-        if (alen < 2 || app[alen - 1] != '/') return 0;
-        for (size_t i = 0; i + 1 < alen; i++) {
-            char c = app[i];
-            if (c == '/' || c == ':' || c == '\\' || (unsigned char)c < 0x20) return 0;
-        }
-        if (strstr(app, "..")) return 0;
-        return 1;
-    }
-    return 0;
+    return dir && (strcmp(dir, "ms0:/PSP/GAME/MantiBench/") == 0 ||
+                   strcmp(dir, "ms0:/PSP/GAME/MANTIBENCH/") == 0);
 }
 
 int bc_join(char *out, size_t cap, const char *dir, const char *name) {
@@ -67,7 +53,9 @@ size_t bc_storage_candidates(const char *argv0, char out[][BC_PATH_MAX], size_t 
     size_t n = 0;
     char dir[BC_PATH_MAX], path[BC_PATH_MAX];
     /* 1. Directory of the running EBOOT.PBP, only if it is a safe app dir. */
-    if (argv0 && bc_dirname(argv0, dir, sizeof dir) == 0 && bc_is_safe_app_dir(dir) &&
+    const char *filename = argv0 ? strrchr(argv0, '/') : NULL;
+    if (filename && strcmp(filename, "/EBOOT.PBP") == 0 &&
+        bc_dirname(argv0, dir, sizeof dir) == 0 && bc_is_safe_app_dir(dir) &&
         bc_join(path, sizeof path, dir, BC_FIXTURE_NAME) == 0)
         n = add_unique(out, n, max, path);
     /* 2. Documented absolute fallback for this installation. */
