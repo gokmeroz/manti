@@ -1,0 +1,19 @@
+# Build outputs
+*.o
+*.elf
+*.prx
+*.PBP
+PARAM.SFO
+/apps/mantibench/tests/test_benchcore
+*.dSYM/
+# Fixtures, device dumps, local backups, weights
+*.bin
+/backups/
+*.safetensors
+*.gguf
+*.pt
+# Secrets / OS noise
+.env
+.env.*
+.DS_Store
+._*
