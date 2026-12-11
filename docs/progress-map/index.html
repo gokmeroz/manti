@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mantı progress map</title>
+<meta name="claude:search" content="An interactive pixel-art world map of the Mantı project's progress. Pick any date with a slider or date field and a little dumpling hero walks the path between stations from Phase 0 diagnostics to the multimodal runtime, with completed stations flagged and the future in fog. Shows the event log and gates passed for that date, and lets the viewer log new milestones. Like a retro game overworld map or quest tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a retro game overworld, but the facts stay exact
+   IDEA a 16-bit RPG world map where each release is a town on the quest path
+   PICTURE canvas-drawn pixel landscape, path, nine towns, dumpling hero at the chosen date, fog over the future
+   COLOUR night-sky navy frame #1b1f3a, grass #5aa83c, path sand #e8c170, accent red #e8483a, gold #ffd23f
+   TYPE Press Start 2P for headings, Pixelify Sans for text
+   LAYOUT title over the map, time controls under it; status and log beside each other below; phone stacks */
+:root{color-scheme:dark;--bg:#1b1f3a;--panel:#262b52;--edge:#0d1024;--ink:#f4f1e6;--mute:#b5b8d6;--gold:#ffd23f;--red:#e8483a;--green:#7bd35a}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:400 clamp(18px,2.6vw,28px)/1.35 "Press Start 2P",monospace;margin:0 0 8px;color:var(--gold);text-shadow:3px 3px 0 var(--edge)}
+h2{font:400 15px/1.5 "Press Start 2P",monospace;margin:0 0 12px;color:var(--gold)}
+.lede{margin:0 0 18px;color:var(--mute);max-width:70ch}
+.frame{border:6px solid var(--edge);box-shadow:0 0 0 4px #4a5196,8px 8px 0 4px var(--edge);background:var(--edge);position:relative}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer}
+.lbl{position:absolute;transform:translate(-50%,0);font:600 14px/1 "Pixelify Sans",sans-serif;background:var(--edge);color:var(--ink);padding:3px 6px;white-space:nowrap;pointer-events:none;border:2px solid #4a5196}
+.lbl.done{border-color:var(--green)}.lbl.now{border-color:var(--gold);color:var(--gold)}.lbl.lock{color:var(--mute)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:22px;background:var(--panel);border:4px solid var(--edge);padding:14px}
+.btn{font:400 12px/1 "Press Start 2P",monospace;color:var(--edge);background:var(--gold);border:0;box-shadow:inset -4px -4px 0 #c99a12,4px 4px 0 var(--edge);padding:14px 14px;min-height:44px;cursor:pointer}
+.btn:active{box-shadow:inset 4px 4px 0 #c99a12}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.alt{background:#8f95d6;box-shadow:inset -4px -4px 0 #5f65a8,4px 4px 0 var(--edge)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+input[type=range]{width:100%;appearance:none;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:repeating-linear-gradient(90deg,#4a5196 0 10px,#3b4180 10px 20px);border:3px solid var(--edge)}
+input[type=range]::-moz-range-track{height:12px;background:#4a5196;border:3px solid var(--edge)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:28px;margin-top:-11px;background:var(--gold);border:3px solid var(--edge)}
+input[type=range]::-moz-range-thumb{width:18px;height:24px;background:var(--gold);border:3px solid var(--edge);border-radius:0}
+input[type=date],input[type=text],select{font:16px "Pixelify Sans",sans-serif;color:var(--ink);background:var(--edge);border:3px solid #4a5196;padding:8px 10px;min-height:44px;color-scheme:dark}
+.date{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;margin-top:28px}
+.card{background:var(--panel);border:4px solid var(--edge);padding:18px}
+.big{font:400 clamp(16px,2vw,20px)/1.4 "Press Start 2P",monospace;margin:4px 0 6px}
+.meter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.meter i{height:18px;background:var(--edge);border:2px solid #4a5196;display:grid;place-items:center;font:normal 13px "Pixelify Sans";color:var(--mute)}
+.meter i.on{background:var(--green);border-color:var(--edge);color:var(--edge);font-weight:600}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 0;font-size:16px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;padding:10px 0;border-top:2px dashed #4a5196}
+.log time{color:var(--gold);white-space:nowrap}
+.log b{display:block}
+.log span{color:var(--mute);font-size:15px}
+.log .mine b::after{content:" · yours";color:var(--green);font-weight:400}
+.hid{color:var(--mute);font-size:15px;margin-top:10px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:14px}
+form label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+form .full{grid-column:1/-1}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+details summary{cursor:pointer;font:400 12px/2 "Press Start 2P",monospace;color:var(--gold);min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr)}.lbl{font-size:13px;padding:2px 4px}.lbl .s{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Mantı quest map</h1>
+<p class="lede">Choose a date and the dumpling walks to where the project stood that day. Towns with flags have passed their gate. The fog lifts only when there is evidence.</p>
+
+<div class="frame" id="frame"><canvas id="cv" width="320" height="180" aria-label="Pixel-art map of the Mantı roadmap showing progress at the chosen date"></canvas></div>
+
+<div class="ctl">
+  <div class="btns"><button class="btn" id="play" type="button">▶ Play</button><button class="btn alt" id="prev" type="button">◀</button><button class="btn alt" id="next" type="button">▶</button></div>
+  <input type="range" id="rng" min="0" max="10" value="10" aria-label="Day">
+  <label class="date">Date<input type="date" id="dt"></label>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <h2>Status</h2>
+    <div class="big" id="stage"></div>
+    <div id="stageSub" style="color:var(--mute)"></div>
+    <div class="meter" id="meter"></div>
+    <div style="font-size:15px;color:var(--mute)" id="gatesTxt"></div>
+    <dl class="kv" id="kv"></dl>
+  </div>
+  <div class="card">
+    <h2>Quest log</h2>
+    <ul class="log" id="log"></ul>
+    <div class="hid" id="hid"></div>
+    <details>
+      <summary>+ Log a milestone</summary>
+      <form id="f">
+        <label>Date<input type="date" id="fd" required></label>
+        <label>Station<select id="fs"></select></label>
+        <label>Reached<select id="fp"><option value="0.15">Started</option><option value="0.5">Halfway</option><option value="1">Gate passed</option></select></label>
+        <label class="full">What happened<input type="text" id="ft" required maxlength="120" placeholder="G1: logits match the reference"></label>
+        <div class="full btns"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" id="undo">Undo last</button></div>
+      </form>
+      <p class="note">Milestones you add are saved only in this browser. Built-in entries come from the repository's commits and the hardware evidence log.</p>
+    </details>
+  </div>
+</div>
+</div></section>
+
+<script>
+{
+const ST=[
+{n:'Phase 0',s:'Hardware diagnostics',g:['G0'],x:34,y:138,roof:'#e8483a'},
+{n:'v0.0',s:'Portable runtime',g:['G1','G2'],x:82,y:104,roof:'#3a8be8'},
+{n:'v0.1',s:'Own ~16M model',g:['G4'],x:124,y:140,roof:'#e8a03a'},
+{n:'v0.2',s:'INT8/INT4, KV cache',g:['G3'],x:166,y:100,roof:'#9a5ae8'},
+{n:'Text release',s:'~64M, open weights',g:['G5','G6'],x:210,y:132,roof:'#ffd23f',castle:1},
+{n:'v1',s:'Speech-to-text',g:[],x:258,y:142,roof:'#3ac0c0'},
+{n:'v2',s:'Text-to-speech',g:[],x:292,y:104,roof:'#3ac0c0'},
+{n:'v3',s:'Pixel art',g:[],x:258,y:62,roof:'#e86aa8'},
+{n:'v4+',s:'Multimodal',g:[],x:206,y:44,roof:'#7bd35a',castle:1}];
+const GATES=['G0','G1','G2','G3','G4','G5','G6'];
+const BASE=[
+{d:'2026-12-09',p:0.25,t:'MantiBench v0.1 runs on the PSP',x:'222/111 MHz, ≥ 50 MiB RAM, VFPU 1.40× scalar. Storage fails with 0x80010002; microphone unfinished.'},
+{d:'2026-12-10',p:0.45,t:'Source recovered, build reproducible',x:'The v0.1 source rebuilds the running EBOOT.PBP bit-for-bit (e2752a2). Storage cause found: read-test.bin vs readtest.bin.'},
+{d:'2026-12-10',p:0.6,t:'MantiBench v0.2 built',x:'Path probe, RAM touch test, independent dot check, microphone codes (e7abd9d, 5c1e0af).'},
+{d:'2026-12-11',p:0.9,t:'v0.2 hardware retest',x:'Storage 15.74 MiB/s median, RAM touch test passes, both dot checks pass, mic quiet 286 / speech 898 RMS.'},
+{d:'2026-12-11',p:1,t:'Gate G0 passed',x:'Phase 0 complete. Next stop: v0.0 portable runtime with a tiny model and host parity tests.'}];
+const KEY='manti-progress-map-events-v1';
+let mine=[];try{mine=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(mine))mine=[]}catch(e){mine=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const all=()=>BASE.map(e=>({...e,m:0})).concat(mine.map(e=>({...e,m:1}))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const DAY=864e5,START=parse('2026-12-08');
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+let sel=today(),shown=0,target=0,playing=null;
+
+/* ---------- pixel world ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),W=320,H=180;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+const pts=[];for(let i=1;i<ST.length;i++){const a=ST[i-1],b=ST[i],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y));for(let k=0;k<n;k++){const t=k/n;pts.push([a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,i-1+t])}}
+pts.push([ST[8].x,ST[8].y,8]);
+const near=(x,y,r)=>pts.some(p=>Math.abs(p[0]-x)<r&&Math.abs(p[1]-y)<r);
+const trees=[];for(let i=0;i<140;i++){const x=rnd()*W,y=12+rnd()*(H-16);if(x>6&&x<60&&y<62)continue;if(!near(x,y,13))trees.push([x|0,y|0,rnd()])}
+trees.sort((a,b)=>a[1]-b[1]);
+const tufts=[];for(let i=0;i<260;i++)tufts.push([rnd()*W|0,rnd()*H|0]);
+const ground=document.createElement('canvas');ground.width=W;ground.height=H;
+{const g=ground.getContext('2d'),r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+r(0,0,W,H,'#5aa83c');tufts.forEach(t=>{r(t[0],t[1],1,2,'#4a9131');r(t[0]+2,t[1]+1,1,1,'#6cbd4a')});
+/* lake */for(let y=8;y<60;y++)for(let x=4;x<64;x++){const d=((x-34)/30)**2+((y-34)/24)**2;if(d<1)r(x,y,1,1,d>.85?'#e8c170':d>.7?'#5a9be8':'#3b7dd8')}
+for(let i=0;i<9;i++)r(16+i*5%40,22+i*3%22,3,1,'#8fc0f5');
+/* mountains */[[150,30,22],[176,26,18],[298,40,20],[120,30,14]].forEach(([mx,my,s])=>{for(let k=0;k<s;k++){r(mx-k,my-s+k,1,1,'#7a6e8a');r(mx-k,my-s+k+1,k*2+1,s-k,'#6a5e7a');r(mx+1,my-s+k+1,k,s-k,'#544a66')}r(mx-3,my-s+1,7,3,'#f4f1e6')});
+/* path */pts.forEach(p=>{r(p[0]-3,p[1]-2,7,6,'#b8904a')});pts.forEach(p=>{r(p[0]-2,p[1]-1,5,4,'#e8c170')});
+for(let i=0;i<pts.length;i+=9)r(pts[i][0],pts[i][1],1,1,'#c9a05a');
+trees.forEach(([x,y,v])=>{r(x-1,y+3,3,3,'#6b4a2a');const c=v>.5?'#2f7a2c':'#3d8a35';r(x-4,y-3,9,6,c);r(x-3,y-6,7,3,c);r(x-2,y-8,5,2,c);r(x-3,y-5,2,2,'#56a84a');r(x+2,y,2,3,'#235e22');r(x-4,y+3,9,1,'rgba(0,0,0,.18)')})}
+function town(s,state,t){const x=s.x,y=s.y,dim=state==='lock';
+ const wall=dim?'#7b7f99':'#f4e4c4',roof=dim?'#5a5e7a':s.roof,dk='rgba(0,0,0,.25)';
+ R(x-9,y+4,19,3,'rgba(0,0,0,.25)');
+ if(s.castle){R(x-9,y-8,18,13,wall);for(let i=0;i<5;i++)R(x-9+i*4,y-11,2,3,wall);R(x-3,y-16,6,9,wall);R(x-3,y-18,2,2,wall);R(x+1,y-18,2,2,wall);R(x+3,y-8,6,13,dk);R(x-2,y-1,4,6,'#3a2a1a')}
+ else{R(x-8,y-4,16,9,wall);for(let k=0;k<6;k++)R(x-9+k,y-10+k,20-2*k,1,roof);R(x-10,y-5,20,2,roof);R(x+2,y-4,6,9,dk);R(x-2,y,4,5,'#3a2a1a');R(x-6,y-2,3,3,dim?'#4a4e66':'#ffd23f')}
+ if(state==='done'){R(x+8,y-22,1,14,'#3a2a1a');const w=Math.sin(t/180)>0?0:1;R(x+9,y-22,6,4-w,'#7bd35a');R(x+9,y-18+(1-w),4,1,'#4a9a3a')}
+ if(state==='now'){const b=Math.floor(t/300)%2;R(x-1,y-22-b,3,3,'#ffd23f');R(x,y-23-b,1,5,'#fff6c0');R(x-2,y-21-b,5,1,'#fff6c0')}}
+function hero(x,y,t){const b=Math.floor(t/250)%2;y=Math.round(y)-b;x=Math.round(x);
+ R(x-5,y+3+b,11,2,'rgba(0,0,0,.3)');
+ R(x-5,y-2,11,5,'#f6ead2');R(x-4,y-4,9,2,'#f6ead2');R(x-2,y-6,5,2,'#f6ead2');R(x,y-8,1,2,'#e0c9a0');
+ R(x-5,y+2,11,1,'#d9c19a');R(x-3,y-5,1,1,'#e0c9a0');R(x+3,y-5,1,1,'#e0c9a0');
+ R(x-2,y-1,1,2,'#1b1f3a');R(x+2,y-1,1,2,'#1b1f3a');R(x-4,y+1,2,1,'#f29a9a');R(x+3,y+1,2,1,'#f29a9a');R(x,y+1,1,1,'#c0563a')}
+const posAt=p=>{p=Math.max(0,Math.min(8,p));const i=Math.min(7,Math.floor(p)),f=p-i,a=ST[i],b=ST[i+1]||a;return[a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f]};
+/* fog is cached per target */
+{let cacheT=-1;const fog=document.createElement('canvas');fog.width=W;fog.height=H;const fx=fog.getContext('2d');
+ const buildFog=()=>{fx.clearRect(0,0,W,H);fx.fillStyle='rgba(27,31,58,.6)';for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){let d=1e9,pp=0;for(let k=0;k<pts.length;k+=4){const q=pts[k],dd=(q[0]-x)**2+(q[1]-y)**2;if(dd<d){d=dd;pp=q[2]}}if(pp>target+.6&&((x+y)/2)%2===0)fx.fillRect(x,y,2,2)}cacheT=target};
+ const loop=t=>{shown+=(target-shown)*.08;if(Math.abs(target-shown)<.002)shown=target;
+  cx.drawImage(ground,0,0);const reach=Math.floor(target+1e-9);
+  if(cacheT!==target)buildFog();cx.drawImage(fog,0,0);
+  ST.forEach((s,i)=>town(s,i<reach?'done':i===reach?'now':'lock',t));
+  const [hx,hy]=posAt(shown);hero(hx,hy-7,t);requestAnimationFrame(loop)};
+requestAnimationFrame(loop)}
+
+/* ---------- labels over the canvas ---------- */
+const frameEl=document.getElementById('frame');
+ST.forEach((s,i)=>{const d=document.createElement('div');d.className='lbl';d.id='l'+i;d.style.left=(s.x/W*100)+'%';d.style.top=((s.y+9)/H*100)+'%';d.innerHTML=`${esc(s.n)}<span class="s">: ${esc(s.s)}</span>`;frameEl.appendChild(d)});
+
+/* ---------- time controls ---------- */
+const rng=document.getElementById('rng'),dt=document.getElementById('dt');
+const span=()=>{const ev=all(),last=ev.length?parse(ev[ev.length-1].d):START,end=new Date(Math.max(today(),last)+14*DAY);return Math.round((end-START)/DAY)};
+function update(){
+ const ev=all(),ds=fmt(sel),past=ev.filter(e=>e.d<=ds),later=ev.length-past.length;
+ target=past.reduce((m,e)=>Math.max(m,e.p),0);
+ rng.max=span();rng.value=Math.round((sel-START)/DAY);dt.value=ds;
+ const reach=Math.floor(target+1e-9),cur=ST[Math.min(8,reach)];
+ document.getElementById('stage').textContent=reach>=9?'Quest complete':cur.n;
+ document.getElementById('stageSub').textContent=reach>=9?'Every station reached':`${cur.s} · ${Math.round((target-reach)*100)}% along`;
+ const passed=new Set();ST.forEach((s,i)=>{if(i<reach)s.g.forEach(g=>passed.add(g))});
+ document.getElementById('meter').innerHTML=GATES.map(g=>`<i class="${passed.has(g)?'on':''}">${g}</i>`).join('');
+ document.getElementById('gatesTxt').textContent=`${passed.size} of 7 text gates passed on ${ds}`;
+ const lastEv=past[past.length-1];
+ document.getElementById('kv').innerHTML=`<dt>Stations done</dt><dd>${reach} of 9</dd><dt>Days since start</dt><dd>${Math.max(0,Math.round((sel-parse('2026-12-09'))/DAY))}</dd><dt>Last event</dt><dd>${lastEv?esc(lastEv.d+': '+lastEv.t):'None yet'}</dd>`;
+ document.getElementById('log').innerHTML=past.slice().reverse().map(e=>`<li class="${e.m?'mine':''}"><time>${esc(e.d)}</time><div><b>${esc(e.t)}</b>${e.x?`<span>${esc(e.x)}</span>`:''}</div></li>`).join('')||'<li><time>—</time><div>Nothing has happened yet on this date.</div></li>';
+ document.getElementById('hid').textContent=later?`${later} later ${later>1?'events are':'event is'} hidden. Move the date forward to reveal ${later>1?'them':'it'}.`:'';
+ ST.forEach((s,i)=>{document.getElementById('l'+i).className='lbl '+(i<reach?'done':i===reach?'now':'lock')})}
+const setDay=n=>{sel=new Date(START.getTime()+n*DAY);sel=new Date(sel.getFullYear(),sel.getMonth(),sel.getDate());update()};
+rng.addEventListener('input',()=>{stop();setDay(+rng.value)});
+dt.addEventListener('change',()=>{if(dt.value){stop();sel=parse(dt.value);if(sel<START)sel=START;update()}});
+const evDays=()=>[...new Set(all().map(e=>e.d))].map(parse);
+document.getElementById('prev').onclick=()=>{stop();const p=evDays().filter(d=>d<sel).pop();if(p){sel=p;update()}};
+document.getElementById('next').onclick=()=>{stop();const n=evDays().find(d=>d>sel);if(n){sel=n;update()}};
+const playBtn=document.getElementById('play');
+function stop(){if(playing){clearInterval(playing);playing=null;playBtn.textContent='▶ Play'}}
+playBtn.onclick=()=>{if(playing)return stop();const endN=Math.round((today()-START)/DAY);setDay(0);playBtn.textContent='■ Stop';
+ playing=setInterval(()=>{const n=+rng.value+1;if(n>Math.max(endN,+rng.max-14))return stop();setDay(n)},700)};
+cv.addEventListener('click',ev=>{const b=cv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*W,y=(ev.clientY-b.top)/b.height*H;
+ const i=ST.findIndex(s=>Math.abs(s.x-x)<12&&Math.abs(s.y-y)<14);if(i<0)return;document.getElementById('fs').value=i;
+ const done=all().find(e=>e.p>=i+1);if(done){stop();sel=parse(done.d);update()}});
+
+/* ---------- logging milestones ---------- */
+document.getElementById('fs').innerHTML=ST.map((s,i)=>`<option value="${i}">${esc(s.n)}: ${esc(s.s)}</option>`).join('');
+document.getElementById('fd').value=fmt(today());document.getElementById('fs').value=1;
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+ const d=document.getElementById('fd').value,t=document.getElementById('ft').value.trim();if(!d||!t)return;
+ mine.push({d,t,p:+document.getElementById('fs').value+ +document.getElementById('fp').value,x:''});save();
+ document.getElementById('ft').value='';stop();sel=parse(d);update()});
+document.getElementById('undo').onclick=()=>{mine.pop();save();update()};
+update();shown=target;
+}
+</script>
+</body>
+</html>

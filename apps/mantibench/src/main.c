@@ -8,6 +8,7 @@
  * reps, 3 s microphone captures) are preserved unchanged so results stay
  * comparable. v0.2 adds diagnostics around them.
  */
+/* PSPSDK headers provide system calls for the console hardware and debug screen. */
 #include <pspkernel.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
@@ -20,12 +21,16 @@
 #include <math.h>
 #include <string.h>
 
+/* Portable helpers handle path validation, reference math and result calculations. */
 #include "benchcore.h"
 
+/* Register a user-mode app, enable the vector unit on the main thread and
+ * reserve a 256 KiB C heap for allocations such as malloc(). */
 PSP_MODULE_INFO("MantiBench", PSP_MODULE_USER, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU);
 PSP_HEAP_SIZE_KB(256);
 
+/* Workload sizes for RAM, storage, dot products and microphone capture. */
 #define MiB (1024u * 1024u)
 #define N 1024
 #define REPS 4096
@@ -37,10 +42,13 @@ PSP_HEAP_SIZE_KB(256);
 #define MAX_CANDIDATES 4
 #define print pspDebugScreenPrintf
 
+/* Static buffers keep the vectors, read buffer and audio samples off the stack.
+ * The VFPU quad loads below need the dot-product vectors aligned to 16 bytes. */
 static float a[N] __attribute__((aligned(16)));
 static float b[N] __attribute__((aligned(16)));
 static unsigned char iobuf[IOBUF] __attribute__((aligned(64)));
 static short pcm[SAMPLES] __attribute__((aligned(64)));
+/* Keep each timed dot-product result observable to the compiler. */
 static volatile float sink;
 
 /* ---------- exit callback so HOME -> Exit works at any point ---------- */
@@ -49,6 +57,8 @@ static int exit_cb(int arg1, int arg2, void *common) {
     sceKernelExitGame();
     return 0;
 }
+/* Sleep in callback mode so the system can deliver HOME menu exit requests
+ * while the main thread is waiting for input or running a test. */
 static int callback_thread(SceSize args, void *argp) {
     (void)args; (void)argp;
     int cbid = sceKernelCreateCallback("MantiExit", exit_cb, NULL);
@@ -62,6 +72,7 @@ static void setup_callbacks(void) {
 }
 
 static void wait_cross(void) {
+    /* Wait for release first so holding X cannot skip the next prompt. */
     SceCtrlData pad;
     do { sceCtrlReadBufferPositive(&pad, 1); } while (pad.Buttons & PSP_CTRL_CROSS);
     do { sceCtrlReadBufferPositive(&pad, 1); } while (!(pad.Buttons & PSP_CTRL_CROSS));
@@ -75,6 +86,7 @@ static void next_page(const char *title) {
 
 /* ------------------------------- RAM ---------------------------------- */
 static void ram_test(void) {
+    /* Total free memory can span several blocks. The maximum is a single block. */
     print("Kernel free (user part.): %.2f MiB\n",
           (double)sceKernelTotalFreeMemSize() / MiB);
     print("Kernel max free block:    %.2f MiB\n",
@@ -83,12 +95,14 @@ static void ram_test(void) {
     /* v0.1 baseline, unchanged: partition 2 only, 256 KiB units. */
     SceUID ids[256]; int count = 0;
     unsigned total = 0, lo = 0, hi = 64 * 4;
+    /* Binary search for the largest allocatable block, freeing each successful probe. */
     while (lo < hi) {
         unsigned mid = (lo + hi + 1) / 2;
         SceUID id = sceKernelAllocPartitionMemory(2, "MantiProbe", PSP_SMEM_Low, mid * (MiB / 4), NULL);
         if (id >= 0) { sceKernelFreePartitionMemory(id); lo = mid; }
         else hi = mid - 1;
     }
+    /* Hold as many 1 MiB chunks as possible, then fill gaps with 256 KiB chunks. */
     for (unsigned sz = MiB; sz >= MiB / 4; sz /= 4) {
         while (count < 256) {
             SceUID id = sceKernelAllocPartitionMemory(2, "MantiChunk", PSP_SMEM_Low, sz, NULL);
@@ -106,6 +120,8 @@ static void ram_test(void) {
     SceSize sz = (SceSize)lo * (MiB / 4);
     SceUID id = sceKernelAllocPartitionMemory(2, "MantiTouch", PSP_SMEM_Low, sz, NULL);
     if (id < 0) { print("Touch test: alloc error 0x%08X\n", (unsigned)id); return; }
+    /* Turn the block handle into an address. Volatile forces the actual writes
+     * and readbacks through that pointer. */
     volatile uint32_t *p = (volatile uint32_t *)sceKernelGetBlockHeadAddr(id);
     if (!p) {
         print("Touch test: no head address\n");
@@ -135,6 +151,8 @@ static read_result read_trial(const char *path) {
     SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
     if (fd < 0) { res.status = BC_IO_OPEN_FAILED; res.rc = fd; return res; }
 
+    /* Time the fixture reads in microseconds. A positive short read still counts
+     * as progress, and a zero return means end of file. */
     uint64_t t0 = sceKernelGetSystemTimeWide();
     while (res.bytes < BC_FIXTURE_BYTES) {
         unsigned remaining = BC_FIXTURE_BYTES - (unsigned)res.bytes;
@@ -145,6 +163,7 @@ static read_result read_trial(const char *path) {
         res.bytes += (unsigned)r;
     }
     uint64_t t1 = sceKernelGetSystemTimeWide();
+    /* Check for extra data after the expected 64 MiB, outside the timed region. */
     if (res.status == BC_IO_OK && res.bytes == BC_FIXTURE_BYTES) {
         int eof = sceIoRead(fd, iobuf, 1);
         if (eof != 0) {
@@ -162,6 +181,7 @@ static read_result read_trial(const char *path) {
 }
 
 static void storage_test(const char *argv0) {
+    /* Try the validated launch directory and known Memory Stick paths for MantiBench. */
     char cands[MAX_CANDIDATES][BC_PATH_MAX];
     size_t n = bc_storage_candidates(argv0, cands, MAX_CANDIDATES);
     print("argv[0]: %s\n", argv0 ? argv0 : "(none)");
@@ -172,6 +192,7 @@ static void storage_test(const char *argv0) {
         SceUID fd = sceIoOpen(cands[i], PSP_O_RDONLY, 0);
         print("    open %d (0x%08X)\n", fd, (unsigned)fd);
         if (fd < 0) continue;
+        /* Seeking to the end gives the size in bytes before we try to time a read. */
         SceOff sz = sceIoLseek(fd, 0, PSP_SEEK_END);
         sceIoClose(fd);
         if (sz < 0) {
@@ -190,6 +211,7 @@ static void storage_test(const char *argv0) {
     if (!chosen) { print("Storage: NO USABLE FIXTURE (see codes above)\n"); return; }
 
     print("Sequential read, %u KiB buffer, %d trials:\n", IOBUF / 1024, TRIALS);
+    /* Reopen the fixture for every trial and calculate the median from successful reads. */
     double v[TRIALS]; int ok = 0;
     for (int t = 0; t < TRIALS; t++) {
         read_result r = read_trial(chosen);
@@ -209,6 +231,8 @@ static void storage_test(const char *argv0) {
 }
 
 /* ----------------------------- compute -------------------------------- */
+/* A dot product multiplies matching elements and adds all the products.
+ * This scalar loop groups four products per iteration, like the VFPU version. */
 static __attribute__((noinline, noclone)) float scalar_dot(const float *x, const float *y) {
     float s = 0;
     for (int i = 0; i < N; i += 4) s += ((x[i] * y[i] + x[i + 1] * y[i + 1]) + x[i + 2] * y[i + 2]) + x[i + 3] * y[i + 3];
@@ -218,6 +242,8 @@ static __attribute__((noinline, noclone)) float vfpu_dot(const float *x, const f
     float sum = 0;
     for (int i = 0; i < N; i += 4) {
         float part;
+        /* Load four floats from each vector, compute their dot product in the
+         * VFPU, then store that partial sum for the C loop to accumulate. */
         __asm__ volatile("lv.q C000, 0(%1)\n\t"
                          "lv.q C010, 0(%2)\n\t"
                          "vdot.q S020, C000, C010\n\t"
@@ -230,6 +256,7 @@ static __attribute__((noinline, noclone)) float vfpu_dot(const float *x, const f
 /* Returns elapsed microseconds (0 = timer failure). */
 static uint64_t bench_us(float (*fn)(const float *, const float *)) {
     uint64_t start = sceKernelGetSystemTimeWide();
+    /* The compiler barrier and volatile store keep the repeated workload in the loop. */
     for (int j = 0; j < REPS; j++) { __asm__ volatile("" ::: "memory"); sink = fn(a, b); }
     uint64_t end = sceKernelGetSystemTimeWide();
     return end > start ? end - start : 0;
@@ -254,6 +281,8 @@ static void compute_test(void) {
     for (int i = 0; i < N; i++) { a[i] = (i % 13 - 6) * 0.125f; b[i] = (i % 17 - 8) * 0.0625f; }
     int ok_base = check_pair("Baseline", -0.359375);
 
+    /* Time both implementations on the same small baseline vectors. These rates
+     * describe this repeated dot product and its nominal operation count. */
     double sc[TRIALS], vf[TRIALS]; int ns = 0, nv = 0;
     for (int t = 0; t < TRIALS; t++) {
         uint64_t us = bench_us(scalar_dot);
@@ -284,11 +313,14 @@ static void mic_capture(const char *label) {
     double squares = 0;
     uint64_t start = sceKernelGetSystemTimeWide();
     for (int frame = 0; frame < MIC_FRAMES; frame++) {
+        /* Wait for a block of microphone samples and reuse the buffer on each call. */
         int r = sceAudioInputBlocking(SAMPLES, RATE, pcm);
         if (r < 0) {
             print("%s: capture error 0x%08X (%d) after %u samples\n", label, (unsigned)r, r, count);
             return;
         }
+        /* Track the loudest sample, count samples near the 16-bit limits and
+         * accumulate squared amplitudes for the root mean square (RMS). */
         for (int j = 0; j < SAMPLES; j++) {
             int v = pcm[j];
             unsigned absval = (unsigned)(v < 0 ? -v : v);
@@ -308,12 +340,14 @@ static void mic_test(void) {
     int r = sceAudioInputInit(0, 20, 0);
     print("sceAudioInputInit: 0x%08X (%d)\n", (unsigned)r, r);
     if (r < 0) return;
+    /* The quiet and voice RMS values show whether speech registers above background noise. */
     print("Press X, then stay SILENT for 3 s\n"); wait_cross();
     mic_capture("Quiet");
     print("Press X, then SPEAK for 3 s\n"); wait_cross();
     mic_capture("Voice");
 }
 
+/* Entry point. Show one diagnostic at a time so each result can be photographed. */
 int main(int argc, char **argv) {
     setup_callbacks();
     pspDebugScreenInit();
@@ -328,6 +362,7 @@ int main(int argc, char **argv) {
     compute_test();
     next_page("Microphone");
     mic_test();
+    /* Report the clocks again so the start and end readings can be compared. */
     print("\nCPU: %d MHz; bus: %d MHz (end)\n", scePowerGetCpuClockFrequencyInt(), scePowerGetBusClockFrequencyInt());
     print("Done. Photograph each page. X to exit.\n");
     wait_cross();

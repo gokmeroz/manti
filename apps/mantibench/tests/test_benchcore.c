@@ -5,9 +5,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Collect failures so each test can run and report the expression and line that failed. */
 static int failures;
 #define CHECK(c) do { if (!(c)) { failures++; fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
 
+/* Check directory extraction and rejection of invalid or undersized inputs. */
 static void test_dirname(void) {
     char d[BC_PATH_MAX];
     CHECK(bc_dirname("ms0:/PSP/GAME/MantiBench/EBOOT.PBP", d, sizeof d) == 0);
@@ -18,6 +20,7 @@ static void test_dirname(void) {
     CHECK(bc_dirname("ms0:/x/y", tiny, sizeof tiny) == -1);
 }
 
+/* Check that path probing stays inside the supported install directory. */
 static void test_safe_dir(void) {
     CHECK(bc_is_safe_app_dir("ms0:/PSP/GAME/MantiBench/"));
     CHECK(!bc_is_safe_app_dir("ef0:/PSP/GAME/MantiBench/"));
@@ -33,6 +36,7 @@ static void test_safe_dir(void) {
     CHECK(!bc_is_safe_app_dir(NULL));
 }
 
+/* Check concatenation at the boundary where the string terminator still needs room. */
 static void test_join(void) {
     char o[16];
     CHECK(bc_join(o, sizeof o, "ab/", "cd") == 0 && strcmp(o, "ab/cd") == 0);
@@ -40,6 +44,7 @@ static void test_join(void) {
     CHECK(bc_join(o, sizeof o, "0123456789", "abcdef") == -1); /* 16 chars does not */
 }
 
+/* Check path order, duplicate removal, fallbacks and output capacity. */
 static void test_candidates(void) {
     char c[4][BC_PATH_MAX];
     size_t n = bc_storage_candidates("ms0:/PSP/GAME/MantiBench/EBOOT.PBP", c, 4);
@@ -60,6 +65,7 @@ static void test_candidates(void) {
     CHECK(n == 1);
 }
 
+/* Check unit conversions and error handling for an elapsed time of zero. */
 static void test_rates(void) {
     CHECK(bc_mib_per_s(BC_FIXTURE_BYTES, 1000000) == 64.0);
     CHECK(bc_mib_per_s(BC_FIXTURE_BYTES, 0) == -1.0);
@@ -71,6 +77,7 @@ static void test_rates(void) {
     CHECK(bc_nominal_mflops(1024, 4096, 0) == -1.0);
 }
 
+/* Check both odd and even trial counts and confirm the inputs keep their order. */
 static void test_median(void) {
     double a[] = {3, 1, 2};
     CHECK(bc_median(a, 3) == 2);
@@ -79,6 +86,7 @@ static void test_median(void) {
     CHECK(a[0] == 3); /* input not modified */
 }
 
+/* Use the known baseline and seeded inputs to check the reference and float math. */
 static void test_dot(void) {
     float a[1024], b[1024];
     for (int i = 0; i < 1024; i++) { a[i] = (i % 13 - 6) * 0.125f; b[i] = (i % 17 - 8) * 0.0625f; }
@@ -100,12 +108,14 @@ static void test_dot(void) {
     CHECK(!bc_within_tol(1.1, 1.0, 1e-5, 1e-5));
 }
 
+/* Spot-check the RAM pattern and diagnostic labels. */
 static void test_misc(void) {
     CHECK(bc_touch_pattern(0) != bc_touch_pattern(1024));
     CHECK(strcmp(bc_io_status_name(BC_IO_SHORT_READ), "short read (early EOF)") == 0);
     CHECK(strcmp(bc_io_status_name((bc_io_status)99), "unknown") == 0);
 }
 
+/* Run every group and return a nonzero exit code if any check failed. */
 int main(void) {
     test_dirname();
     test_safe_dir();

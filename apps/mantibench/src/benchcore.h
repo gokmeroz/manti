@@ -2,12 +2,14 @@
  * benchcore: portable helpers for MantiBench.
  * No PSP headers or system calls here; compiled and tested on the host.
  */
+/* The include guard keeps these declarations available once per translation unit. */
 #ifndef MANTI_BENCHCORE_H
 #define MANTI_BENCHCORE_H
 
 #include <stddef.h>
 #include <stdint.h>
 
+/* Shared constants define binary units and the storage fixture contract. */
 #define BC_MIB 1048576u
 #define BC_FIXTURE_NAME "readtest.bin"
 #define BC_FIXTURE_BYTES 67108864u /* exactly 64 MiB */
@@ -24,15 +26,15 @@ typedef enum {
     BC_IO_TIMER_FAILED  /* elapsed time was zero or went backwards */
 } bc_io_status;
 
+/* Returns a display label for a storage result code. */
 const char *bc_io_status_name(bc_io_status s);
 
 /* Copies the directory part of path (including the trailing '/') into out.
  * Returns 0 on success, -1 if path has no '/', or out is too small. */
 int bc_dirname(const char *path, char *out, size_t cap);
 
-/* Accepts only "ms0:/PSP/GAME/<dir>/" or "ef0:/PSP/GAME/<dir>/" with a single,
- * non-empty application directory that contains no "..", ':' or '\\'.
- * Returns 1 if valid, 0 otherwise. */
+/* Returns 1 for the MantiBench install directory on ms0: in either
+ * supported spelling (MantiBench or MANTIBENCH), with a trailing slash. */
 int bc_is_safe_app_dir(const char *dir);
 
 /* out = dir + name. Returns 0 on success, -1 on overflow or NULL input. */
