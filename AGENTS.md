@@ -1,7 +1,9 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** Phase 0 / hardware diagnostics in progress  
-**Last updated:** 2026-12-10  
+**Status:** Phase 0 (G0) passed / v0.0 next
+
+**Last updated:** 2026-12-11
+
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
 **Owner:** Göktuğ Mert Özdoğan
@@ -84,6 +86,8 @@ This proves the compared files matched byte-for-byte, not that the program was v
 **Update 2026-12-10 — provenance gap resolved:** the running binary's source is `~/Downloads/MantiBench-v0.1-source.zip` (identical to `~/Desktop/MantiBench`), committed as `apps/mantibench` at `e2752a2`; rebuilding it with the pinned image reproduces `5fa07384…` bit-for-bit. It opens `read-test.bin` (hyphen) while `readtest.bin` was deployed — the probable cause of `0x80010002`, pending hardware confirmation. See `docs/hardware.md`. The original note follows for history.
 
 **Original source provenance gap:** The previously supplied `mantibench-source.zip` contains `main.c` (5,447 bytes) and a 299-byte Makefile. Its source opens `ms0:/PSP/GAME/MantiBench/readtest.bin`, uses `BUILD_PRX = 1`, and prints different benchmark messages from the actual photograph/build log (including a two-second microphone test instead of three). The real build log includes `-ffp-contract=off`, a different Makefile size, and packaging of a stripped ELF. Therefore the archive is not confirmed to be the exact source of the running binary. Retrieve/inspect the owner's actual working source and record its commit or hashes before changing it. Do not silently substitute the archived version or assume the storage bug is caused by a specific line in it.
+
+**2026-12-11 v0.2 physical retest:** RAM touch, scalar/VFPU numerical checks and basic microphone capture passed at 222/111 MHz. The PSP opened the corrected storage path and verified the 64 MiB fixture size. The follow-up storage photo shows three complete reads with a median of 15.74 MiB/s. Together with the verified build, these results satisfy Phase 0 (G0). See `docs/hardware.md` and the v0.2 record in `benchmarks/results/`.
 
 ## 3. Project phases and release boundaries
 

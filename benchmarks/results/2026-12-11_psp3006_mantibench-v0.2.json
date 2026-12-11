@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-12-11",
+  "environment": "physical",
+  "device": "PSP-3006",
+  "benchmark_version": "0.2",
+  "firmware_raw": "0x06060010",
+  "source_commit": "5c1e0af",
+  "source_attribution": "inferred from matching screen output and local build",
+  "local_eboot_sha256": "b3f9f61136f0ae138d5b153e22e99b279abb215dff5a89b635e7b3b87d770c96",
+  "on_card_eboot_sha256": null,
+  "cpu_mhz_start_end": [
+    222,
+    222
+  ],
+  "bus_mhz_start_end": [
+    111,
+    111
+  ],
+  "ram": {
+    "photo": "IMG_9273.HEIC",
+    "free_user_mib": 50.06,
+    "max_free_block_mib": 49.81,
+    "allocation_total_lower_bound_mib": 49.75,
+    "largest_allocated_lower_bound_mib": 49.75,
+    "touch_test_pass": true,
+    "pages_touched": 12736,
+    "bad_pages": 0,
+    "configured_c_heap_kib": 256
+  },
+  "storage": {
+    "photo": "IMG_9274.HEIC",
+    "path": "ms0:/PSP/GAME/MantiBench/readtest.bin",
+    "open_return": 3,
+    "fixture_size_bytes": 67108864,
+    "buffer_kib": 256,
+    "planned_trials": 3,
+    "trials": [
+      {
+        "bytes_read": 67108864,
+        "elapsed_us": 4062489,
+        "mib_s": 15.75,
+        "read_order": "first read this boot, cache unverified"
+      },
+      {
+        "bytes_read": 67108864,
+        "elapsed_us": 4065757,
+        "mib_s": 15.74,
+        "read_order": "repeat"
+      },
+      {
+        "bytes_read": 67108864,
+        "elapsed_us": 4065968,
+        "mib_s": 15.74,
+        "read_order": "repeat"
+      }
+    ],
+    "median_mib_s": 15.74,
+    "status": "pass",
+    "completed_photo": "IMG_9277.HEIC"
+  },
+  "compute": {
+    "photo": "IMG_9275.HEIC",
+    "n": 1024,
+    "reps": 4096,
+    "nominal_flops_per_mac": 2,
+    "absolute_tolerance": 1e-05,
+    "relative_tolerance": 1e-05,
+    "scalar_elapsed_us": [
+      167404,
+      167328,
+      167325
+    ],
+    "vfpu_elapsed_us": [
+      119645,
+      119600,
+      119683
+    ],
+    "scalar_median_nominal_mflops": 50.13,
+    "vfpu_median_nominal_mflops": 70.11,
+    "speedup": 1.4,
+    "baseline_ref": -0.359375,
+    "last_checksum": -0.359375,
+    "lcg_ref": -6.278004,
+    "lcg_scalar": -6.278003,
+    "lcg_vfpu": -6.278003,
+    "numerical_pass": true
+  },
+  "microphone": {
+    "photo": "IMG_9276.HEIC",
+    "init_return": 0,
+    "requested_rate_hz": 22050,
+    "actual_rate_hz": null,
+    "requested_channels": 1,
+    "requested_format": "signed PCM16",
+    "clipping_threshold": 32760,
+    "quiet": {
+      "rms": 286.2,
+      "peak": 1493,
+      "samples": 65536,
+      "clipped": 0,
+      "elapsed_s": 2.93
+    },
+    "voice": {
+      "rms": 898.0,
+      "peak": 8590,
+      "samples": 65536,
+      "clipped": 0,
+      "elapsed_s": 2.93
+    },
+    "basic_capture_pass": true
+  },
+  "compute_followup": {
+    "photo": "IMG_9278.HEIC",
+    "scalar_elapsed_us": [
+      167403,
+      167333,
+      167326
+    ],
+    "vfpu_elapsed_us": [
+      119606,
+      119600,
+      119683
+    ],
+    "scalar_median_nominal_mflops": 50.13,
+    "vfpu_median_nominal_mflops": 70.14,
+    "speedup": 1.4,
+    "numerical_pass": true,
+    "last_checksum": -0.359375
+  }
+}

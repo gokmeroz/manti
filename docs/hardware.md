@@ -30,7 +30,7 @@ Scalar dot 50.09 and VFPU dot 70.14 nominal MFLOP/s (1.40×). Dot check PASS (ex
 Storage failed as described above; microphone pending. Full record:
 `benchmarks/results/2026-12-09_psp3006_mantibench-v0.1.json`.
 
-## v0.2 diagnostics added (cross-built, NOT run on hardware)
+## v0.2 diagnostics
 
 | Area | Change |
 |---|---|
@@ -40,9 +40,20 @@ Storage failed as described above; microphone pending. Full record:
 | Mic | Same 3 s captures (64 × 1024 samples at 22,050 Hz). The init code is printed and the requested format (mono s16) is labelled "requested", because the actual rate is not verified |
 | UX | Output split into 4 pages (the debug screen holds 34 rows); a HOME exit callback was added; CPU/bus clock is printed at the start and the end |
 
+## 2026-12-11 — v0.2 physical retest (transcribed from owner photos)
+
+- **RAM:** 50.06 MiB free in the user partition, 49.81 MiB largest free block. Allocation lower bounds were 49.75 MiB for total and largest block. The 49.75 MiB touch test passed with 12,736 pages checked and zero mismatches.
+- **Compute:** 222 MHz CPU and 111 MHz bus at start and end. Both dot input sets passed. Median scalar and VFPU throughput was 50.13 and 70.11 nominal MFLOP/s, respectively (1.40×).
+- **Microphone:** Initialization and both captures succeeded. Quiet RMS was 286.2 and speech RMS was 898.0. Each capture returned 65,536 samples with zero clipping at the configured threshold. The requested rate was 22,050 Hz. The actual sampling rate is unverified.
+- **Storage:** The PSP successfully opened `ms0:/PSP/GAME/MantiBench/readtest.bin` and confirmed 67,108,864 bytes. The follow-up photo shows three complete reads with a 256 KiB buffer. Throughput was 15.75, 15.74, and 15.74 MiB/s, with a 15.74 MiB/s median. First-read cache state was unverified.
+- The displayed timings and open-code output match source commit `5c1e0af`. The local build hash was checked. The on-card hash is unavailable.
+
+[Machine-readable retest record](../benchmarks/results/2026-12-11_psp3006_mantibench-v0.2.json)
+
+The follow-up compute screen again passed both input checks and showed 50.13 scalar and 70.14 VFPU nominal MFLOP/s. Together with the reproducible v0.1 build and the v0.2 hardware evidence, these results satisfy Phase 0 (G0).
+
 ## Open items
 
-- Run v0.2 on hardware: storage MiB/s, touch test, LCG check and microphone (owner).
 - The exact PRO-B revision is unverified.
 - Battery health is unmeasured.
 - 333 MHz runs require owner approval and are not planned yet.
