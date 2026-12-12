@@ -2,36 +2,15 @@
 
 import ctypes
 import math
-import os
-from pathlib import Path
-import shlex
-import subprocess
-import tempfile
 import unittest
 
-
-ROOT = Path(__file__).resolve().parents[1]
-FLOAT_PTR = ctypes.POINTER(ctypes.c_float)
+from scalar_support import FLOAT_PTR, ScalarTestCase
 
 
-class MatvecTest(unittest.TestCase):
+class MatvecTest(ScalarTestCase):
     @classmethod
     def setUpClass(cls):
-        build_dir = tempfile.TemporaryDirectory(prefix="manti-matvec-")
-        cls.addClassCleanup(build_dir.cleanup)
-        library = Path(build_dir.name) / "matvec.so"
-        subprocess.run(
-            [
-                *shlex.split(os.environ.get("CC", "cc")),
-                "-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
-                "-ffp-contract=off", "-shared", "-fPIC",
-                "-I", str(ROOT / "runtime/include"),
-                str(ROOT / "runtime/kernels/scalar/matvec.c"),
-                "-o", str(library),
-            ],
-            check=True,
-        )
-        cls.library = ctypes.CDLL(str(library))
+        super().setUpClass()
         cls.matvec = cls.library.manti_matvec_f32
         cls.matvec.argtypes = [FLOAT_PTR, FLOAT_PTR, FLOAT_PTR,
                                ctypes.c_size_t, ctypes.c_size_t]
