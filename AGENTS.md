@@ -421,6 +421,15 @@ Potential hackathon/research submissions are optional; verify event rules, eligi
 - Never assume an agent can access the owner's physical PSP, desktop path or cloud account. Provide exact commands for owner-side execution and record returned output. Do not say a physical test ran if it did not.
 - For every task report: changes made, tests actually executed and outcomes, unresolved blockers, relevant measured results, exact reproduction commands and the next smallest step. Clearly label proposed results and estimates.
 
+### Required code comments
+
+Apply these rules to every hand-written script and source file you add or modify, including shell scripts, Python tools, tests, C sources and headers, and build scripts. Follow the file's existing comment syntax and placement conventions.
+
+- Start each file with a short comment describing its purpose and role in the project. For executable scripts, summarize the expected inputs, outputs, and side effects where applicable. Keep any shebang or required file directive in its required position.
+- Add a comment above each major stage and document each nontrivial function. Explain its contract, important assumptions, and relevant failure behavior so a reader can understand how to use or change it safely.
+- Add comments near non-obvious logic, especially validation, error recovery, cleanup, platform workarounds, and numerical operations. Explain why the code takes that approach and what must remain true. Include units, limits, file-format details, or hardware constraints where they affect correctness.
+- Keep comments specific to the code they describe. Update them in the same change as the behavior, and review every touched script or source file for coverage and accuracy before handing off.
+
 ### First assignment to execute now
 
 **Do not start training, build the full language model, or implement multimodal features yet.** Inspect/import the actual MantiBench source, reproduce its known-working build, diagnose and fix the storage file-open failure, and prepare the minimal physical-device retest. Preserve the existing 222 MHz results. Request final microphone results from the owner if unavailable. Commit the diagnostic changes and documentation only after host/cross-build tests pass; leave hardware verification explicitly pending until the owner runs the binary. Once Phase 0 is satisfied, begin the portable reference runtime with a tiny deterministic model and host-side parity tests.
