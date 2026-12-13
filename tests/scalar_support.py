@@ -27,6 +27,7 @@ class ScalarTestCase(unittest.TestCase):
                 "-I", str(ROOT / "runtime/include"),
                 str(ROOT / "runtime/kernels/scalar/matvec.c"),
                 str(ROOT / "runtime/kernels/scalar/rmsnorm.c"),
+                str(ROOT / "runtime/kernels/scalar/softmax.c"),
                 "-lm", "-o", str(library),
             ],
             check=True,

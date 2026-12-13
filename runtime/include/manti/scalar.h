@@ -21,4 +21,12 @@ void manti_matvec_f32(float *output, const float *weights, const float *input,
 void manti_rmsnorm_f32(float *output, const float *weights, const float *input,
                       size_t width, float epsilon);
 
+/*
+ * Convert count scores into probabilities. Negative infinity masks a score.
+ * Buffers hold count floats and may be identical or completely disjoint.
+ * Return 0 on success, or -1 without writing output for an empty or fully
+ * masked row, NaN, or positive infinity.
+ */
+int manti_softmax_f32(float *output, const float *scores, size_t count);
+
 #endif
