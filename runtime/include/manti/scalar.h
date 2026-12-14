@@ -1,3 +1,4 @@
+/* Portable scalar operations for Mantı decoder inference. */
 #ifndef MANTI_SCALAR_H
 #define MANTI_SCALAR_H
 
@@ -28,5 +29,16 @@ void manti_rmsnorm_f32(float *output, const float *weights, const float *input,
  * masked row, NaN, or positive infinity.
  */
 int manti_softmax_f32(float *output, const float *scores, size_t count);
+
+/*
+ * Rotate adjacent pairs in one token's query or key buffer in place.
+ * count is the number of floats across all contiguous heads. Each head
+ * has head_dim coordinates. position is zero-based. Use the model's
+ * frequency base (10000 for the tiny fixture).
+ * Return 0 on success or -1 before writing for a null buffer, empty or
+ * incomplete heads, zero or odd head_dim, or a nonfinite base or base < 1.
+ */
+int manti_rope_f32(float *vectors, size_t count, size_t head_dim,
+                   size_t position, float base);
 
 #endif
