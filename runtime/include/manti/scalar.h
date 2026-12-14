@@ -65,4 +65,24 @@ int manti_attention_f32(float *output, const float *input, size_t tokens,
                         const MantiAttention *layer, float *scratch,
                         size_t scratch_count);
 
+/* Bias-free row-major projections for one SwiGLU feed-forward layer. */
+typedef struct {
+    size_t width, intermediate;
+    const float *w_gate;  // intermediate x width
+    const float *w_up;    // intermediate x width
+    const float *w_down;  // width x intermediate
+} MantiSwiGLU;
+
+/* Return the required number of scratch floats, or zero for invalid dimensions. */
+size_t manti_swiglu_scratch_f32(const MantiSwiGLU *layer);
+
+/*
+ * Process one normalized token. Input and output hold width floats each.
+ * The caller supplies correctly sized matrices and disjoint writable buffers.
+ * Return 0 on success or -1 before writing for missing pointers, invalid
+ * dimensions, or insufficient scratch space. All counts are in floats.
+ */
+int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer,
+                     float *scratch, size_t scratch_count);
+
 #endif
