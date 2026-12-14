@@ -32,6 +32,7 @@ class ScalarTestCase(unittest.TestCase):
                 str(ROOT / "runtime/kernels/scalar/rmsnorm.c"),
                 str(ROOT / "runtime/kernels/scalar/softmax.c"),
                 str(ROOT / "runtime/kernels/scalar/rope.c"),
+                str(ROOT / "runtime/kernels/scalar/attention.c"),
                 "-lm", "-o", str(library),
             ],
             check=True,

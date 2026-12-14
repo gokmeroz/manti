@@ -41,4 +41,28 @@ int manti_softmax_f32(float *output, const float *scores, size_t count);
 int manti_rope_f32(float *vectors, size_t count, size_t head_dim,
                    size_t position, float base);
 
+/* One layer's row-major projections. D = width, K = kv_heads * (D/query_heads). */
+typedef struct {
+    size_t width, query_heads, kv_heads;
+    float rope_base;
+    const float *wq;  // D x D
+    const float *wk;  // K x D
+    const float *wv;  // K x D
+    const float *wo;  // D x D
+} MantiAttention;
+
+/* Required scratch capacity in floats, or zero for invalid shapes or overflow. */
+size_t manti_attention_scratch_f32(const MantiAttention *layer, size_t tokens);
+
+/*
+ * Causal self-attention over a complete prefix starting at position zero.
+ * Input is already normalized. Input and output each hold tokens x D floats.
+ * The caller supplies correctly sized matrices and disjoint writable buffers.
+ * Returns 0 on success or -1 on invalid arguments or softmax failure.
+ * Discard partial output on failure. Scratch is reusable between calls.
+ */
+int manti_attention_f32(float *output, const float *input, size_t tokens,
+                        const MantiAttention *layer, float *scratch,
+                        size_t scratch_count);
+
 #endif
