@@ -1,0 +1,54 @@
+# Close the implementation issue after a same-repository PR merges into main.
+# Example: "Implement residual connections (#8)" or feature/8-residuals.
+name: Close merged step
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  issues: write
+
+jobs:
+  close-step:
+    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # Use event data only. Never check out or execute code from the PR.
+      - name: Resolve and close the step issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+
+          # A title reference overrides a reused branch. Skip ambiguous titles
+          # and cross-repository references instead of guessing an issue.
+          if [[ "$PR_TITLE" == *'#'* ]]; then
+            if [[ "$PR_TITLE" =~ ^([^#]*[[:space:](]|^)#([1-9][0-9]*)([[:space:]):.-][^#]*|$)$ ]]; then
+              issue="${BASH_REMATCH[2]}"
+            else
+              echo "::notice::Use one local issue reference in the PR title, for example (#8)."
+              exit 0
+            fi
+          elif [[ "$HEAD_BRANCH" =~ ^(feature|fix|issue)/([1-9][0-9]*)(-|$) ]]; then
+            issue="${BASH_REMATCH[2]}"
+          else
+            echo "::notice::No step number in the PR title or branch."
+            exit 0
+          fi
+
+          # GitHub's issues endpoint also returns PRs. Only update open issues.
+          endpoint="repos/$REPO/issues/$issue"
+          kind=$(gh api "$endpoint" --jq 'if .pull_request then "pr" else .state end')
+          if [[ "$kind" != open ]]; then
+            echo "Skipping #$issue ($kind)."
+            exit 0
+          fi
+
+          gh api --method PATCH "$endpoint" -f state=closed -f state_reason=completed --silent
+          echo "Closed #$issue as completed."
