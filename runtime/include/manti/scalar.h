@@ -85,4 +85,13 @@ size_t manti_swiglu_scratch_f32(const MantiSwiGLU *layer);
 int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer,
                      float *scratch, size_t scratch_count);
 
+/*
+ * Copy one token's embedding into a writable hidden vector of width floats.
+ * The caller supplies a row-major vocab_size x width table and a separate
+ * output buffer. Return 0 on success or -1 without writing for a null
+ * pointer, empty or oversized table, or token ID outside the vocabulary.
+ */
+int manti_embedding_f32(float *output, const float *table, size_t vocab_size,
+                        size_t width, size_t token_id);
+
 #endif
