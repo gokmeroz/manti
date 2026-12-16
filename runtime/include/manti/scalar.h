@@ -94,4 +94,12 @@ int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer
 int manti_embedding_f32(float *output, const float *table, size_t vocab_size,
                         size_t width, size_t token_id);
 
+/*
+ * Add one attention or SwiGLU update to the unnormalized hidden vector.
+ * The caller supplies two non-overlapping buffers of width floats each.
+ * Return 0 on success or -1 before writing for a null pointer, zero width,
+ * or a vector whose byte size cannot be represented by size_t.
+ */
+int manti_residual_add_f32(float *hidden, const float *update, size_t width);
+
 #endif

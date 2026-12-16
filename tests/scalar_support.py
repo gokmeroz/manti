@@ -35,6 +35,7 @@ class ScalarTestCase(unittest.TestCase):
                 str(ROOT / "runtime/kernels/scalar/attention.c"),
                 str(ROOT / "runtime/kernels/scalar/swiglu.c"),
                 str(ROOT / "runtime/kernels/scalar/embedding.c"),
+                str(ROOT / "runtime/kernels/scalar/residual.c"),
                 "-lm", "-o", str(library),
             ],
             check=True,
