@@ -1,4 +1,4 @@
-"""Build the portable scalar kernels for Python parity tests."""
+"""Build the portable decoder and scalar kernels for Python parity tests."""
 
 import ctypes
 import os
@@ -36,6 +36,7 @@ class ScalarTestCase(unittest.TestCase):
                 str(ROOT / "runtime/kernels/scalar/swiglu.c"),
                 str(ROOT / "runtime/kernels/scalar/embedding.c"),
                 str(ROOT / "runtime/kernels/scalar/residual.c"),
+                str(ROOT / "runtime/src/decoder.c"),
                 "-lm", "-o", str(library),
             ],
             check=True,
