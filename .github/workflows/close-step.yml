@@ -1,54 +1,97 @@
-# Close the implementation issue after a same-repository PR merges into main.
-# Example: "Implement residual connections (#8)" or feature/8-residuals.
-name: Close merged step
+# Link a same-repository implementation PR to its issue before merge.
+# GitHub closes the linked issue when the PR lands on the default branch.
+name: Link implementation issue
 
 on:
   pull_request:
-    types: [closed]
+    types: [opened, reopened, edited, synchronize, ready_for_review]
     branches: [main]
 
 permissions:
-  issues: write
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: link-step-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 jobs:
-  close-step:
-    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+  link-step:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      # Use event data only. Never check out or execute code from the PR.
-      - name: Resolve and close the step issue
-        shell: bash
+      # Treat PR data as data only. No checkout or execution of branch code.
+      - name: Add a closing reference to the PR description
+        shell: python
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          set -euo pipefail
+          import json
+          import os
+          import re
+          import subprocess
 
-          # A title reference overrides a reused branch. Skip ambiguous titles
-          # and cross-repository references instead of guessing an issue.
-          if [[ "$PR_TITLE" == *'#'* ]]; then
-            if [[ "$PR_TITLE" =~ ^([^#]*[[:space:](]|^)#([1-9][0-9]*)([[:space:]):.-][^#]*|$)$ ]]; then
-              issue="${BASH_REMATCH[2]}"
-            else
-              echo "::notice::Use one local issue reference in the PR title, for example (#8)."
-              exit 0
-            fi
-          elif [[ "$HEAD_BRANCH" =~ ^(feature|fix|issue)/([1-9][0-9]*)(-|$) ]]; then
-            issue="${BASH_REMATCH[2]}"
-          else
-            echo "::notice::No step number in the PR title or branch."
-            exit 0
-          fi
+          def api(path, payload=None):
+              """Read GitHub JSON or patch only the supplied fields."""
+              args = ["gh", "api", "repos/" + os.environ["REPO"] + "/" + path]
+              if payload is not None:
+                  args.extend(["--method", "PATCH", "--input", "-"])
+              return json.loads(subprocess.check_output(
+                  args, text=True, input=json.dumps(payload) if payload else None
+              ))
 
-          # GitHub's issues endpoint also returns PRs. Only update open issues.
-          endpoint="repos/$REPO/issues/$issue"
-          kind=$(gh api "$endpoint" --jq 'if .pull_request then "pr" else .state end')
-          if [[ "$kind" != open ]]; then
-            echo "Skipping #$issue ($kind)."
-            exit 0
-          fi
+          # Read the latest body so a repeated event never appends duplicates.
+          path = "pulls/" + os.environ["PR_NUMBER"]
+          pr = api(path)
+          body = pr["body"] or ""
+          if pr["state"] != "open" or pr["base"]["ref"] != "main":
+              raise SystemExit
+          if re.search(r"(?i)\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s*:?\s*(?:#|https://|[\w.-]+/)", body):
+              print("Keeping the existing closing reference.")
+              raise SystemExit
 
-          gh api --method PATCH "$endpoint" -f state=closed -f state_reason=completed --silent
-          echo "Closed #$issue as completed."
+          # A single local issue in the title takes priority. Avoid guessing
+          # when a title mentions multiple issues or another repository.
+          title = pr["title"]
+          match = re.search(r"(?:^|[\s(])#([1-9]\d*)\b", title)
+          if "#" in title:
+              if not match or title.count("#") != 1:
+                  raise SystemExit("Use one local issue number in the title.")
+              number = int(match[1])
+          else:
+              # A reused branch can carry an old issue number. Look for the
+              # new runtime step in the PR diff before using the branch name.
+              if pr["changed_files"] > 100:
+                  raise SystemExit("Add the issue number to the PR title.")
+              files = api(path + "/files?per_page=100")
+              steps = {
+                  "runtime/kernels/scalar/residual.c": 8,
+                  "runtime/src/decoder.c": 9,
+                  "runtime/src/greedy.c": 10,
+                  "runtime/src/loader.c": 11,
+              }
+              candidates = {steps[f["filename"]] for f in files
+                            if f["status"] == "added" and f["filename"] in steps}
+              if len(candidates) > 1:
+                  raise SystemExit("Multiple steps detected. Specify the issue in the PR title.")
+              branch = re.match(r"^(?:feature|fix|issue)/([1-9]\d*)(?:-|$)", pr["head"]["ref"])
+              if candidates:
+                  number = candidates.pop()
+              elif branch:
+                  number = int(branch[1])
+              else:
+                  print("::notice::Add an issue number such as (#8) to the PR title.")
+                  raise SystemExit
+
+          # Never link a PR as an issue or close a ticket via the API.
+          issue = api(f"issues/{number}")
+          if "pull_request" in issue or issue["state"] != "open":
+              print(f"::notice::#{number} is not an open issue. Check the PR title.")
+              raise SystemExit
+
+          # Preserve the author's description and delegate closure to GitHub.
+          separator = "\n\n" if body else ""
+          api(path, {"body": f"{body}{separator}Closes #{number}"})
+          print(f"Linked #{number} to this PR.")
