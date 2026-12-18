@@ -37,6 +37,7 @@ class ScalarTestCase(unittest.TestCase):
                 str(ROOT / "runtime/kernels/scalar/embedding.c"),
                 str(ROOT / "runtime/kernels/scalar/residual.c"),
                 str(ROOT / "runtime/src/decoder.c"),
+                str(ROOT / "runtime/src/greedy.c"),
                 "-lm", "-o", str(library),
             ],
             check=True,
