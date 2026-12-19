@@ -1,20 +1,22 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · local work for [#11](https://github.com/gokmeroz/manti/issues/11)
+Updated 2026-12-19 · v0.0 portable inference · Step 13 vocabulary loader · next Step 14
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-Local work on [#11](https://github.com/gokmeroz/manti/issues/11) is ready for review.
-HEAD at the start was `8521942` on `feature/5-causal-attention`. The changes are uncommitted.
+Step 13 is the vocabulary loader within GitHub issue #13. Base commit
+`83f0701` contains the prior model work. The vocabulary changes are local.
+[The loader](runtime/include/manti/vocab.h) returns raw pieces by ID.
+[Step 13 results](benchmarks/results/2026-12-19_desktop_vocab.json) cover all
+512 pieces, 66 host tests, five sanitizer tests and 12 PSP object files.
+Next, implement Step 14 detokenization. Test leading spaces, special IDs,
+byte fallback and UTF-8 with the pinned vocabulary before PSP integration.
+
 [ADR 0001](docs/decisions/0001-model-format.md) defines the FP32 deployment format.
 [Desktop instructions](docs/desktop-model.md) cover export, inspection, sanitizer
 tests and pretrained verification. The ignored assets are in `models/stories260K/`.
-Review the #11 changes with the owner before starting the PSP application.
-The pinned PSPSDK compiled all 11 runtime objects including the loader.
-Next, prepare a thin offline PSP reader for the same artifact and prompts.
-
 ```sh
 git status --short --branch
 git log -3 --oneline

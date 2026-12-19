@@ -66,3 +66,37 @@ docker run --rm --pull=never --network none --platform linux/amd64 -v "$PWD/runt
 
 On 2026-12-19 psp-gcc 15.2.0 compiled all 11 runtime objects including model.o.
 This check stops before linking. Physical PSP generation remains pending.
+
+## Step 13 · Load the vocabulary
+
+Use the verified tok512.bin from the same revision as the model. The file
+starts with a 32-bit maximum piece length of 7 bytes. Each record contains
+a binary32 score, a 32-bit length and the bytes of one piece. All numbers use
+little-endian order. The record position gives the token ID.
+
+1. Verify the local files with the inspection command above.
+2. Call `manti_vocab_load(read_exact, file, file_bytes, model.decoder.vocab_size)`.
+3. Close the file. Stop if the function returns NULL.
+4. Call `manti_vocab_piece(vocab, id, &length)`. Check for NULL before use.
+5. Use only the specified number of bytes. The piece has no string terminator.
+6. Call `manti_vocab_free(vocab)` after the last lookup.
+
+For example, ID 403 gives five bytes, including the space before `Once`.
+The loader keeps special tokens and byte markers in their original form.
+Step 14 will convert token sequences to display text.
+
+The loader requests the complete file once. A callback can require several
+device reads to fill the buffer. The 512 offsets require 1,024 bytes.
+The file requires 6,227 bytes. These figures exclude allocator overhead.
+Another vocabulary can have the same layout. Verify the hash before transfer.
+
+Run the following checks from the repository root. The real-file test skips
+when the local vocabulary is absent. The synthetic tests require no download.
+
+```sh
+MANTI_SANITIZE=1 python3 -B tests/test_vocab.py -v
+python3 -B -m unittest discover -s tests
+```
+
+See the [Step 13 record](../benchmarks/results/2026-12-19_desktop_vocab.json).
+The PSP command above now compiles 12 objects including vocab.o.

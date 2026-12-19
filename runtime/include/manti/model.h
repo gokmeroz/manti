@@ -3,15 +3,13 @@
 #define MANTI_MODEL_H
 
 #include "manti/decoder.h"
+#include "manti/reader.h"
 
 typedef struct {
     MantiDecoder decoder;
     MantiDecoderLayer *layers;
     float *weights;
 } MantiModel;
-
-/* Sequential reader. Return zero only after filling the entire destination. */
-typedef int (*MantiRead)(void *source, unsigned char *dst, size_t bytes);
 
 /* Supply an empty, zero-initialized owner and the actual file length.
  * Return zero on success or -1 on failure. The caller closes the source. */
