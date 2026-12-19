@@ -1,23 +1,27 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 16, native PSP build
+Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 18, PSP memory measurements
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Implement Step 16, the native PSP entry point and EBOOT.PBP.**
-Step 15 passed locally on `feature/5-causal-attention` based on `73bcac6`.
-Check the current tree before starting. The title of `73bcac6` mentions
-Step 15, but that commit contains the Step 14 detokenizer.
+**Implement Step 18, reusable buffers and PSP memory measurements.**
+Steps 16 and 17 are local changes based on `da6a63d` on
+`feature/5-causal-attention`. Check the current tree before starting.
+The Step 16 startup-only package and source are backed up locally in
+`backups/manti-step16/`. The active package includes Step 17.
 
-- Use a dedicated `apps/manti-psp/` directory. Review the working
-  [MantiBench build](apps/mantibench/Makefile) and the pinned image first.
-- Build the PSP entry point with the portable runtime. Check the PBP magic,
-  packaging metadata and executable hash. Record the build commands.
-- Keep platform calls outside the runtime. Leave physical deployment and
-  the G2 result pending. Keep [issue #13](https://github.com/gokmeroz/manti/issues/13)
-  open until the owner supplies the required hardware evidence.
+- Use the [PSP entry point](apps/manti-psp/main.c) and the
+  [build and file checks](apps/manti-psp/README.md). Keep `MantiFiles`
+  alive through the last decoder and vocabulary operations.
+- Allocate reusable scratch for the fixed prompts. Check the return from
+  `manti_greedy_scratch_f32` before converting floats to bytes. Record
+  allocation sizes and lifetimes. Separate heap use from partition free
+  memory and the largest free block. The configured 2 MiB heap and
+  `MEMSIZE=1` do not establish real headroom.
+- Physical startup, file loading and RAM measurements are pending. Keep
+  [issue #13](https://github.com/gokmeroz/manti/issues/13) open.
 
 The [desktop application](apps/manti-desktop/main.c) runs prompts `[1]`
 and `[1, 4, 7]` with EOS 2 and a four-token budget. Use the
@@ -45,7 +49,9 @@ gh issue list --repo gokmeroz/manti --state open
 | Step 13 vocabulary verified | [Vocabulary record](benchmarks/results/2026-12-19_desktop_vocab.json) shows 512 pieces matched Python. All 66 host tests and five vocabulary sanitizer tests passed. The PSP compiler produced 12 object files. |
 | Step 14 detokenization verified | [Text record](benchmarks/results/2026-12-19_desktop_detokenize.json) covers both pinned sequences. C and Python matched byte for byte. All 71 host tests and five detokenizer sanitizer tests passed. The PSP compiler produced 13 objects. |
 | Step 15 desktop application verified | [Fixed prompts](benchmarks/results/2026-12-19_desktop_prompts.json) contain 2,048 scores within Python tolerance. IDs and decoded bytes matched exactly. All 74 host tests and three desktop sanitizer tests passed. |
-| G2 pending | The runtime has had a PSP compiler smoke test. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
+| Step 16 PSP package verified | [Build record](benchmarks/results/2026-12-19_psp_build.json) covers two identical 159,968-byte packages. All 77 host tests passed, including three package tests. |
+| Step 17 PSP file loading implemented | [File record](benchmarks/results/2026-12-19_psp_files.json) covers two identical 161,344-byte builds, 81 host tests and four file tests with sanitizers. PSP file calls were simulated on the host. |
+| G2 pending | The PSP entry point has been built but has not run on hardware. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
 
@@ -61,8 +67,6 @@ steps have yet to be created.
 
 | Step | Work |
 | --- | --- |
-| 16 | Build a native PSP entry point and EBOOT.PBP with the pinned toolchain. |
-| 17 | Read the verified model and vocabulary from Mantı's directory. |
 | 18 | Allocate reusable buffers and measure peak RAM and free memory. |
 | 19 | Run the same decoder and prompts offline on the PSP. |
 | 20 | Display the decoded text on the PSP screen. |
@@ -88,6 +92,7 @@ MANTI_SANITIZE=1 python3 -B tests/test_model.py -v
 MANTI_SANITIZE=1 python3 -B tests/test_vocab.py -v
 MANTI_SANITIZE=1 python3 -B tests/test_detokenize.py -v
 MANTI_SANITIZE=1 python3 -B tests/test_desktop.py -v
+MANTI_SANITIZE=1 python3 -B tests/test_psp_files.py -v
 python3 -B -m unittest discover -s tests
 ```
 
