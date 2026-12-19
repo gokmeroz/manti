@@ -1,0 +1,118 @@
+{
+  "gate": "G1",
+  "environment": "desktop",
+  "platform": "Darwin",
+  "machine": "arm64",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "fixture": "tests/test_decoder.py fixture(depth=1)",
+  "parameters": 728,
+  "reproduce": [
+    "python3 -B tests/test_decoder.py -v",
+    "python3 -B tests/test_greedy.py -v"
+  ],
+  "logits": {
+    "prompt": [
+      1,
+      4,
+      7
+    ],
+    "count": 48,
+    "max_absolute_error": 1.7245215566674688e-07,
+    "tolerance": "1e-5 * (1 + abs(reference))"
+  },
+  "greedy": {
+    "context_limit": 8,
+    "max_new_tokens": 4,
+    "eos": 15,
+    "runs": [
+      {
+        "prompt": [
+          1,
+          4,
+          7
+        ],
+        "c_ids": [
+          1,
+          4,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        "python_ids": [
+          1,
+          4,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "prompt": [
+          4,
+          1
+        ],
+        "c_ids": [
+          4,
+          1,
+          1,
+          6,
+          6,
+          6
+        ],
+        "python_ids": [
+          4,
+          1,
+          1,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "prompt": [
+          7,
+          2
+        ],
+        "c_ids": [
+          7,
+          2,
+          13,
+          13,
+          13,
+          13
+        ],
+        "python_ids": [
+          7,
+          2,
+          13,
+          13,
+          13,
+          13
+        ]
+      },
+      {
+        "prompt": [
+          9
+        ],
+        "c_ids": [
+          9,
+          0,
+          0,
+          0,
+          0
+        ],
+        "python_ids": [
+          9,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}
