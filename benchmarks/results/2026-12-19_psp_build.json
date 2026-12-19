@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-19",
+  "step": 16,
+  "environment": "desktop cross-build",
+  "base_commit": "da6a63d32e90a0fd361ac9ca4d38e4cb0d2d69be",
+  "source_state": "local Step 16 changes",
+  "source_sha256": {
+    "apps/manti-psp/main.c": "6682eaeffbe489eba7b69a320abec27b8695462e68119222a1ef7e931d685bd1",
+    "apps/manti-psp/Makefile": "46e79ed42aa5fd8c9322dc93595d22ff8cf0a28896687dcc1c3b69512b940d1d"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "platform": "linux/amd64",
+  "compiler": "psp-gcc 15.2.0",
+  "cflags": "-std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off",
+  "firmware_target": 660,
+  "runtime_objects": 13,
+  "runtime_text_symbols": 21,
+  "sdk_default_memsize": 2,
+  "psp_large_memory": 1,
+  "package": {
+    "file": "apps/manti-psp/EBOOT.PBP",
+    "bytes": 159968,
+    "sha256": "13ce500ce69ac8710cbdafd385820659184df62eb64a5f457a065b13efc79986",
+    "magic_hex": "00504250",
+    "param_sfo": {"TITLE": "Manti v0.0", "CATEGORY": "MG", "BOOTABLE": 1, "MEMSIZE": 1},
+    "data_psp": {
+      "type": "stripped little-endian ELF32 MIPS executable",
+      "bytes": 159612,
+      "sha256": "07742fb15515efe250dc3c9d9af2b16689371c345fe5c2eed9b6fee49e9c8b2c"
+    }
+  },
+  "identical_forced_builds": 2,
+  "package_tests_passed": 3,
+  "host_tests_passed_including_package": 77,
+  "physical_psp_test": null,
+  "reproduce": "apps/manti-psp/README.md"
+}

@@ -15,3 +15,7 @@
 *.manti
 __pycache__/
 /apps/manti-desktop/manti-run
+/apps/manti-psp/*.o
+/apps/manti-psp/*.elf
+/apps/manti-psp/EBOOT.PBP
+/apps/manti-psp/PARAM.SFO

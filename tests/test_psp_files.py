@@ -1,0 +1,99 @@
+"""Test the PSP file adapter with local assets and simulated I/O failures."""
+
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+import zlib
+
+from scalar_support import ROOT
+from test_model import build_runner
+
+
+def fixture():
+    """Make zero weights and a vocabulary with the pinned file lengths."""
+    payload = bytes(260032 * 4)
+    header = struct.pack('<4s14I', b'MNTI', 1, 1, 1, 64, 172, 5, 8, 4,
+                         512, 512, 64, len(payload), 0, 0)
+    model = header + struct.pack('<I', zlib.crc32(header + payload)) + payload
+    pieces = [b'<unk>', b'\n<s>\n', b'\n</s>\n']
+    pieces += [f'<0x{i:02X}>'.encode() for i in range(256)]
+    # Fill the remaining 575 bytes with 253 short pieces.
+    pieces += [b'abc'] * 69 + [b'ab'] * 184
+    vocab = struct.pack('<I', 7) + b''.join(
+        struct.pack('<fi', 0, len(piece)) + piece for piece in pieces)
+    return model, vocab
+
+
+class PSPFilesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Use the real loader and substitute only the SDK I/O and display calls."""
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.folder = Path(folder.name)
+        cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
+                                  ['-Itests/psp_stubs', '-Iapps/manti-psp',
+                                   'apps/manti-psp/files.c'])
+
+    def setUp(self):
+        """Reset both assets before each test."""
+        self.model, self.vocab = self.folder / 'model', self.folder / 'vocab'
+        model, vocab = fixture()
+        self.model.write_bytes(model)
+        self.vocab.write_bytes(vocab)
+
+    def check_load(self, fault='none', error=None):
+        """Check the status and diagnostics. Sanitizer reports must fail the test."""
+        result = subprocess.run([self.runner, self.model, self.vocab, fault],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2 if error else 0, result.stderr + result.stdout)
+        self.assertEqual(result.stderr, '')
+        if error:
+            self.assertIn(error, result.stdout)
+        else:
+            self.assertIn('Loaded 1040192 bytes', result.stdout)
+            self.assertIn('Loaded 6227 bytes', result.stdout)
+
+    def test_partial_reads(self):
+        """Load both synthetic assets through 53-byte reads."""
+        self.check_load()
+
+    def test_io_errors(self):
+        """Exercise cleanup and 64-bit length checks before and after allocation."""
+        for fault, message in [('open', 'Open error 0xFFFFFFF9'), ('seek', 'Seek end error'),
+                               ('rewind', 'Rewind error'), ('read', 'Read error'),
+                               ('eof', 'Unexpected EOF'), ('close', 'Close error'),
+                               ('large', 'Size 4296007488')]:
+            with self.subTest(fault=fault):
+                self.check_load(fault, message)
+
+    def test_bad_files(self):
+        """Reject truncated input, a damaged model CRC and invalid byte markers."""
+        model, vocab = fixture()
+        self.model.write_bytes(model[:-1])
+        self.check_load(error='Size 1040191')
+        self.model.write_bytes(model[:-1] + b'\x01')
+        self.check_load(error='stories260K.manti')
+        self.model.write_bytes(model)
+        self.vocab.write_bytes(vocab.replace(b'<0xFF>', b'<0x00>'))
+        self.check_load(error='tok512.bin')
+
+    def test_pinned_files(self):
+        """Verify the actual inputs by SHA-256 on the host before loading."""
+        folder = ROOT / 'models/stories260K'
+        self.model, self.vocab = folder / 'stories260K.manti', folder / 'tok512.bin'
+        if not self.model.exists() or not self.vocab.exists():
+            self.skipTest('Prepare the optional files in docs/desktop-model.md')
+        record = ROOT / 'benchmarks/results/2026-12-19_desktop_stories260k.json'
+        manifest = json.loads(record.read_text())['manifest']
+        for path, key in [(self.model, 'sha256'), (self.vocab, 'tokenizer_sha256')]:
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), manifest[key])
+        self.check_load()
+
+
+if __name__ == '__main__':
+    unittest.main()

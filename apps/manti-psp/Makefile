@@ -1,0 +1,25 @@
+# Link the portable FP32 runtime into a separate PSP user application.
+TARGET = manti
+RUNTIME = ../../runtime
+INCDIR = $(RUNTIME)/include
+# Find C sources by name but keep all generated objects in this directory.
+vpath %.c $(RUNTIME)/src $(RUNTIME)/kernels/scalar
+OBJS = main.o files.o model.o vocab.o decoder.o greedy.o detokenize.o \
+       attention.o embedding.o matvec.o residual.o rmsnorm.o rope.o softmax.o swiglu.o
+
+# Match MantiBench floating-point settings and firmware. The SDK warns
+# that this flag is redundant, but its default produces MEMSIZE=2.
+# Use the MEMSIZE=1 configuration tested on the physical PSP-3006.
+CFLAGS = -std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off
+LIBS = -lm
+PSP_FW_VERSION = 660
+PSP_LARGE_MEMORY = 1
+EXTRA_TARGETS = EBOOT.PBP
+PSP_EBOOT_TITLE = Manti v0.0
+PSPSDK := $(shell psp-config --pspsdk-path)
+include $(PSPSDK)/lib/build.mak
+
+# Recompile if an API or build setting changes, even on incremental builds.
+main.o files.o: files.h
+$(OBJS): Makefile $(wildcard $(RUNTIME)/include/manti/*.h)
+$(PSP_EBOOT_SFO): Makefile

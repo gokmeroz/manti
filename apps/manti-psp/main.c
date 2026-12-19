@@ -1,0 +1,79 @@
+/* Check scalar token selection and load two local files on the PSP.
+ * Leave clock settings and Memory Stick contents unchanged. */
+#include <pspkernel.h>
+#include <pspdebug.h>
+#include <pspctrl.h>
+#include "manti/greedy.h"
+#include "files.h"
+
+PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
+PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
+/* Request 2 MiB for the 1,040,128 weight bytes, layer views, vocabulary
+ * and C library allocations. Actual headroom requires a device test. */
+PSP_HEAP_SIZE_KB(2048);
+
+/* The main thread waits in callback mode so HOME can request an exit. */
+static int exit_requested(int arg1, int arg2, void *common)
+{
+    (void)arg1;
+    (void)arg2;
+    (void)common;
+    sceKernelExitGame();
+    return 0;
+}
+
+/* Require a release before accepting X. A held launch button must not
+ * dismiss the result. Wait 20 ms between polls to avoid a busy loop. */
+static void wait_for_exit(void)
+{
+    int released = 0;
+    for (;;) {
+        SceCtrlData pad;
+        sceKernelDelayThreadCB(20000);
+        int result = sceCtrlPeekBufferPositive(&pad, 1);
+        if (result < 0) {
+            pspDebugScreenPrintf("Controller error 0x%08X\n", (unsigned)result);
+            return;
+        }
+        if (!result)
+            continue;
+        if (!(pad.Buttons & PSP_CTRL_CROSS))
+            released = 1;
+        else if (released)
+            return;
+    }
+}
+
+/* Use a tie to check that the runtime selects the first highest score.
+ * This tests one runtime call. It does not generate text. */
+int main(void)
+{
+    pspDebugScreenInit();
+    pspDebugScreenPrintf("Manti v0.0 | PSP file check\n\n");
+    SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
+    int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
+    if (status < 0)
+        pspDebugScreenPrintf("HOME callback error 0x%08X\n", (unsigned)status);
+
+    const float scores[] = {-2.0f, 3.0f, 3.0f, 0.0f};
+    uint32_t token;
+    int ok = !manti_argmax_f32(&token, scores, 4) && token == 1;
+    pspDebugScreenPrintf("Scalar token selection: %s\n", ok ? "PASS" : "FAIL");
+    // Both owners must survive until all future decoder calls finish.
+    MantiFiles files = {0};
+    if (!ok) {
+        pspDebugScreenPrintf("File check skipped.\n");
+    } else if (manti_files_load(&files)) {
+        pspDebugScreenPrintf("File load: FAIL\n");
+    } else {
+        const MantiDecoder *model = &files.model.decoder;
+        pspDebugScreenPrintf("File load: PASS\nLayers %u, width %u, vocabulary %u\n",
+                             (unsigned)model->layer_count, (unsigned)model->width,
+                             (unsigned)model->vocab_size);
+        manti_files_free(&files);
+    }
+    pspDebugScreenPrintf("\nPress X to exit.\n");
+    wait_for_exit();
+    sceKernelExitGame();
+    return 0;
+}
