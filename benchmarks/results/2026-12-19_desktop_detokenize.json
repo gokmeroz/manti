@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-19",
+  "base_commit": "5187f61",
+  "source_state": "local Step 14 changes",
+  "environment": "Darwin arm64",
+  "compiler": "Apple clang 17.0.0 (clang-1700.6.3.2)",
+  "python": "3.14.2",
+  "input": "models/stories260K/tok512.bin",
+  "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+  "sequence_source": "2026-12-19_desktop_stories260k.json",
+  "runs": [
+    {
+      "ids": [1, 403, 407, 261, 378],
+      "text": "Once upon a time",
+      "matches_python": true
+    },
+    {
+      "ids": [1, 4, 7, 419, 432, 383, 286],
+      "text": "\u0001\u0004s, there was",
+      "matches_python": true
+    }
+  ],
+  "host_tests_passed": 71,
+  "asan_ubsan_detokenizer_tests_passed": 5,
+  "cross_compiler": "psp-gcc 15.2.0",
+  "objects_compiled": 13,
+  "physical_psp_test": null,
+  "reproduce": [
+    "MANTI_SANITIZE=1 python3 -B tests/test_detokenize.py -v",
+    "python3 -B -m unittest discover -s tests",
+    "See docs/desktop-model.md for the pinned PSP compiler command"
+  ]
+}

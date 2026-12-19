@@ -83,7 +83,7 @@ little-endian order. The record position gives the token ID.
 
 For example, ID 403 gives five bytes, including the space before `Once`.
 The loader keeps special tokens and byte markers in their original form.
-Step 14 will convert token sequences to display text.
+Step 14 converts token sequences to UTF-8.
 
 The loader requests the complete file once. A callback can require several
 device reads to fill the buffer. The 512 offsets require 1,024 bytes.
@@ -99,4 +99,38 @@ python3 -B -m unittest discover -s tests
 ```
 
 See the [Step 13 record](../benchmarks/results/2026-12-19_desktop_vocab.json).
-The PSP command above now compiles 12 objects including vocab.o.
+At Step 13 the PSP command compiled 12 objects including vocab.o.
+
+## Step 14 · Convert IDs to UTF-8
+
+The [portable detokenizer](../runtime/include/manti/detokenize.h) accepts
+a complete sequence. For example, the verified greedy IDs
+`[1, 403, 407, 261, 378]` yield the 16 bytes of `Once upon a time`.
+Initial BOS (1) removes one space from the next ordinary piece. Without
+BOS, ID 403 keeps its leading space. Another BOS is invalid. EOS (2)
+stops decoding and ignores the tail. ID 0 emits the literal `<unk>`.
+
+IDs 3 through 258 emit the byte equal to the ID minus three. This preserves
+literal spaces, NUL and control bytes. The second parity prompt starts with
+`[1, 4, 7]`, so its first two output bytes are 0x01 and 0x04. Escape controls
+at display time. Always use the returned byte length. No terminator is added.
+
+Keep the vocabulary alive and the IDs unchanged during the call. Pass NULL
+and zero for the output buffer and capacity to measure first, or reuse a
+buffer sized for seven bytes per ID (3,584 bytes for 512 IDs). The function
+checks UTF-8 across tokens before copying. Invalid IDs before EOS, malformed
+or incomplete UTF-8 and insufficient space leave the output and length
+unchanged. If generation stops mid-character, retain the IDs and retry with
+the complete sequence when more tokens arrive.
+
+Run from the repository root. Synthetic tests work offline without assets.
+The pinned comparison runs when the local vocabulary is present.
+
+```sh
+MANTI_SANITIZE=1 python3 -B tests/test_detokenize.py -v
+python3 -B -m unittest discover -s tests
+```
+
+The [Step 14 record](../benchmarks/results/2026-12-19_desktop_detokenize.json)
+includes both decoded sequences. The pinned PSP command above compiled
+13 objects including detokenize.o. Linking and hardware tests remain pending.

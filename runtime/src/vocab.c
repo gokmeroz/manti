@@ -19,7 +19,7 @@ static uint32_t word(const unsigned char *p)
            (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
 }
 
-/* Check the baseline's reserved IDs before a future detokenizer uses them. */
+/* Check the baseline's reserved IDs before the detokenizer uses them. */
 static int valid_piece(size_t id, const unsigned char *p, size_t n)
 {
     static const char *const special[] = {"<unk>", "\n<s>\n", "\n</s>\n"};
