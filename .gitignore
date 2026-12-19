@@ -11,3 +11,6 @@
 /apps/mantibench/tests/test_benchcore
 /apps/mantibench/tests/test_benchcore.dSYM/
 /docs/roadmap
+/models/
+*.manti
+__pycache__/

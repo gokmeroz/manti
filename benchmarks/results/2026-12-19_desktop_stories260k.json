@@ -1,0 +1,86 @@
+{
+  "environment": "desktop",
+  "platform": "Darwin",
+  "machine": "arm64",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "python": "3.14.2",
+  "manifest": {
+    "source": "karpathy/tinyllamas/stories260K/stories260K.bin",
+    "revision": "0bd21da7698eaf29a0d7de3992de8a46ef624add",
+    "license": "MIT",
+    "source_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "tokenizer": "tok512.bin",
+    "tokenizer_sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+    "architecture": "tied Llama GQA",
+    "precision": "FP32",
+    "parameters": 260032,
+    "dimensions": {
+      "width": 64,
+      "ffn": 172,
+      "layers": 5,
+      "heads": 8,
+      "kv_heads": 4,
+      "vocab": 512,
+      "context": 512
+    },
+    "format_version": 1,
+    "bytes": 1040192,
+    "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+  },
+  "sanitizers": true,
+  "tolerance": "1e-5 * (1 + abs(reference))",
+  "eos": 2,
+  "max_new_tokens": 4,
+  "runs": [
+    {
+      "prompt": [
+        1
+      ],
+      "logits": 512,
+      "max_absolute_error": 5.232114942188559e-06,
+      "max_relative_error_nonzero": 1.1945244999483952e-05,
+      "c_ids": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "python_ids": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ]
+    },
+    {
+      "prompt": [
+        1,
+        4,
+        7
+      ],
+      "logits": 1536,
+      "max_absolute_error": 7.869752147726672e-06,
+      "max_relative_error_nonzero": 4.295548290693009e-05,
+      "c_ids": [
+        1,
+        4,
+        7,
+        419,
+        432,
+        383,
+        286
+      ],
+      "python_ids": [
+        1,
+        4,
+        7,
+        419,
+        432,
+        383,
+        286
+      ]
+    }
+  ]
+}

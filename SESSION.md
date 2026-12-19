@@ -1,14 +1,19 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · next step [#11](https://github.com/gokmeroz/manti/issues/11)
+Updated 2026-12-19 · v0.0 portable inference · local work for [#11](https://github.com/gokmeroz/manti/issues/11)
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-The owner asked for an explanation of the model loader. Implementation has **not started**. The first design task is to compare a minimal versioned binary with a documented GGUF subset in an architecture decision record under `docs/decisions/`. No format or pretrained checkpoint has been chosen. Check the candidate checkpoint's license and architecture against the existing decoder before committing to a format.
-
-At handoff, HEAD was `b190102` (greedy decoding, Dec 18) on `feature/5-causal-attention`. The branch name predates several completed steps. The working tree was clean before adding this file.
+Local work on [#11](https://github.com/gokmeroz/manti/issues/11) is ready for review.
+HEAD at the start was `8521942` on `feature/5-causal-attention`. The changes are uncommitted.
+[ADR 0001](docs/decisions/0001-model-format.md) defines the FP32 deployment format.
+[Desktop instructions](docs/desktop-model.md) cover export, inspection, sanitizer
+tests and pretrained verification. The ignored assets are in `models/stories260K/`.
+Review the #11 changes with the owner before starting the PSP application.
+The pinned PSPSDK compiled all 11 runtime objects including the loader.
+Next, prepare a thin offline PSP reader for the same artifact and prompts.
 
 ```sh
 git status --short --branch
@@ -22,14 +27,15 @@ gh issue list --repo gokmeroz/manti --state open
 | --- | --- |
 | G0 passed on physical PSP-3006 | [MantiBench v0.2](benchmarks/results/2026-12-11_psp3006_mantibench-v0.2.json) at 222/111 MHz touched at least 49.75 MiB and read 64 MiB three times at a median 15.74 MiB/s. Scalar/VFPU checks and basic microphone capture passed. See [hardware report](docs/hardware.md). |
 | G1 synthetic desktop parity passed | [Desktop record](benchmarks/results/2026-12-17_desktop_g1.json) reports maximum absolute error 1.725 × 10⁻⁷ across 48 logits for prompt `[1, 4, 7]`. Greedy IDs matched Python exactly for all four prompts. The last recorded full host run passed 57 tests. |
+| G1 pretrained desktop parity passed locally | [External stories260K record](benchmarks/results/2026-12-19_desktop_stories260k.json) covers 2,048 logits and two exact greedy sequences. All 61 host tests passed. ASan/UBSan passed on the loader suite and pretrained runs. |
 | G2 pending | The runtime has had a PSP compiler smoke test. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
 
 ### Open GitHub issues checked on Dec 19
 
-1. [#11 Load and validate a tiny pretrained checkpoint offline](https://github.com/gokmeroz/manti/issues/11). After the format decision, document the baseline revision, license, tokenizer, tensor layout and hashes. Test the loader on the deterministic fixture first, then verify the pretrained model against its reference.
-2. [#12 Verify desktop parity](https://github.com/gokmeroz/manti/issues/12) remains open despite the synthetic result. Record reproducible sanitizer commands and results, then verify the selected pretrained baseline on desktop before the PSP demo.
+1. [#11 Load and validate a tiny pretrained checkpoint offline](https://github.com/gokmeroz/manti/issues/11). Local implementation and evidence await review.
+2. [#12 Verify desktop parity](https://github.com/gokmeroz/manti/issues/12). Both local verification records are available. The issue remains open.
 3. [#13 Demonstrate physical PSP generation](https://github.com/gokmeroz/manti/issues/13). Use the same verified baseline and fixed prompts offline. Record the model hash, outputs, clocks, build provenance, memory and timings per AGENTS.md §8. The owner runs the physical test.
 
 ## Where the code lives
@@ -46,7 +52,10 @@ python3 -B tests/test_greedy.py -v
 python3 -B -m unittest discover -s tests
 ```
 
-For #11, follow AGENTS.md §§6.3–6.6. Keep file I/O separate from portable parsing. Use explicit little-endian fields and checked 32-bit allocation bounds. Validate the header, architecture, tensor shapes, types, offsets and lengths before allocation. Clean up partial failures. Test valid, truncated, corrupt and overflowing inputs under ASan/UBSan. Include export, manifest and inspection instructions with the chosen format.
+[model.c](runtime/src/model.c) owns weights and layer views through MantiModel.
+The caller provides file I/O. Keep the owner alive until decoding ends.
+[stories260k.py](tools/stories260k.py) checks the original binary and vocabulary
+hashes before conversion. No third-party weights belong in Git.
 
 ## Working agreement
 

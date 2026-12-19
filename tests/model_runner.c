@@ -1,0 +1,70 @@
+/* Load a local test file and print prompt logits and four greedy IDs to stdout.
+ * Exit 2 for rejected files and 3 for other failures, including inference errors. */
+#include "manti/model.h"
+#include "manti/greedy.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+/* A short read after the file size check must also fail. */
+static int read_exact(void *source, unsigned char *dst, size_t bytes)
+{
+    return fread(dst, 1, bytes, source) == bytes ? 0 : -1;
+}
+
+/* Arguments are path, EOS, then up to 16 prompt IDs from the test driver. */
+int main(int argc, char **argv)
+{
+    if (argc < 4 || argc > 19)
+        return 3;
+    FILE *file = fopen(argv[1], "rb");
+    if (!file)
+        return 3;
+    MantiModel model = {0};
+    int result = 3;
+    float *work = NULL;
+    long bytes = -1;
+    if (!fseek(file, 0, SEEK_END))
+        bytes = ftell(file);
+    if (bytes < 0 || fseek(file, 0, SEEK_SET))
+        goto done;
+
+    // Simulate a source that ends early after reporting a valid file length.
+    if (getenv("MANTI_TEST_SHORT"))
+        ++bytes;
+    if (manti_model_load(&model, read_exact, file, (uint64_t)bytes)) {
+        result = 2;
+        goto done;
+    }
+
+    // The greedy workspace includes space for the prefix logits.
+    const MantiDecoder *m = &model.decoder;
+    uint32_t ids[20], eos = (uint32_t)strtoul(argv[2], NULL, 10);
+    size_t length = (size_t)argc - 3;
+    for (size_t i = 0; i < length; ++i)
+        ids[i] = (uint32_t)strtoul(argv[i+3], NULL, 10);
+    size_t prefix = length + 3 < m->context_limit ? length + 3 : m->context_limit;
+    size_t count = manti_greedy_scratch_f32(m, prefix);
+    size_t scores = length * m->vocab_size;
+    if (count <= scores || !(work = malloc(count * sizeof(float))) ||
+        manti_decoder_forward_f32(work, scores, ids, length, m,
+                                  work + scores, count - scores))
+        goto done;
+    for (size_t i = 0; i < scores; ++i)
+        printf("%.9g ", work[i]);
+    puts("");
+
+    if (manti_greedy_f32(ids, 20, &length, 4, eos, m, work, count) < 0)
+        goto done;
+    for (size_t i = 0; i < length; ++i)
+        printf("%u ", (unsigned)ids[i]);
+    puts("");
+    result = 0;
+
+done:
+    free(work);
+    manti_model_free(&model);
+    manti_model_free(&model);
+    fclose(file);
+    return result;
+}

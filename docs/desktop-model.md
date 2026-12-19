@@ -1,0 +1,68 @@
+# Verify the v0.0 desktop model
+
+Use [Karpathy's MIT-labelled TinyLlamas baseline](https://huggingface.co/karpathy/tinyllamas)
+for runtime verification. Mantı has no independently trained weights yet.
+See [ADR 0001](decisions/0001-model-format.md) for the layout and alternatives.
+
+## Prepare local inputs once
+
+Run from the repository root. Skip the download if the two files already exist.
+The exporter needs only Python's standard library. Keep the assets in the
+ignored models directory.
+
+```sh
+mkdir -p models/stories260K
+base=https://huggingface.co/karpathy/tinyllamas/resolve/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K
+curl -fL "$base/stories260K.bin" -o models/stories260K/stories260K.bin
+curl -fL "$base/tok512.bin" -o models/stories260K/tok512.bin
+```
+
+## Reproduce the checks offline
+
+```sh
+python3 -B -m unittest discover -s tests
+MANTI_SANITIZE=1 python3 -B tests/test_model.py -v
+python3 -B tools/stories260k.py --export models/stories260K
+python3 -B tools/stories260k.py models/stories260K
+MANTI_SANITIZE=1 python3 -B tests/check_stories.py models/stories260K
+```
+
+The first command runs the host suite. The second builds a separate C process
+with AddressSanitizer and UndefinedBehaviorSanitizer for the loader, decoder,
+greedy generation and kernels. It checks one and two layers, four prompts,
+malformed input and a short read after allocation. The 2026-12-19 run passed
+61 host tests and all four sanitizer test methods.
+
+Export verifies both SHA-256 values and writes stories260K.manti and
+stories260K.json. Inspection compares the artifact and manifest with a fresh
+conversion. The final check reads the original binary in Python and the
+deployment file in C. Both use the same fixed IDs. No text encoding is needed.
+See the [measured results](../benchmarks/results/2026-12-19_desktop_stories260k.json)
+for hashes, compiler, errors and token sequences.
+
+For example, prompt `[1]` produces 512 scores. The C runner selects the largest
+score and appends its ID. Four steps gave `[1, 403, 407, 261, 378]` including
+the prompt. The second prompt `[1, 4, 7]` exercises three positions. Compare
+each absolute error with `1e-5 * (1 + abs(reference))`. Require exact token IDs.
+These checks establish numerical agreement for these inputs only.
+
+## Loader lifetime
+
+Start with `MantiModel model = {0}`. Supply the actual file length and a
+sequential read callback to `manti_model_load`. The callback must fill each
+request or report failure. The caller closes the file on either outcome.
+The parser checks the header before allocation, then reads up to 4096 bytes
+at a time and checks the CRC and finite weights. On success, use
+`&model.decoder` for inference. Call `manti_model_free(&model)` after the last
+decoder call. See [the host runner](../tests/model_runner.c) for an example.
+
+## PSP compiler smoke test
+
+With the pinned image available locally, run from the repository root.
+
+```sh
+docker run --rm --pull=never --network none --platform linux/amd64 -v "$PWD/runtime:/runtime:ro" -w /tmp pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945 sh -ec 'psp-gcc --version; psp-gcc -std=c99 -Wall -Wextra -Werror -pedantic -ffp-contract=off -I/runtime/include -c /runtime/src/*.c /runtime/kernels/scalar/*.c; ls *.o'
+```
+
+On 2026-12-19 psp-gcc 15.2.0 compiled all 11 runtime objects including model.o.
+This check stops before linking. Physical PSP generation remains pending.
