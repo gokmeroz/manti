@@ -111,6 +111,29 @@ and independent host decoding agree. The first sequence reads
 `Once upon a time`. The PSP screen showed only token IDs. The run did
 not measure speed or compare full logits. G2 remains open.
 
+## 2026-12-19 — Step 20 offline text display
+
+The owner supplied IMG_9331.HEIC from the PSP-3006. The
+[Step 20 record](../benchmarks/results/2026-12-19_psp_text.json) includes
+the verified file hashes, build settings, transfer checks and all seven
+memory samples. The last owner-reported firmware was 6.60 PRO-B9.
+
+| Prompt IDs | Generated IDs | PSP display |
+| --- | --- | --- |
+| `1` | `403 407 261 378` | `Once upon a time` |
+| `1 4 7` | `419 432 383 286` | `\x01\x04s, there was` |
+
+Both runs used the external stories260K FP32 model and stopped at the
+four-token budget. All eight generated IDs and both text lines matched the
+[desktop reference](../benchmarks/results/2026-12-19_desktop_prompts.json).
+The second prompt supplies the two escaped control bytes.
+
+The CPU and bus read 222 and 111 MHz before and after generation.
+Sampled heap use peaked at 1,067,320 bytes and returned to the starting
+552 bytes. The user partition had 50,912,768 bytes free and a largest
+block of 50,650,624 bytes at each sample. The run did not measure latency
+or throughput. Matching greedy IDs do not establish full logit parity.
+
 ## Open items
 
 - Battery health is unmeasured.

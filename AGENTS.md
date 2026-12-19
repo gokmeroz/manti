@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0 and G1 passed / v0.0 Step 19 verified on PSP / G2 pending
+**Status:** G0 and G1 passed / v0.0 Step 20 verified on PSP / timing and logit comparison pending
 
 **Last updated:** 2026-12-19
 
@@ -99,6 +99,12 @@ per prompt using the external stories260K FP32 model at 222/111 MHz.
 All eight IDs matched the desktop reference. See the
 [Step 19 record](benchmarks/results/2026-12-19_psp_generation.json).
 The PSP displayed IDs only. G2 remains open.
+
+**2026-12-19 physical Step 20 check:** The PSP generated and displayed
+`Once upon a time` offline. Both fixed prompts matched the desktop token
+sequences and displayed text at 222/111 MHz. See the
+[Step 20 record](benchmarks/results/2026-12-19_psp_text.json).
+Issue #13 remains open for timing and full logit comparison.
 
 ## 3. Project phases and release boundaries
 

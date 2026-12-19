@@ -1,8 +1,8 @@
-# Mantı PSP offline token generation
+# Mantı PSP offline text display
 
-Step 19 loads stories260K and the vocabulary from the Memory Stick.
+Step 20 loads stories260K and the vocabulary from the Memory Stick.
 The PSP runs the FP32 Transformer twice. It displays the prompt IDs,
-generated IDs and stop reason. It reads the CPU and bus clocks before
+generated IDs, stop reason and decoded text. It reads the CPU and bus clocks before
 and after generation. The program does not change the clocks.
 
 ## Build and check the package
@@ -36,7 +36,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 19 record](../../benchmarks/results/2026-12-19_psp_generation.json)
+The [Step 20 record](../../benchmarks/results/2026-12-19_psp_text.json)
 gives the expected hashes for this source version. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
@@ -57,7 +57,7 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 19 record before transfer. The inspection command needs the original
+Step 20 record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
@@ -85,7 +85,7 @@ ms0:/PSP/GAME/Manti/
 
 Before transfer, verify the mounted volume and back up any existing Mantı
 files. Compare the three destination hashes with the host hashes. Eject
-the volume safely before disconnecting. On a verified Step 18 installation, replace only
+the volume safely before disconnecting. On a verified Step 19 installation, replace only
 `EBOOT.PBP` after checking that both data files still match.
 
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
@@ -104,20 +104,29 @@ Layers 5, width 64, vocabulary 512
 Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
 
-Look for `Step 19` on the first line. Wait for both runs to finish.
+Look for `Step 20` on the first line. Wait for both runs to finish.
 Each arrow separates the input from the generated output. Compare the
 photograph with these [desktop results](../../benchmarks/results/2026-12-19_desktop_prompts.json).
 
 ```text
 IDs: 1 -> 403 407 261 378 (budget)
+Text: Once upon a time
+Prompt 3: running...
 IDs: 1 4 7 -> 419 432 383 286 (budget)
+Text: \x01\x04s, there was
 ```
 
 The four-token budget is a normal stop. EOS or a context limit can
 stop generation earlier. The decoder selects the highest logit at each
-step. The application contains no expected token sequence. It displays
-IDs only in this build. Photograph the complete screen, including both
-clock readings and any errors, before pressing X.
+step. The application contains no expected token sequence or output text.
+
+The application decodes the complete sequence before it reuses the 49-byte
+text buffer. The first prompt starts with BOS. The second prompt also
+contains IDs 4 and 7. The screen shows these control bytes as `\x01\x04`.
+The debug screen shows printable ASCII and uses hexadecimal escapes for
+backslashes, control bytes and non-ASCII bytes. If decoding fails, the
+screen keeps the ID line and shows the error. Photograph the complete
+screen, including both clock readings and any errors, before pressing X.
 
 The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
