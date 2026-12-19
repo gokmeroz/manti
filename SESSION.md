@@ -1,22 +1,34 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · Step 13 vocabulary loader · next Step 14
+Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 14, detokenization
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-Step 13 is the vocabulary loader within GitHub issue #13. Base commit
-`83f0701` contains the prior model work. The vocabulary changes are local.
-[The loader](runtime/include/manti/vocab.h) returns raw pieces by ID.
-[Step 13 results](benchmarks/results/2026-12-19_desktop_vocab.json) cover all
-512 pieces, 66 host tests, five sanitizer tests and 12 PSP object files.
-Next, implement Step 14 detokenization. Test leading spaces, special IDs,
-byte fallback and UTF-8 with the pinned vocabulary before PSP integration.
+**Implement Step 14, the portable detokenizer.** The current checkout is
+`feature/5-causal-attention` at `6d4f325`. [PR #22](https://github.com/gokmeroz/manti/pull/22)
+merged the model loader and desktop verification. [PR #23](https://github.com/gokmeroz/manti/pull/23)
+merged the Step 13 vocabulary loader. GitHub issue [#13](https://github.com/gokmeroz/manti/issues/13)
+remains open for the physical PSP demonstration.
+
+Use [the vocabulary API](runtime/include/manti/vocab.h) to read each piece
+by ID. Pieces are borrowed byte spans without a string terminator. Keep
+the vocabulary alive while the detokenizer uses them.
+
+- Start with the verified stories260K sequence `[1, 403, 407, 261, 378]`.
+  The expected text is `Once upon a time`. This is a Step 14 test target.
+- Test removal of the initial space after BOS (ID 1) and preservation of
+  spaces between words. Handle EOS (ID 2), unknown ID 0 and invalid IDs.
+- Convert byte markers (IDs 3–258) to bytes. Define how to handle incomplete
+  UTF-8 and insufficient output space. Compare C output with Python.
+- Use a synthetic vocabulary for offline tests and the pinned vocabulary
+  for the integration check. Keep display and PSP code outside the decoder.
 
 [ADR 0001](docs/decisions/0001-model-format.md) defines the FP32 deployment format.
 [Desktop instructions](docs/desktop-model.md) cover export, inspection, sanitizer
 tests and pretrained verification. The ignored assets are in `models/stories260K/`.
+
 ```sh
 git status --short --branch
 git log -3 --oneline
@@ -28,17 +40,38 @@ gh issue list --repo gokmeroz/manti --state open
 | Milestone | Evidence at handoff |
 | --- | --- |
 | G0 passed on physical PSP-3006 | [MantiBench v0.2](benchmarks/results/2026-12-11_psp3006_mantibench-v0.2.json) at 222/111 MHz touched at least 49.75 MiB and read 64 MiB three times at a median 15.74 MiB/s. Scalar/VFPU checks and basic microphone capture passed. See [hardware report](docs/hardware.md). |
-| G1 synthetic desktop parity passed | [Desktop record](benchmarks/results/2026-12-17_desktop_g1.json) reports maximum absolute error 1.725 × 10⁻⁷ across 48 logits for prompt `[1, 4, 7]`. Greedy IDs matched Python exactly for all four prompts. The last recorded full host run passed 57 tests. |
-| G1 pretrained desktop parity passed locally | [External stories260K record](benchmarks/results/2026-12-19_desktop_stories260k.json) covers 2,048 logits and two exact greedy sequences. All 61 host tests passed. ASan/UBSan passed on the loader suite and pretrained runs. |
+| G1 synthetic desktop parity passed | [Desktop record](benchmarks/results/2026-12-17_desktop_g1.json) reports maximum absolute error 1.725 × 10⁻⁷ across 48 logits for prompt `[1, 4, 7]`. Greedy IDs matched Python exactly for all four prompts. |
+| G1 pretrained desktop parity passed | [External stories260K record](benchmarks/results/2026-12-19_desktop_stories260k.json) covers 2,048 logits and two exact greedy sequences. ASan/UBSan passed on the loader suite and pretrained runs. |
+| Step 13 vocabulary verified | [Vocabulary record](benchmarks/results/2026-12-19_desktop_vocab.json) shows 512 pieces matched Python. All 66 host tests and five vocabulary sanitizer tests passed. The PSP compiler produced 12 object files. |
 | G2 pending | The runtime has had a PSP compiler smoke test. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
 
-### Open GitHub issues checked on Dec 19
+### Issue status and proposed v0.0 sequence
 
-1. [#11 Load and validate a tiny pretrained checkpoint offline](https://github.com/gokmeroz/manti/issues/11). Local implementation and evidence await review.
-2. [#12 Verify desktop parity](https://github.com/gokmeroz/manti/issues/12). Both local verification records are available. The issue remains open.
-3. [#13 Demonstrate physical PSP generation](https://github.com/gokmeroz/manti/issues/13). Use the same verified baseline and fixed prompts offline. Record the model hash, outputs, clocks, build provenance, memory and timings per AGENTS.md §8. The owner runs the physical test.
+On Dec 19, GitHub showed issues #1–#12 closed. [#11](https://github.com/gokmeroz/manti/issues/11)
+and [#12](https://github.com/gokmeroz/manti/issues/12) were closed after verification.
+[PR #22 records the reproduction commands and results](https://github.com/gokmeroz/manti/pull/22#issuecomment-7858719672).
+
+**The only open issue is [#13](https://github.com/gokmeroz/manti/issues/13).**
+The numbers below are development steps. Separate GitHub issues for these
+steps have yet to be created.
+
+| Step | Work |
+| --- | --- |
+| 14 | Convert token IDs to readable text on the host. |
+| 15 | Run a desktop application with fixed prompts and save reference output. |
+| 16 | Build a native PSP entry point and EBOOT.PBP with the pinned toolchain. |
+| 17 | Read the verified model and vocabulary from Mantı's directory. |
+| 18 | Allocate reusable buffers and measure peak RAM and free memory. |
+| 19 | Run the same decoder and prompts offline on the PSP. |
+| 20 | Display the decoded text on the PSP screen. |
+| 21 | Measure load time, first-token latency, prefill and decode speed. |
+| 22 | Have the owner run the physical test. Compare logits and greedy IDs with desktop results. |
+
+Keep #13 open until the physical results satisfy its acceptance criteria.
+Record prompts, outputs, build provenance, hashes, firmware, clocks, memory,
+timings and physical evidence per AGENTS.md §8.
 
 ## Where the code lives
 
@@ -51,7 +84,16 @@ Run from the repository root to reproduce parity and the full host suite.
 ```sh
 python3 -B tests/test_decoder.py -v
 python3 -B tests/test_greedy.py -v
+MANTI_SANITIZE=1 python3 -B tests/test_model.py -v
+MANTI_SANITIZE=1 python3 -B tests/test_vocab.py -v
 python3 -B -m unittest discover -s tests
+```
+
+With the pinned local assets present, verify the manifest and pretrained outputs.
+
+```sh
+python3 -B tools/stories260k.py models/stories260K
+MANTI_SANITIZE=1 python3 -B tests/check_stories.py models/stories260K
 ```
 
 [model.c](runtime/src/model.c) owns weights and layer views through MantiModel.
@@ -62,7 +104,10 @@ hashes before conversion. No third-party weights belong in Git.
 ## Working agreement
 
 - Explain each step with concrete inputs and outputs. When implementing, add frequent teaching comments and independent Python reference tests. Distinguish measured results from proposals and record reproduction commands.
-- Leave Git operations to the owner unless explicitly requested. For an authorized PR to main, include one issue number such as `(#11)` in the title. [The workflow](.github/workflows/close-step.yml) links eligible PRs for automatic closure on merge. Verify the link before merging.
+- Leave Git operations and GitHub changes to the owner unless explicitly requested.
+- Check the actual issue number before preparing a PR. The reused branch name points to closed issue #5. The [workflow](.github/workflows/close-step.yml) can infer an incorrect issue from the branch.
+- For a PR that completes a dedicated issue, include its number in the title and an explicit closing reference in the description. Include commands and results. Verify the GitHub link before merging.
+- For partial G2 work, use `Refs #13` in the description. Keep `#13` out of the title because the workflow can append `Closes #13`. Check the final description before merge.
 - Keep inference entirely local. No training or later-phase work until the relevant gates pass. No paid resources without explicit approval.
 - Follow [PSP deployment instructions](docs/deployment-psp.md). Stay inside Mantı's application directory. Preserve firmware, games, storage and clock settings.
 - Refresh this handoff at milestones with the current commit, evidence, open issues and next action. Keep raw measurements in [benchmark results](benchmarks/results/).
