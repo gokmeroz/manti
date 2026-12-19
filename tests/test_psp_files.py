@@ -31,13 +31,13 @@ def fixture():
 class PSPFilesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        """Use the real loader and substitute only the SDK I/O and display calls."""
+        """Use the real loader and simulate SDK calls and workspace failures."""
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.folder = Path(folder.name)
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
-                                   'apps/manti-psp/files.c'])
+                                   'apps/manti-psp/files.c', 'apps/manti-psp/ram.c'])
 
     def setUp(self):
         """Reset both assets before each test."""
@@ -57,10 +57,27 @@ class PSPFilesTest(unittest.TestCase):
         else:
             self.assertIn('Loaded 1040192 bytes', result.stdout)
             self.assertIn('Loaded 6227 bytes', result.stdout)
+        return result.stdout
 
     def test_partial_reads(self):
         """Load both synthetic assets through 53-byte reads."""
         self.check_load()
+
+    def test_buffer_lifetime(self):
+        """Check heap samples, column order and reuse on two synthetic prompts."""
+        output = self.check_load()
+        rows = [line.split() for line in output.splitlines()
+                if line.startswith(('Model ', 'Vocab ', 'Buffers ', 'Files '))]
+        self.assertEqual(rows, [
+            [stage, used, free, '8000', '5000']
+            for stage, used, free in [('Model', '100', '900'), ('Vocab', '100', '900'),
+                                      ('Buffers', '700', '300'), ('Files', '100', '900')]])
+        self.assertEqual(output.count('Host text '), 2)
+
+    def test_workspace_failure(self):
+        """A failed buffer request must still allow both file owners to close."""
+        output = self.check_load('oom')
+        self.assertNotIn('Host text ', output)
 
     def test_io_errors(self):
         """Exercise cleanup and 64-bit length checks before and after allocation."""
@@ -92,7 +109,10 @@ class PSPFilesTest(unittest.TestCase):
         manifest = json.loads(record.read_text())['manifest']
         for path, key in [(self.model, 'sha256'), (self.vocab, 'tokenizer_sha256')]:
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), manifest[key])
-        self.check_load()
+        output = self.check_load()
+        prompts = ROOT / 'benchmarks/results/2026-12-19_desktop_prompts.json'
+        for run in json.loads(prompts.read_text())['runs']:
+            self.assertIn('Host text ' + run['text_hex'] + '\n', output)
 
 
 if __name__ == '__main__':
