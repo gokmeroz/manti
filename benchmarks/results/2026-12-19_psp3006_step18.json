@@ -1,0 +1,164 @@
+{
+  "date": "2026-12-19",
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": "6.60 PRO-B9",
+  "firmware_source": "owner report after reinstall",
+  "evidence": "Owner photographs, manually transcribed. Originals kept outside Git.",
+  "manti": {
+    "photo": "IMG_9329.HEIC",
+    "version": "v0.0 memory check",
+    "source_commit": "3720437515b5c9367a77758d25da9fac85cddddb",
+    "build_record": "2026-12-19_psp_memory.json",
+    "transfer_record": "2026-12-19_psp_transfer.json",
+    "cpu_mhz": null,
+    "bus_mhz": null,
+    "scalar_token_selection_pass": true,
+    "file_load_pass": true,
+    "model_bytes": 1040192,
+    "vocab_bytes": 6227,
+    "layers": 5,
+    "width": 64,
+    "vocab_size": 512,
+    "buffers_pass": true,
+    "workspace_bytes": 19052,
+    "scratch_floats": 4742,
+    "configured_heap_kib": 2048,
+    "samples_bytes": [
+      {
+        "stage": "Start",
+        "heap_used": 552,
+        "heap_free": 216,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      },
+      {
+        "stage": "Model",
+        "heap_used": 1041000,
+        "heap_free": 4248,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      },
+      {
+        "stage": "Vocab",
+        "heap_used": 1048264,
+        "heap_free": 5176,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      },
+      {
+        "stage": "Buffers",
+        "heap_used": 1067320,
+        "heap_free": 6600,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      },
+      {
+        "stage": "Files",
+        "heap_used": 1048264,
+        "heap_free": 25656,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      },
+      {
+        "stage": "End",
+        "heap_used": 552,
+        "heap_free": 4312,
+        "partition_free": 50914048,
+        "largest_free_block": 50651904
+      }
+    ],
+    "sampled_heap_peak_bytes": 1067320,
+    "heap_increase_at_buffers_bytes": 1066768,
+    "calculated_peak_requested_bytes": 1066731,
+    "heap_used_end_minus_start_bytes": 0,
+    "generated_tokens": null
+  },
+  "mantibench": {
+    "version": "v0.2",
+    "photos": [
+      "IMG_9323.HEIC",
+      "IMG_9324.HEIC",
+      "IMG_9325.HEIC",
+      "IMG_9326.HEIC",
+      "IMG_9327.HEIC",
+      "IMG_9328.HEIC"
+    ],
+    "firmware_value": "0x06060010",
+    "cpu_mhz_start_end": [
+      222,
+      222
+    ],
+    "bus_mhz_start_end": [
+      111,
+      111
+    ],
+    "ram": {
+      "free_mib": 50.06,
+      "largest_free_mib": 49.81,
+      "allocated_total_mib_lower_bound": 49.75,
+      "largest_allocated_mib_lower_bound": 49.75,
+      "pages_checked": 12736,
+      "bad_pages": 0
+    },
+    "storage": {
+      "bytes_per_read": 67108864,
+      "buffer_kib": 256,
+      "cache_state": null,
+      "elapsed_us": [
+        4071250,
+        4074298,
+        4076291
+      ],
+      "mib_s": [
+        15.72,
+        15.71,
+        15.7
+      ],
+      "median_mib_s": 15.71
+    },
+    "dot": {
+      "length": 1024,
+      "repetitions": 4096,
+      "scalar_us": [
+        167402,
+        167321,
+        167325
+      ],
+      "vfpu_us": [
+        119598,
+        119597,
+        119686
+      ],
+      "scalar_median_nominal_mflops": 50.13,
+      "vfpu_median_nominal_mflops": 70.14,
+      "speedup": 1.4,
+      "lcg_reference": -6.278004,
+      "lcg_scalar": -6.278003,
+      "lcg_vfpu": -6.278003,
+      "baseline_scalar": -0.359375,
+      "baseline_vfpu": -0.359375,
+      "numerical_check_pass": true
+    },
+    "microphone": {
+      "init_result": 0,
+      "requested_hz": 22050,
+      "actual_hz": null,
+      "requested_format": "mono signed 16-bit",
+      "quiet": {
+        "samples": 65536,
+        "rms": 174.3,
+        "peak": 1335,
+        "clipped": 0,
+        "seconds": 2.93
+      },
+      "voice": {
+        "samples": 65536,
+        "rms": 334.7,
+        "peak": 2100,
+        "clipped": 0,
+        "seconds": 2.93
+      }
+    }
+  }
+}

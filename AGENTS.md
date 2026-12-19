@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** Phase 0 (G0) passed / v0.0 next
+**Status:** G0 and G1 passed / v0.0 Step 19 verified on PSP / G2 pending
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-19
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -37,11 +37,11 @@ Build a small, useful language model and a portable native inference runtime tha
 | CPU | MIPS Allegrex, 32-bit | Hardware specification |
 | Maximum CPU clock | 333 MHz | Hardware specification; not benchmarked yet |
 | Physical main RAM | 64 MiB | Hardware specification |
-| Firmware | 6.60; existing 6.60 PRO-B custom firmware | Owner identified `660 PRO-B Updater`; activated using X; homebrew subsequently launched. Exact PRO-B revision not verified. |
+| Firmware | 6.60 PRO-B9 | Owner confirmed this version for the successful 2026-12-19 retest. The exact revision for earlier runs remains unverified. |
 | Memory Stick reported capacity | 14 GB | Owner reported; exact units/card model unknown |
 | Available storage | 5,147 MB | Owner reported; enough for initial releases |
 | Screen | 480 × 272 | Hardware specification |
-| Microphone | Integrated | Hardware specification; capture test incomplete |
+| Microphone | Integrated | Basic capture passed on 2026-12-11 and 2026-12-19 |
 | Host | Apple Silicon Mac (ARM64) | Docker manifest error and successful AMD64 emulation |
 | Toolchain | PSPSDK in `pspdev/pspdev:latest` (linux/amd64) | Successful build reported by owner |
 | Battery health | Unknown | Not yet measured |
@@ -88,6 +88,17 @@ This proves the compared files matched byte-for-byte, not that the program was v
 **Original source provenance gap:** The previously supplied `mantibench-source.zip` contains `main.c` (5,447 bytes) and a 299-byte Makefile. Its source opens `ms0:/PSP/GAME/MantiBench/readtest.bin`, uses `BUILD_PRX = 1`, and prints different benchmark messages from the actual photograph/build log (including a two-second microphone test instead of three). The real build log includes `-ffp-contract=off`, a different Makefile size, and packaging of a stripped ELF. Therefore the archive is not confirmed to be the exact source of the running binary. Retrieve/inspect the owner's actual working source and record its commit or hashes before changing it. Do not silently substitute the archived version or assume the storage bug is caused by a specific line in it.
 
 **2026-12-11 v0.2 physical retest:** RAM touch, scalar/VFPU numerical checks and basic microphone capture passed at 222/111 MHz. The PSP opened the corrected storage path and verified the 64 MiB fixture size. The follow-up storage photo shows three complete reads with a median of 15.74 MiB/s. Together with the verified build, these results satisfy Phase 0 (G0). See `docs/hardware.md` and the v0.2 record in `benchmarks/results/`.
+
+**2026-12-19 physical Step 18 check:** Mantı started, loaded stories260K
+and its vocabulary, and allocated the 19,052-byte workspace. Sampled heap
+use peaked at 1,067,320 bytes and returned to the starting 552 bytes.
+See [the physical record](benchmarks/results/2026-12-19_psp3006_step18.json).
+
+**2026-12-19 physical Step 19 check:** The PSP generated four token IDs
+per prompt using the external stories260K FP32 model at 222/111 MHz.
+All eight IDs matched the desktop reference. See the
+[Step 19 record](benchmarks/results/2026-12-19_psp_generation.json).
+The PSP displayed IDs only. G2 remains open.
 
 ## 3. Project phases and release boundaries
 

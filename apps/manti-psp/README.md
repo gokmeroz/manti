@@ -1,9 +1,9 @@
-# Mantı PSP memory check
+# Mantı PSP offline token generation
 
-Step 18 loads the local stories260K model and vocabulary. It allocates
-and touches one workspace for both fixed prompts. The PSP application
-shows memory readings and releases the allocations. It does not generate
-text yet.
+Step 19 loads stories260K and the vocabulary from the Memory Stick.
+The PSP runs the FP32 Transformer twice. It displays the prompt IDs,
+generated IDs and stop reason. It reads the CPU and bus clocks before
+and after generation. The program does not change the clocks.
 
 ## Build and check the package
 
@@ -36,7 +36,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 18 record](../../benchmarks/results/2026-12-19_psp_memory.json)
+The [Step 19 record](../../benchmarks/results/2026-12-19_psp_generation.json)
 gives the expected hashes for this source version. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
@@ -57,7 +57,7 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 18 record before transfer. The inspection command needs the original
+Step 19 record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
@@ -69,7 +69,7 @@ The host tests substitute file calls for PSP system calls. They limit
 reads to 53 bytes and simulate file errors. The test with the original
 deployment files skips if either file is absent. The host test reuses
 the workspace to decode both prompts and checks the output against
-the Step 15 reference. Only the host test runs the decoder at this step.
+the Step 15 reference. The host and PSP use the same prompt routine.
 The test substitutes sample values for all PSP memory readings.
 
 ## Expected operation on the PSP
@@ -85,7 +85,8 @@ ms0:/PSP/GAME/Manti/
 
 Before transfer, verify the mounted volume and back up any existing Mantı
 files. Compare the three destination hashes with the host hashes. Eject
-the volume safely before disconnecting. The physical test is pending.
+the volume safely before disconnecting. On a verified Step 18 installation, replace only
+`EBOOT.PBP` after checking that both data files still match.
 
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
 scores `[-2, 3, 3, 0]`. If the check passes, the application opens each file
@@ -102,6 +103,21 @@ File load: PASS
 Layers 5, width 64, vocabulary 512
 Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
+
+Look for `Step 19` on the first line. Wait for both runs to finish.
+Each arrow separates the input from the generated output. Compare the
+photograph with these [desktop results](../../benchmarks/results/2026-12-19_desktop_prompts.json).
+
+```text
+IDs: 1 -> 403 407 261 378 (budget)
+IDs: 1 4 7 -> 419 432 383 286 (budget)
+```
+
+The four-token budget is a normal stop. EOS or a context limit can
+stop generation earlier. The decoder selects the highest logit at each
+step. The application contains no expected token sequence. It displays
+IDs only in this build. Photograph the complete screen, including both
+clock readings and any errors, before pressing X.
 
 The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
@@ -130,13 +146,15 @@ add these columns to the heap values or subtract the heap a second time.
 | Model | Weights and layer views |
 | Vocab | Model and vocabulary |
 | Buffers | Model, vocabulary and shared workspace |
+| Decoded | Model, vocabulary and workspace after the generation attempt |
 | Files | Model and vocabulary after workspace release |
 | End | After cleanup |
 | Failed | Before cleanup of any remaining owners on a failed load or allocation |
 
 The sampled peak is the largest heap use in these rows. It can miss
 temporary allocations between readings. It excludes the stack and program
-image. Physical values are pending.
+image. The [Step 18 physical test](../../benchmarks/results/2026-12-19_psp3006_step18.json)
+showed a peak of 1,067,320 bytes. Heap use started and ended at 552 bytes.
 
 ### Check the requested sizes
 
@@ -149,7 +167,7 @@ function returns 4,742 floats for this model.
 | FP32 weights | 1,040,128 | Model through Files |
 | Five layer views | 300 | Model through Files |
 | Vocabulary data and 512 offsets | 7,251 | Vocab through Files |
-| Workspace | 19,052 | Buffers |
+| Workspace | 19,052 | Buffers through Decoded |
 | **Total requested at Buffers** | **1,066,731** | |
 
 The workspace contains 18,968 bytes of FP32 scratch and an 84-byte
