@@ -1,29 +1,27 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 14, detokenization
+Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 15, fixed-prompt desktop application
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Implement Step 14, the portable detokenizer.** The current checkout is
-`feature/5-causal-attention` at `6d4f325`. [PR #22](https://github.com/gokmeroz/manti/pull/22)
+**Implement Step 15, the desktop application with fixed prompts.** Step 14
+is verified locally on `feature/5-causal-attention` based on `5187f61`.
+Check Git status for the owner's latest commit. [PR #22](https://github.com/gokmeroz/manti/pull/22)
 merged the model loader and desktop verification. [PR #23](https://github.com/gokmeroz/manti/pull/23)
-merged the Step 13 vocabulary loader. GitHub issue [#13](https://github.com/gokmeroz/manti/issues/13)
+merged the vocabulary loader. Issue [#13](https://github.com/gokmeroz/manti/issues/13)
 remains open for the physical PSP demonstration.
 
-Use [the vocabulary API](runtime/include/manti/vocab.h) to read each piece
-by ID. Pieces are borrowed byte spans without a string terminator. Keep
-the vocabulary alive while the detokenizer uses them.
-
-- Start with the verified stories260K sequence `[1, 403, 407, 261, 378]`.
-  The expected text is `Once upon a time`. This is a Step 14 test target.
-- Test removal of the initial space after BOS (ID 1) and preservation of
-  spaces between words. Handle EOS (ID 2), unknown ID 0 and invalid IDs.
-- Convert byte markers (IDs 3–258) to bytes. Define how to handle incomplete
-  UTF-8 and insufficient output space. Compare C output with Python.
-- Use a synthetic vocabulary for offline tests and the pinned vocabulary
-  for the integration check. Keep display and PSP code outside the decoder.
+- Load the local model and vocabulary. Run the existing greedy decoder with
+  prompt `[1]`, EOS 2 and a four-token budget. Pass the complete sequence
+  `[1, 403, 407, 261, 378]` to [manti_detokenize](runtime/include/manti/detokenize.h)
+  while the vocabulary is alive. Expect `Once upon a time`.
+- Repeat with the parity prompt `[1, 4, 7]`. Escape the initial control bytes
+  `0x01` and `0x04` for display. Keep raw lengths and bytes for comparison.
+- Save reproducible reference output for the PSP comparison, including
+  prompt IDs, logits, greedy IDs and decoded bytes. Use the existing
+  [model runner](tests/model_runner.c) and Step 14 record as checks.
 
 [ADR 0001](docs/decisions/0001-model-format.md) defines the FP32 deployment format.
 [Desktop instructions](docs/desktop-model.md) cover export, inspection, sanitizer
@@ -43,6 +41,7 @@ gh issue list --repo gokmeroz/manti --state open
 | G1 synthetic desktop parity passed | [Desktop record](benchmarks/results/2026-12-17_desktop_g1.json) reports maximum absolute error 1.725 × 10⁻⁷ across 48 logits for prompt `[1, 4, 7]`. Greedy IDs matched Python exactly for all four prompts. |
 | G1 pretrained desktop parity passed | [External stories260K record](benchmarks/results/2026-12-19_desktop_stories260k.json) covers 2,048 logits and two exact greedy sequences. ASan/UBSan passed on the loader suite and pretrained runs. |
 | Step 13 vocabulary verified | [Vocabulary record](benchmarks/results/2026-12-19_desktop_vocab.json) shows 512 pieces matched Python. All 66 host tests and five vocabulary sanitizer tests passed. The PSP compiler produced 12 object files. |
+| Step 14 detokenization verified | [Text record](benchmarks/results/2026-12-19_desktop_detokenize.json) covers both pinned sequences. C and Python matched byte for byte. All 71 host tests and five detokenizer sanitizer tests passed. The PSP compiler produced 13 objects. |
 | G2 pending | The runtime has had a PSP compiler smoke test. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
@@ -59,7 +58,6 @@ steps have yet to be created.
 
 | Step | Work |
 | --- | --- |
-| 14 | Convert token IDs to readable text on the host. |
 | 15 | Run a desktop application with fixed prompts and save reference output. |
 | 16 | Build a native PSP entry point and EBOOT.PBP with the pinned toolchain. |
 | 17 | Read the verified model and vocabulary from Mantı's directory. |
@@ -86,6 +84,7 @@ python3 -B tests/test_decoder.py -v
 python3 -B tests/test_greedy.py -v
 MANTI_SANITIZE=1 python3 -B tests/test_model.py -v
 MANTI_SANITIZE=1 python3 -B tests/test_vocab.py -v
+MANTI_SANITIZE=1 python3 -B tests/test_detokenize.py -v
 python3 -B -m unittest discover -s tests
 ```
 
