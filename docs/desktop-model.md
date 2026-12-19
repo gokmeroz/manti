@@ -134,3 +134,81 @@ python3 -B -m unittest discover -s tests
 The [Step 14 record](../benchmarks/results/2026-12-19_desktop_detokenize.json)
 includes both decoded sequences. The pinned PSP command above compiled
 13 objects including detokenize.o. Linking and hardware tests remain pending.
+
+## Step 15 · Run the desktop application
+
+Use the local stories260K files from the preparation procedure. The
+[desktop application](../apps/manti-desktop/main.c) uses the portable C
+runtime. It loads the model and vocabulary once for both prompts.
+The application does not need a network connection.
+
+Run these commands from the repository root. The first command checks
+the file hashes. The application checks the file formats during loading.
+
+```sh
+python3 -B tools/stories260k.py models/stories260K
+make -C apps/manti-desktop
+app=apps/manti-desktop/manti-run
+model=models/stories260K/stories260K.manti
+vocab=models/stories260K/tok512.bin
+"$app" "$model" "$vocab"
+```
+
+The application shows the prompt IDs and the complete decoded text.
+
+```text
+[1] -> Once upon a time
+[1, 4, 7] -> \x01\x04s, there was
+```
+
+The first prompt contains only the start token. The second prompt tests
+three input positions. IDs 4 and 7 give control bytes 01 and 04 in
+hexadecimal. The application shows each control byte as an escape sequence.
+
+### Check the PSP reference file
+
+Use the same shell for these commands. Keep the new output in a temporary
+file. Use the output only if the application exits successfully.
+
+```sh
+capture=$(mktemp)
+"$app" --json "$model" "$vocab" > "$capture" &&
+    cmp "$capture" benchmarks/results/2026-12-19_desktop_prompts.json
+MANTI_SANITIZE=1 python3 -B tests/test_desktop.py -v
+python3 -B -m unittest discover -s tests
+```
+
+The [reference file](../benchmarks/results/2026-12-19_desktop_prompts.json)
+contains both prompts. Each run includes the prompt and generated IDs in
+`ids`. The `byte_count` field gives the length of the decoded text.
+Each pair of digits in `text_hex` gives one original byte.
+
+The application selects the highest score at each step. It stops at EOS
+(ID 2) or after four new tokens. In JSON mode, it calculates the prompt
+scores again after generation. The `logits` array contains 512 scores per
+prompt position, in token ID order. For example, indices 1024 through 1535
+give the scores after the third input token of the second prompt.
+
+The file comparison checks for identical output on the same build.
+Other compilers can give small differences in scores. The Python test
+checks each score against the original model with the G1 tolerance
+`1e-5 * (1 + abs(reference))`. Token IDs and decoded bytes must match
+exactly. The test skips the pretrained comparison if local files are missing.
+
+### Desktop test record
+
+On 2026-12-19, the test used Darwin arm64, Apple clang 17.0.0
+(`clang-1700.6.3.2`), Python 3.14.2 and the default
+[Makefile](../apps/manti-desktop/Makefile) flags. The source was commit
+`73bcac6` with local Step 15 changes. See the
+[model manifest](../benchmarks/results/2026-12-19_desktop_stories260k.json)
+for the FP32 model and vocabulary hashes.
+
+| Prompt | Scores | Maximum absolute error against Python | Decoded bytes |
+| --- | ---: | ---: | ---: |
+| `[1]` | 512 | 5.232115 × 10⁻⁶ | 16 |
+| `[1, 4, 7]` | 1,536 | 7.869752 × 10⁻⁶ | 14 |
+
+All 74 host tests passed. All three desktop tests passed with ASan and
+UBSan. Both runs matched the existing C model runner and the Step 14
+decoded bytes. Physical PSP verification remains open.
