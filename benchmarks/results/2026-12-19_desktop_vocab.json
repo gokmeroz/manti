@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-19",
+  "base_commit": "83f0701",
+  "source_state": "local Step 13 changes",
+  "environment": "desktop",
+  "input": "models/stories260K/tok512.bin",
+  "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+  "file_bytes": 6227,
+  "header_max_piece_bytes": 7,
+  "pieces_compared_with_python": 512,
+  "mismatches": 0,
+  "host_tests_passed": 66,
+  "asan_ubsan_vocabulary_tests_passed": 5,
+  "cross_compiler": "psp-gcc 15.2.0",
+  "objects_compiled": 12,
+  "physical_psp_test": null,
+  "reproduce": [
+    "MANTI_SANITIZE=1 python3 -B tests/test_vocab.py -v",
+    "python3 -B -m unittest discover -s tests",
+    "See docs/desktop-model.md for the pinned PSP compiler command"
+  ]
+}

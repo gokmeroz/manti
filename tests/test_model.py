@@ -49,7 +49,7 @@ def replace_word(data, offset, value):
     return changed
 
 
-def build_runner(directory):
+def build_runner(directory, source="tests/model_runner.c"):
     """Build a standalone process so sanitizers can initialize before C runs."""
     runner = Path(directory) / 'runner'
     flags = ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-ffp-contract=off']
@@ -59,7 +59,7 @@ def build_runner(directory):
     sources = sorted((ROOT / 'runtime/kernels/scalar').glob('*.c'))
     sources += sorted((ROOT / 'runtime/src').glob('*.c'))
     subprocess.run([*shlex.split(os.getenv('CC', 'cc')), *flags, '-Iruntime/include',
-                    'tests/model_runner.c', *sources, '-lm', '-o', runner],
+                    source, *sources, '-lm', '-o', runner],
                    cwd=ROOT, check=True)
     return runner
 
