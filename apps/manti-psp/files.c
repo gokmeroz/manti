@@ -82,11 +82,18 @@ void manti_files_free(MantiFiles *files)
 }
 
 /* Stop at the first failure. Never expose a partially loaded pair. */
-int manti_files_load(MantiFiles *files)
+int manti_files_load(MantiFiles *files, MantiRam *ram)
 {
-    if (load_one(files, 0) || load_one(files, 1)) {
-        manti_files_free(files);
-        return -1;
-    }
+    if (load_one(files, 0))
+        goto fail;
+    manti_ram_sample(ram, "Model");
+    if (load_one(files, 1))
+        goto fail;
+    manti_ram_sample(ram, "Vocab");
     return 0;
+
+fail:
+    manti_ram_sample(ram, "Failed");
+    manti_files_free(files);
+    return -1;
 }

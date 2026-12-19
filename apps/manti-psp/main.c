@@ -1,9 +1,10 @@
-/* Check scalar token selection and load two local files on the PSP.
+/* Check file loading and reusable buffer memory on the PSP.
  * Leave clock settings and Memory Stick contents unchanged. */
 #include <pspkernel.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
-#include "manti/greedy.h"
+#include <stdlib.h>
+#include "ram.h"
 #include "files.h"
 
 PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
@@ -49,7 +50,7 @@ static void wait_for_exit(void)
 int main(void)
 {
     pspDebugScreenInit();
-    pspDebugScreenPrintf("Manti v0.0 | PSP file check\n\n");
+    pspDebugScreenPrintf("Manti v0.0 | PSP memory check\n\n");
     SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
     int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
     if (status < 0)
@@ -59,20 +60,38 @@ int main(void)
     uint32_t token;
     int ok = !manti_argmax_f32(&token, scores, 4) && token == 1;
     pspDebugScreenPrintf("Scalar token selection: %s\n", ok ? "PASS" : "FAIL");
-    // Both owners must survive until all future decoder calls finish.
+    // Show all measurements on one screen for the owner's photograph.
+    MantiRam ram = {0};
+    pspDebugScreenPrintf("Bytes    Heap used Heap free  Part free    Largest\n");
+    manti_ram_sample(&ram, "Start");
     MantiFiles files = {0};
     if (!ok) {
         pspDebugScreenPrintf("File check skipped.\n");
-    } else if (manti_files_load(&files)) {
+    } else if (manti_files_load(&files, &ram)) {
         pspDebugScreenPrintf("File load: FAIL\n");
     } else {
         const MantiDecoder *model = &files.model.decoder;
         pspDebugScreenPrintf("File load: PASS\nLayers %u, width %u, vocabulary %u\n",
                              (unsigned)model->layer_count, (unsigned)model->width,
                              (unsigned)model->vocab_size);
+        // Both owners stay live while the shared workspace is in use.
+        MantiBuffers *buffers = manti_buffers_create(model);
+        if (buffers) {
+            manti_ram_sample(&ram, "Buffers");
+            pspDebugScreenPrintf("Buffers: PASS  %u bytes (%u scratch floats)\n",
+                                 (unsigned)(sizeof *buffers + buffers->count * sizeof(float)),
+                                 (unsigned)buffers->count);
+            free(buffers);
+            manti_ram_sample(&ram, "Files");
+        } else {
+            manti_ram_sample(&ram, "Failed");
+            pspDebugScreenPrintf("Buffers: FAIL (size, context or allocation)\n");
+        }
         manti_files_free(&files);
     }
-    pspDebugScreenPrintf("\nPress X to exit.\n");
+    manti_ram_sample(&ram, "End");
+    pspDebugScreenPrintf("Sampled heap peak: %u bytes\n", (unsigned)ram.peak_used);
+    pspDebugScreenPrintf("Photograph this screen. Press X to exit.\n");
     wait_for_exit();
     sceKernelExitGame();
     return 0;

@@ -5,10 +5,35 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <malloc.h>
+#undef malloc
+#include <pspsysmem.h>
+#include "manti/detokenize.h"
 
 static FILE *file;
 static int opened, closed;
 static const char *paths[2], *fault;
+
+/* Simulate a high heap reading followed by a lower one. Partition
+ * figures stay constant so the test can detect swapped columns. */
+static size_t heap_used = 100;
+struct mallinfo mallinfo(void)
+{
+    return (struct mallinfo){heap_used, 1000 - heap_used};
+}
+
+unsigned sceKernelTotalFreeMemSize(void) { return 8000; }
+unsigned sceKernelMaxFreeMemSize(void) { return 5000; }
+
+/* Fail only the workspace request, after the real files are resident. */
+static unsigned requests;
+void *test_buffer_malloc(size_t bytes)
+{
+    ++requests;
+    assert(bytes == sizeof(MantiBuffers) + 4742 * sizeof(float));
+    return !strcmp(fault, "oom") ? NULL : malloc(bytes);
+}
 
 /* Reject writes, path changes, unexpected retries and simultaneous handles. */
 SceUID sceIoOpen(const char *path, int flags, int mode)
@@ -63,6 +88,53 @@ int sceIoClose(SceUID fd)
     return fd == 2 && !strcmp(fault, "close") ? -11 : 0;
 }
 
+/* Run both prompts on the host with one allocation. Verify the last
+ * possible ID and byte are writable before decoding shorter outputs. */
+static void check_buffers(MantiFiles *pair, MantiRam *ram)
+{
+    MantiDecoder model = pair->model.decoder;
+    assert(!manti_buffers_create(NULL));
+    model.context_limit = ID_CAPACITY - 1;
+    assert(!manti_buffers_create(&model));
+    model = pair->model.decoder;
+    model.width = SIZE_MAX;
+    assert(!manti_buffers_create(&model));
+    assert(!requests);
+
+    MantiBuffers *b = manti_buffers_create(&pair->model.decoder);
+    assert(requests == 1);
+    if (!strcmp(fault, "oom")) {
+        assert(!b);
+        return;
+    }
+    // 6 rows of 512 scores, 3 residual arrays and attention workspace.
+    assert(b && b->count == 6 * 512 + 3 * 6 * 64 + 128 + 6 * 65);
+    assert(sizeof b->text == 49 && sizeof b->ids == 28);
+    assert(!b->ids[6] && !b->text[48] && b->scratch[b->count - 1] == 0);
+    heap_used = 700;
+    manti_ram_sample(ram, "Buffers");
+    for (size_t n = 1; n <= 3; n += 2) {
+        const uint32_t prompt[] = {1, 4, 7};
+        size_t length = n, bytes;
+        memcpy(b->ids, prompt, n * sizeof *prompt);
+        assert(manti_greedy_f32(b->ids, ID_CAPACITY, &length, NEW_TOKENS, 2,
+                                &pair->model.decoder, b->scratch, b->count)
+               == MANTI_GREEDY_BUDGET);
+        assert(length == n + NEW_TOKENS);
+        assert(!manti_detokenize(pair->vocab, b->ids, length,
+                                 b->text, sizeof b->text, &bytes));
+        printf("Host text ");
+        for (size_t i = 0; i < bytes; ++i)
+            printf("%02x", (unsigned)b->text[i]);
+        putchar('\n');
+    }
+    assert(requests == 1);
+    free(b);
+    heap_used = 100;
+    manti_ram_sample(ram, "Files");
+    assert(ram->peak_used == 700);
+}
+
 /* Exit 2 for an expected rejection. A crash or assertion is a test failure. */
 int main(int argc, char **argv)
 {
@@ -71,7 +143,8 @@ int main(int argc, char **argv)
     paths[1] = argv[2];
     fault = argv[3];
     MantiFiles pair = {0};
-    int result = manti_files_load(&pair);
+    MantiRam ram = {0};
+    int result = manti_files_load(&pair, &ram);
     assert(!file && opened == closed);
     if (!result) {
         size_t length;
@@ -79,6 +152,7 @@ int main(int argc, char **argv)
         assert(pair.model.decoder.embedding == pair.model.weights);
         assert(pair.model.decoder.layers[0].attention_norm);
         assert(manti_vocab_piece(pair.vocab, 403, &length) && length);
+        check_buffers(&pair, &ram);
         manti_files_free(&pair);
     }
     assert(!pair.vocab && !pair.model.weights && !pair.model.layers);

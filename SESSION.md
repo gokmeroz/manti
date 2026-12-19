@@ -1,27 +1,26 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next Step 18, PSP memory measurements
+Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · next physical memory check and Step 19
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Implement Step 18, reusable buffers and PSP memory measurements.**
-Steps 16 and 17 are local changes based on `da6a63d` on
-`feature/5-causal-attention`. Check the current tree before starting.
-The Step 16 startup-only package and source are backed up locally in
-`backups/manti-step16/`. The active package includes Step 17.
+**Ready for the first physical memory check.** Step 18 is implemented
+locally on `feature/5-causal-attention` based on `024601b`. The previous
+executable is saved locally in `backups/manti-step17/`. Check the working
+tree before starting. No PSP transfer or physical run has been verified.
 
-- Use the [PSP entry point](apps/manti-psp/main.c) and the
-  [build and file checks](apps/manti-psp/README.md). Keep `MantiFiles`
-  alive through the last decoder and vocabulary operations.
-- Allocate reusable scratch for the fixed prompts. Check the return from
-  `manti_greedy_scratch_f32` before converting floats to bytes. Record
-  allocation sizes and lifetimes. Separate heap use from partition free
-  memory and the largest free block. The configured 2 MiB heap and
-  `MEMSIZE=1` do not establish real headroom.
-- Physical startup, file loading and RAM measurements are pending. Keep
-  [issue #13](https://github.com/gokmeroz/manti/issues/13) open.
+- For a device test, follow the [PSP instructions](apps/manti-psp/README.md).
+  Record all six memory rows and the sampled peak from the owner's photo.
+  The configured 2 MiB heap and calculated request sizes are not measurements.
+- Next coding task is Step 19. Run both fixed prompts on the PSP between
+  the Buffers sample and `free(buffers)` in [main.c](apps/manti-psp/main.c).
+  Reuse the same [MantiBuffers](apps/manti-psp/ram.h) and keep both file
+  owners alive. The [host test](tests/psp_files_runner.c) exercises this
+  lifetime. Record the IDs for comparison. Preserve cleanup on errors.
+- Keep [issue #13](https://github.com/gokmeroz/manti/issues/13) open.
+  Physical startup, memory and offline generation remain pending.
 
 The [desktop application](apps/manti-desktop/main.c) runs prompts `[1]`
 and `[1, 4, 7]` with EOS 2 and a four-token budget. Use the
@@ -51,6 +50,7 @@ gh issue list --repo gokmeroz/manti --state open
 | Step 15 desktop application verified | [Fixed prompts](benchmarks/results/2026-12-19_desktop_prompts.json) contain 2,048 scores within Python tolerance. IDs and decoded bytes matched exactly. All 74 host tests and three desktop sanitizer tests passed. |
 | Step 16 PSP package verified | [Build record](benchmarks/results/2026-12-19_psp_build.json) covers two identical 159,968-byte packages. All 77 host tests passed, including three package tests. |
 | Step 17 PSP file loading implemented | [File record](benchmarks/results/2026-12-19_psp_files.json) covers two identical 161,344-byte builds, 81 host tests and four file tests with sanitizers. PSP file calls were simulated on the host. |
+| Step 18 memory diagnostics implemented | [Memory record](benchmarks/results/2026-12-19_psp_memory.json) covers two identical 163,112-byte builds, 83 host tests and six tests with sanitizers. The PSP workspace request is 19,052 bytes. Device readings remain pending. |
 | G2 pending | The PSP entry point has been built but has not run on hardware. Physical offline text generation, runtime memory headroom and tokens per second remain unmeasured. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
@@ -67,7 +67,7 @@ steps have yet to be created.
 
 | Step | Work |
 | --- | --- |
-| 18 | Allocate reusable buffers and measure peak RAM and free memory. |
+| 18 | Obtain physical PSP memory readings from the owner. |
 | 19 | Run the same decoder and prompts offline on the PSP. |
 | 20 | Display the decoded text on the PSP screen. |
 | 21 | Measure load time, first-token latency, prefill and decode speed. |

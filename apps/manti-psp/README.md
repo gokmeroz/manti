@@ -1,7 +1,9 @@
-# Mantı PSP file check
+# Mantı PSP memory check
 
-Step 17 loads the local stories260K model and vocabulary. The application
-uses the portable FP32 runtime. Text generation is a later step.
+Step 18 loads the local stories260K model and vocabulary. It allocates
+and touches one workspace for both fixed prompts. The PSP application
+shows memory readings and releases the allocations. It does not generate
+text yet.
 
 ## Build and check the package
 
@@ -34,7 +36,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 17 record](../../benchmarks/results/2026-12-19_psp_files.json)
+The [Step 18 record](../../benchmarks/results/2026-12-19_psp_memory.json)
 gives the expected hashes for this source version. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
@@ -55,7 +57,7 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 17 record before transfer. The inspection command needs the original
+Step 18 record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
@@ -65,7 +67,10 @@ shasum -a 256 apps/manti-psp/EBOOT.PBP models/stories260K/stories260K.manti mode
 
 The host tests substitute file calls for PSP system calls. They limit
 reads to 53 bytes and simulate file errors. The test with the original
-deployment files skips if either file is absent.
+deployment files skips if either file is absent. The host test reuses
+the workspace to decode both prompts and checks the output against
+the Step 15 reference. Only the host test runs the decoder at this step.
+The test substitutes sample values for all PSP memory readings.
 
 ## Expected operation on the PSP
 
@@ -85,7 +90,7 @@ the volume safely before disconnecting. The physical test is pending.
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
 scores `[-2, 3, 3, 0]`. If the check passes, the application opens each file
 for reading. It shows the path before each attempt. Expect these results
-for the verified files.
+for the verified files. Memory rows are omitted from this example.
 
 ```text
 Scalar token selection: PASS
@@ -95,6 +100,7 @@ ms0:/PSP/GAME/Manti/tok512.bin
 Loaded 6227 bytes
 File load: PASS
 Layers 5, width 64, vocabulary 512
+Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
 
 The loaders check file sizes, the model format and CRC, and the vocabulary
@@ -102,7 +108,64 @@ structure. SHA-256 verification takes place on the host. A load failure
 can also indicate insufficient heap space. Photograph the entire screen
 if a check fails. Release X and press X again to exit.
 
-The application requests a 2 MiB C heap. This is a configuration value.
-Available memory on the device remains unknown. The application releases
-the model and vocabulary after the check. It does not write files or
-change clocks.
+## Read the memory report
+
+Photograph the entire screen before you press X. Record the device,
+firmware, file hashes and all rows, including the sampled peak. If an
+operation fails, include the error code or message. The application does
+not write files or change clocks.
+
+Each value is in bytes. The first two columns come from `mallinfo()`.
+They show the space in use and the unused space in the current allocator
+arena. The configured 2 MiB heap can include additional space outside
+that arena. The free space need not be contiguous.
+
+The last two columns show the total free user partition memory and its
+largest free block. The kernel can reserve the C heap in advance. Do not
+add these columns to the heap values or subtract the heap a second time.
+
+| Row | Allocations held at the time of the reading |
+| --- | --- |
+| Start | Application initialized, before file loading |
+| Model | Weights and layer views |
+| Vocab | Model and vocabulary |
+| Buffers | Model, vocabulary and shared workspace |
+| Files | Model and vocabulary after workspace release |
+| End | After cleanup |
+| Failed | Before cleanup of any remaining owners on a failed load or allocation |
+
+The sampled peak is the largest heap use in these rows. It can miss
+temporary allocations between readings. It excludes the stack and program
+image. Physical values are pending.
+
+### Check the requested sizes
+
+The largest prompt has three IDs. Generation can add four IDs. The last
+ID needs storage only. Six positions need scores. The greedy scratch
+function returns 4,742 floats for this model.
+
+| Allocation | Requested bytes on PSP | Lifetime on success |
+| --- | ---: | --- |
+| FP32 weights | 1,040,128 | Model through Files |
+| Five layer views | 300 | Model through Files |
+| Vocabulary data and 512 offsets | 7,251 | Vocab through Files |
+| Workspace | 19,052 | Buffers |
+| **Total requested at Buffers** | **1,066,731** | |
+
+The workspace contains 18,968 bytes of FP32 scratch and an 84-byte
+header. The header includes seven IDs, 49 text bytes, the scratch count
+and alignment padding. These calculated sizes exclude allocator overhead
+and other library allocations. Compare them with the measured rows only
+after the hardware test.
+
+To check the target structure sizes, run this command after setting
+`IMG` in the build procedure. The second column gives the decimal size.
+
+```sh
+docker run --rm --pull=never --network none --platform linux/amd64 \
+  -v "$PWD/runtime:/runtime:ro" -v "$PWD/apps/manti-psp:/app:ro" \
+  -w /tmp "$IMG" sh -ec '
+    printf "%s\n" "#include \"ram.h\"" "char workspace_header[sizeof(MantiBuffers)];" "char layer_view[sizeof(MantiDecoderLayer)];" |
+      psp-gcc -std=gnu99 -I/runtime/include -I/app -x c -c -o sizes.o -
+    psp-nm -S -t d sizes.o'
+```
