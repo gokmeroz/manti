@@ -1,4 +1,4 @@
-"""Test the PSP file adapter with local assets and simulated I/O failures."""
+"""Test the PSP loader, workspace and fixed prompts with local assets and simulated I/O failures."""
 
 import hashlib
 import json
@@ -37,7 +37,8 @@ class PSPFilesTest(unittest.TestCase):
         cls.folder = Path(folder.name)
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
-                                   'apps/manti-psp/files.c', 'apps/manti-psp/ram.c'])
+                                   'apps/manti-psp/files.c', 'apps/manti-psp/ram.c',
+                                   'apps/manti-psp/generate.c'])
 
     def setUp(self):
         """Reset both assets before each test."""
@@ -58,6 +59,18 @@ class PSPFilesTest(unittest.TestCase):
             self.assertIn('Loaded 1040192 bytes', result.stdout)
             self.assertIn('Loaded 6227 bytes', result.stdout)
         return result.stdout
+
+    def test_generation(self):
+        """Zero weights must produce different IDs from the pretrained model."""
+        output = self.check_load()
+        self.assertEqual([line for line in output.splitlines() if line.startswith('IDs:')],
+                         ['IDs: 1 -> 0 0 0 0 (budget)', 'IDs: 1 4 7 -> 0 0 0 0 (budget)'])
+
+    def test_short_scratch(self):
+        """Never print stale IDs as a result after a decoder failure."""
+        output = self.check_load('short_scratch')
+        self.assertEqual(output.count('IDs:'), 1)
+        self.assertIn('Decoder error after 0 new IDs', output)
 
     def test_partial_reads(self):
         """Load both synthetic assets through 53-byte reads."""
@@ -111,7 +124,14 @@ class PSPFilesTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), manifest[key])
         output = self.check_load()
         prompts = ROOT / 'benchmarks/results/2026-12-19_desktop_prompts.json'
-        for run in json.loads(prompts.read_text())['runs']:
+        runs = json.loads(prompts.read_text())['runs']
+        lines = [line for line in output.splitlines() if line.startswith('IDs:')]
+        self.assertEqual(len(lines), len(runs))
+        for line, run in zip(lines, runs):
+            # Compare the actual prompt and all four predictions separately.
+            prompt = ' '.join(map(str, run['prompt']))
+            new_ids = ' '.join(map(str, run['ids'][len(run['prompt']):]))
+            self.assertEqual(line, f'IDs: {prompt} -> {new_ids} (budget)')
             self.assertIn('Host text ' + run['text_hex'] + '\n', output)
 
 

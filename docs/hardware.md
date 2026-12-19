@@ -52,9 +52,67 @@ Storage failed as described above; microphone pending. Full record:
 
 The follow-up compute screen again passed both input checks and showed 50.13 scalar and 70.14 VFPU nominal MFLOP/s. Together with the reproducible v0.1 build and the v0.2 hardware evidence, these results satisfy Phase 0 (G0).
 
+## 2026-12-19 — PSP-3006 physical memory check
+
+Both applications initially gave the same launch error with System Software
+6.60. The owner reported a reinstall and confirmed 6.60 PRO-B9. Both
+applications then ran. The cause of the earlier error remains unconfirmed.
+
+The [transfer record](../benchmarks/results/2026-12-19_psp_transfer.json)
+identifies the three verified files. The [physical record](../benchmarks/results/2026-12-19_psp3006_step18.json)
+contains the readings from all seven photos. IMG_9329 shows the Mantı
+v0.0 memory check. Scalar selection, file loading and buffer allocation
+passed. The model had five layers, width 64 and 512 vocabulary entries.
+
+| Stage | Heap used (bytes) | Free in heap arena (bytes) |
+| --- | ---: | ---: |
+| Start | 552 | 216 |
+| Model | 1,041,000 | 4,248 |
+| Vocab | 1,048,264 | 5,176 |
+| Buffers | 1,067,320 | 6,600 |
+| Files | 1,048,264 | 25,656 |
+| End | 552 | 4,312 |
+
+Every row showed 50,914,048 bytes free in the user partition and a
+largest block of 50,651,904 bytes. These readings do not establish the
+maximum C heap allocation. Heap use increased by 1,066,768 bytes at
+Buffers, 37 bytes above the calculated requests. After cleanup the
+allocator reported the initial usage again. The sampled peak excludes
+the program image, stack and any peaks between samples.
+
+IMG_9323 through IMG_9328 show MantiBench v0.2. It reported 222/111 MHz
+at the start and end. The 49.75 MiB touch test passed. The median of three
+64 MiB reads was 15.71 MiB/s. Median scalar and VFPU dot rates were
+50.13 and 70.14 nominal MFLOP/s. Both numerical checks passed. Quiet
+and voice RMS were 174.3 and 334.7 with no clipped samples.
+
+Mantı did not report clocks or generate text in this test. G2 remains open.
+
+## 2026-12-19 — Step 19 offline Transformer inference
+
+The owner photographed Mantı v0.0 running stories260K FP32 on the
+physical PSP-3006 (IMG_9330.HEIC). The [Step 19 record](../benchmarks/results/2026-12-19_psp_generation.json)
+includes the build and transfer hashes, both outputs and all seven
+memory readings. The owner last reported 6.60 PRO-B9.
+
+| Prompt IDs | Generated IDs on PSP | Match with desktop |
+| --- | --- | --- |
+| `1` | `403 407 261 378` | Exact |
+| `1 4 7` | `419 432 383 286` | Exact |
+
+Both runs reached the four-token budget. The PSP reported 222 MHz CPU
+and 111 MHz bus before and after generation. Sampled heap use was
+1,067,320 bytes before and after the two runs. Cleanup returned heap
+use to 552 bytes. The user partition had 50,913,024 bytes free and a
+largest free block of 50,650,880 bytes at every sample.
+
+The [desktop reference](../benchmarks/results/2026-12-19_desktop_prompts.json)
+and independent host decoding agree. The first sequence reads
+`Once upon a time`. The PSP screen showed only token IDs. The run did
+not measure speed or compare full logits. G2 remains open.
+
 ## Open items
 
-- The exact PRO-B revision is unverified.
 - Battery health is unmeasured.
 - 333 MHz runs require owner approval and are not planned yet.
 - An FP32 matrix-vector workload larger than the cache is deferred to the runtime work (AGENTS.md Task D, "future workload").

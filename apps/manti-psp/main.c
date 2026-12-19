@@ -1,10 +1,11 @@
-/* Check file loading and reusable buffer memory on the PSP.
+/* Run the fixed stories260K prompts offline on the PSP.
  * Leave clock settings and Memory Stick contents unchanged. */
 #include <pspkernel.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
+#include <psppower.h>
 #include <stdlib.h>
-#include "ram.h"
+#include "generate.h"
 #include "files.h"
 
 PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
@@ -45,12 +46,19 @@ static void wait_for_exit(void)
     }
 }
 
-/* Use a tie to check that the runtime selects the first highest score.
- * This tests one runtime call. It does not generate text. */
+/* Record actual clocks on both sides of generation. Never change them. */
+static void show_clocks(const char *stage)
+{
+    pspDebugScreenPrintf("%s CPU %d MHz, bus %d MHz\n", stage,
+                         scePowerGetCpuClockFrequencyInt(), scePowerGetBusClockFrequencyInt());
+}
+
+/* Keep file owners and scratch live through both prompts, then release
+ * them even if the decoder rejects the input or a numerical result. */
 int main(void)
 {
     pspDebugScreenInit();
-    pspDebugScreenPrintf("Manti v0.0 | PSP memory check\n\n");
+    pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 19\n\n");
     SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
     int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
     if (status < 0)
@@ -81,6 +89,12 @@ int main(void)
             pspDebugScreenPrintf("Buffers: PASS  %u bytes (%u scratch floats)\n",
                                  (unsigned)(sizeof *buffers + buffers->count * sizeof(float)),
                                  (unsigned)buffers->count);
+            show_clocks("Start");
+            int result = manti_generate_prompts(model, buffers);
+            show_clocks("End");
+            if (result)
+                pspDebugScreenPrintf("Generation failed.\n");
+            manti_ram_sample(&ram, "Decoded");
             free(buffers);
             manti_ram_sample(&ram, "Files");
         } else {

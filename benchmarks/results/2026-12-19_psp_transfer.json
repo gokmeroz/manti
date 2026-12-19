@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-19",
+  "step": 18,
+  "environment": "macOS USB transfer",
+  "build_record": "2026-12-19_psp_memory.json",
+  "destination": "ms0:/PSP/GAME/Manti/",
+  "verified_files": {
+    "stories260K.manti": {
+      "bytes": 1040192,
+      "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+    },
+    "tok512.bin": {
+      "bytes": 6227,
+      "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    },
+    "EBOOT.PBP": {
+      "bytes": 163112,
+      "sha256": "b68ab8cbb4f85ece121b561bb0bd66337d0f40b3efee724a4bab91f6170eddf1"
+    }
+  },
+  "comparison": "cmp and SHA-256 matched all three local files after sync",
+  "metadata_observed": [
+    "._EBOOT.PBP",
+    "._stories260K.manti",
+    "._tok512.bin"
+  ],
+  "safe_eject": true,
+  "initial_physical_run": {
+    "source": "owner report",
+    "status": "launch failed",
+    "message": "The game cannot be started. The data is corrupted.",
+    "active_system_software": "6.60",
+    "cause": null,
+    "memory_samples": null,
+    "mantibench_v02_retest": "Same launch error reported by owner"
+  },
+  "successful_retest_record": "2026-12-19_psp3006_step18.json"
+}

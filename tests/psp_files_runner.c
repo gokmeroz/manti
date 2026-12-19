@@ -1,6 +1,7 @@
 /* Run the PSP file adapter against two host files and an optional fault.
  * Verify path, access, cleanup and the lifetime of both loaded objects. */
 #include "files.h"
+#include "generate.h"
 #include <pspiofilemgr.h>
 #include <assert.h>
 #include <stdio.h>
@@ -113,6 +114,19 @@ static void check_buffers(MantiFiles *pair, MantiRam *ram)
     assert(!b->ids[6] && !b->text[48] && b->scratch[b->count - 1] == 0);
     heap_used = 700;
     manti_ram_sample(ram, "Buffers");
+    // Exercise the same entry point as the PSP. A one-float shortfall
+    // still fits the first prompt, but the second must stop with an error.
+    assert(manti_generate_prompts(NULL, b) < 0);
+    assert(manti_generate_prompts(&pair->model.decoder, NULL) < 0);
+    if (!strcmp(fault, "short_scratch")) {
+        --b->count;
+        assert(manti_generate_prompts(&pair->model.decoder, b) < 0);
+        free(b);
+        return;
+    }
+    assert(!manti_generate_prompts(&pair->model.decoder, b));
+
+    // Retain the separate Step 18 check of decoded bytes after buffer reuse.
     for (size_t n = 1; n <= 3; n += 2) {
         const uint32_t prompt[] = {1, 4, 7};
         size_t length = n, bytes;
