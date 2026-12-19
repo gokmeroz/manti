@@ -116,15 +116,21 @@ static void check_buffers(MantiFiles *pair, MantiRam *ram)
     manti_ram_sample(ram, "Buffers");
     // Exercise the same entry point as the PSP. A one-float shortfall
     // still fits the first prompt, but the second must stop with an error.
-    assert(manti_generate_prompts(NULL, b) < 0);
-    assert(manti_generate_prompts(&pair->model.decoder, NULL) < 0);
-    if (!strcmp(fault, "short_scratch")) {
-        --b->count;
-        assert(manti_generate_prompts(&pair->model.decoder, b) < 0);
+    assert(manti_generate_prompts(NULL, pair->vocab, b) < 0);
+    assert(manti_generate_prompts(&pair->model.decoder, NULL, b) < 0);
+    assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, NULL) < 0);
+    if (!strcmp(fault, "invalid_text")) {
+        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b) < 0);
         free(b);
         return;
     }
-    assert(!manti_generate_prompts(&pair->model.decoder, b));
+    if (!strcmp(fault, "short_scratch")) {
+        --b->count;
+        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b) < 0);
+        free(b);
+        return;
+    }
+    assert(!manti_generate_prompts(&pair->model.decoder, pair->vocab, b));
 
     // Retain the separate Step 18 check of decoded bytes after buffer reuse.
     for (size_t n = 1; n <= 3; n += 2) {

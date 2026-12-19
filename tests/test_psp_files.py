@@ -13,9 +13,15 @@ from scalar_support import ROOT
 from test_model import build_runner
 
 
-def fixture():
-    """Make zero weights and a vocabulary with the pinned file lengths."""
-    payload = bytes(260032 * 4)
+def fixture(repeat_id=None):
+    """Build a fixed-size synthetic model. Default scores tie at zero."""
+    payload = bytearray(260032 * 4)
+    if repeat_id is not None:
+        # Zero attention and FFN preserve the prompt embedding. Make the
+        # target row win the tied output projection at every generation step.
+        for token in (1, 7, repeat_id):
+            struct.pack_into('<f', payload, token * 64 * 4, 2 if token == repeat_id else 1)
+        struct.pack_into('<f', payload, len(payload) - 64 * 4, 1)  # Final RMSNorm.
     header = struct.pack('<4s14I', b'MNTI', 1, 1, 1, 64, 172, 5, 8, 4,
                          512, 512, 64, len(payload), 0, 0)
     model = header + struct.pack('<I', zlib.crc32(header + payload)) + payload
@@ -66,10 +72,30 @@ class PSPFilesTest(unittest.TestCase):
         self.assertEqual([line for line in output.splitlines() if line.startswith('IDs:')],
                          ['IDs: 1 -> 0 0 0 0 (budget)', 'IDs: 1 4 7 -> 0 0 0 0 (budget)'])
 
+    def test_display_bytes(self):
+        """Exercise embedded zero, line breaks, backslashes and literal percent."""
+        for byte, visible in [(0, r'\x00'), (10, r'\x0a'), (92, r'\x5c'),
+                              (127, r'\x7f'), (37, '%')]:
+            with self.subTest(byte=byte):
+                self.model.write_bytes(fixture(3 + byte)[0])
+                output = self.check_load()
+                lines = [line for line in output.splitlines() if line.startswith('Text:')]
+                self.assertEqual(lines, ['Text: ' + visible * 4,
+                                         r'Text: \x01\x04' + visible * 4])
+
+    def test_invalid_text(self):
+        """Preserve IDs and show a diagnostic instead of stale text on failure."""
+        self.model.write_bytes(fixture(3 + 255)[0])
+        output = self.check_load('invalid_text')
+        self.assertIn('IDs: 1 -> 258 258 258 258 (budget)', output)
+        self.assertIn('Text error: invalid UTF-8', output)
+        self.assertNotIn('Text: ', output)
+
     def test_short_scratch(self):
         """Never print stale IDs as a result after a decoder failure."""
         output = self.check_load('short_scratch')
         self.assertEqual(output.count('IDs:'), 1)
+        self.assertEqual(output.count('Text: '), 1)
         self.assertIn('Decoder error after 0 new IDs', output)
 
     def test_partial_reads(self):
@@ -127,12 +153,20 @@ class PSPFilesTest(unittest.TestCase):
         runs = json.loads(prompts.read_text())['runs']
         lines = [line for line in output.splitlines() if line.startswith('IDs:')]
         self.assertEqual(len(lines), len(runs))
-        for line, run in zip(lines, runs):
+        text_lines = [line for line in output.splitlines() if line.startswith('Text:')]
+        self.assertEqual(len(text_lines), len(runs))
+        for line, text, run in zip(lines, text_lines, runs):
             # Compare the actual prompt and all four predictions separately.
             prompt = ' '.join(map(str, run['prompt']))
             new_ids = ' '.join(map(str, run['ids'][len(run['prompt']):]))
             self.assertEqual(line, f'IDs: {prompt} -> {new_ids} (budget)')
             self.assertIn('Host text ' + run['text_hex'] + '\n', output)
+            # The pinned text has printable ASCII and two C0 control bytes.
+            raw = bytes.fromhex(run['text_hex'])
+            self.assertEqual(len(raw), run['byte_count'])
+            self.assertEqual(text, 'Text: ' + raw.decode('ascii').encode('unicode_escape').decode())
+            self.assertIn(line + '\n' + text + '\n', output)
+            self.assertLess(len(text), 68)
 
 
 if __name__ == '__main__':

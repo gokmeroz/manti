@@ -58,7 +58,7 @@ static void show_clocks(const char *stage)
 int main(void)
 {
     pspDebugScreenInit();
-    pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 19\n\n");
+    pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 20\n");
     SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
     int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
     if (status < 0)
@@ -90,10 +90,10 @@ int main(void)
                                  (unsigned)(sizeof *buffers + buffers->count * sizeof(float)),
                                  (unsigned)buffers->count);
             show_clocks("Start");
-            int result = manti_generate_prompts(model, buffers);
+            int result = manti_generate_prompts(model, files.vocab, buffers);
             show_clocks("End");
             if (result)
-                pspDebugScreenPrintf("Generation failed.\n");
+                pspDebugScreenPrintf("Prompt check failed.\n");
             manti_ram_sample(&ram, "Decoded");
             free(buffers);
             manti_ram_sample(&ram, "Files");

@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-19",
+  "environment": "desktop cross-build",
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "platform": "linux/amd64",
+  "compiler": "psp-gcc 15.2.0",
+  "cflags": "-std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off",
+  "firmware_target": 660,
+  "psp_large_memory": 1,
+  "configured_heap_kib": 2048,
+  "inputs": {
+    "ms0:/PSP/GAME/Manti/stories260K.manti": {
+      "bytes": 1040192,
+      "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+    },
+    "ms0:/PSP/GAME/Manti/tok512.bin": {
+      "bytes": 6227,
+      "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    }
+  },
+  "comparison_reference": "2026-12-19_desktop_prompts.json",
+  "reproduce": "apps/manti-psp/README.md",
+  "step": 20,
+  "base_commit": "b18b461cb1f2096f21c16106aab54f861f47b0a8",
+  "source_state": "local Step 20 changes",
+  "source_sha256": {
+    "apps/manti-psp/Makefile": "cfcd79127bc8009ad3de2a40e37dd57bcddd95a964c5bfaeafc6b88be7b6e2b8",
+    "apps/manti-psp/files.c": "cc03e70d5985a5ca8dcf8bedb738a1803d16bc4533415d8486c4fbebe34e407e",
+    "apps/manti-psp/files.h": "4459141df816c444442f680b5d2176d5fbf8b04939ab49b0fae699e58587d2ba",
+    "apps/manti-psp/generate.c": "8ba8bfcceb35a278a26370e05e3c76e1908e7418ab8e16648433aaa8c090c7b7",
+    "apps/manti-psp/generate.h": "bc885bb27a41c226a4da584300b705f43afbc00ee63e7041027e106ef591d2b9",
+    "apps/manti-psp/main.c": "a618f96c3ad36c0599eb74892f590c62fba451b32ca1e9616ef5555eb167a7e2",
+    "apps/manti-psp/ram.c": "7300d68ca585c22d98d7e6922133e551bb0960ad57ab2dd62f3b3f17004360c6",
+    "apps/manti-psp/ram.h": "3a5894bd50b667882ce64c44a647957142dec1565823df2c25d5f3edf8bea1df"
+  },
+  "host_tests_passed_including_package": 87,
+  "package_tests_passed": 3,
+  "asan_ubsan_psp_adapter_tests_passed": 10,
+  "identical_forced_builds": 2,
+  "package": {
+    "file": "apps/manti-psp/EBOOT.PBP",
+    "bytes": 164400,
+    "sha256": "047292490b43174d58e8579f3eae4efb80ef87b4b1f0a0d7739fc2dee95531d2",
+    "data_psp_bytes": 164044,
+    "data_psp_sha256": "fe4a30273a1d5423af396765617ac5f408a451ce7ff20e0524c6eef74d446791"
+  },
+  "host_display_lines": [
+    "IDs: 1 -> 403 407 261 378 (budget)",
+    "Text: Once upon a time",
+    "IDs: 1 4 7 -> 419 432 383 286 (budget)",
+    "Text: \\x01\\x04s, there was"
+  ],
+  "host_layout_check": {
+    "method": "Host entry point with simulated SDK calls, pinned inputs and printf output",
+    "rows": 27,
+    "longest_line_characters": 50
+  },
+  "physical_run": {
+    "date": "2026-12-19",
+    "device": "PSP-3006",
+    "environment": "physical",
+    "evidence": "Owner photo IMG_9331.HEIC, manual transcription",
+    "firmware": "6.60 PRO-B9",
+    "firmware_source": "Last owner report, not displayed in photo",
+    "cpu_mhz_start_end": [
+      222,
+      222
+    ],
+    "bus_mhz_start_end": [
+      111,
+      111
+    ],
+    "scalar_selection_pass": true,
+    "file_load_pass": true,
+    "model_bytes": 1040192,
+    "vocab_bytes": 6227,
+    "layers": 5,
+    "width": 64,
+    "vocab_size": 512,
+    "buffers_pass": true,
+    "workspace_bytes": 19052,
+    "scratch_floats": 4742,
+    "runs": [
+      {
+        "prompt": [
+          1
+        ],
+        "generated_ids": [
+          403,
+          407,
+          261,
+          378
+        ],
+        "stop": "budget",
+        "displayed_text": "Once upon a time",
+        "ids_match_desktop": true,
+        "display_matches_desktop": true
+      },
+      {
+        "prompt": [
+          1,
+          4,
+          7
+        ],
+        "generated_ids": [
+          419,
+          432,
+          383,
+          286
+        ],
+        "stop": "budget",
+        "displayed_text": "\\x01\\x04s, there was",
+        "ids_match_desktop": true,
+        "display_matches_desktop": true
+      }
+    ],
+    "samples_bytes": [
+      {
+        "stage": "Start",
+        "heap_used": 552,
+        "heap_free": 3032,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "Model",
+        "heap_used": 1041000,
+        "heap_free": 2968,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "Vocab",
+        "heap_used": 1048264,
+        "heap_free": 3896,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "Buffers",
+        "heap_used": 1067320,
+        "heap_free": 5320,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "Decoded",
+        "heap_used": 1067320,
+        "heap_free": 5320,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "Files",
+        "heap_used": 1048264,
+        "heap_free": 24376,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      },
+      {
+        "stage": "End",
+        "heap_used": 552,
+        "heap_free": 3032,
+        "partition_free": 50912768,
+        "largest_free_block": 50650624
+      }
+    ],
+    "sampled_heap_peak_bytes": 1067320,
+    "psp_text_displayed": true,
+    "logit_comparison": null,
+    "load_time_us": null,
+    "first_token_latency_us": null,
+    "prefill_tokens_per_second": null,
+    "tokens_per_second": null
+  },
+  "transfer": {
+    "date": "2026-12-19",
+    "destination": "ms0:/PSP/GAME/Manti/",
+    "replaced": [
+      "EBOOT.PBP"
+    ],
+    "previous_executable_matched_step19_backup": true,
+    "comparison": "All three files matched local copies byte for byte and by SHA-256 after sync. Model and vocabulary unchanged.",
+    "safe_eject": true
+  }
+}
