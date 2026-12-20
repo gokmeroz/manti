@@ -44,7 +44,7 @@ class PSPFilesTest(unittest.TestCase):
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
                                    '-Dmain=manti_psp_main', 'apps/manti-psp/main.c',
-                                   'apps/manti-psp/timing.c',
+                                   'apps/manti-psp/timing.c', 'apps/manti-psp/parity.c',
                                    'apps/manti-psp/files.c', 'apps/manti-psp/ram.c',
                                    'apps/manti-psp/generate.c'])
 

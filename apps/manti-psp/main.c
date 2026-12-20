@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include "generate.h"
 #include "files.h"
+#include "parity.h"
 
 PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
@@ -47,8 +48,9 @@ static int wait_for_cross(void)
 }
 
 /* Release all inputs between trials. Keep the peak across all samples. */
-static int run_trial(MantiTrial *trial, MantiRam *ram)
+static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
 {
+    MantiTrial *trial = &trials[index];
     int result = -1;
     const float scores[] = {-2.0f, 3.0f, 3.0f, 0.0f};
     uint32_t token;
@@ -86,6 +88,9 @@ static int run_trial(MantiTrial *trial, MantiRam *ram)
                                  trial->cpu_end, trial->bus_end);
             if (result)
                 pspDebugScreenPrintf("Prompt check failed.\n");
+            // Check scores only after collecting every timed sample.
+            if (!result && index == TRIALS - 1)
+                manti_check_parity(model, buffers, trials);
             manti_ram_sample(ram, "Decoded");
             free(buffers);
             manti_ram_sample(ram, "Files");
@@ -115,9 +120,9 @@ int main(void)
     for (int i = 0; i < TRIALS; ++i) {
         if (i)
             pspDebugScreenClear();
-        pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 21 | trial %d/%d\n",
+        pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 22 | trial %d/%d\n",
                              i + 1, TRIALS);
-        if (run_trial(&trials[i], &ram)) {
+        if (run_trial(trials, i, &ram)) {
             pspDebugScreenPrintf("Trial failed. No timing summary.\n");
             goto done;
         }
