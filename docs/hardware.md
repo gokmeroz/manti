@@ -134,6 +134,29 @@ Sampled heap use peaked at 1,067,320 bytes and returned to the starting
 block of 50,650,624 bytes at each sample. The run did not measure latency
 or throughput. Matching greedy IDs do not establish full logit parity.
 
+## 2026-12-20 — Step 21 timing on PSP-3006
+
+The [three trials](../benchmarks/results/2026-12-20_psp3006_step21.json)
+used external stories260K FP32 at 222/111 MHz. Model and vocabulary
+loads took a median 818.125 ms and 13.587 ms respectively. Each trial
+loaded both files once. Cache state is unknown.
+
+| Input IDs | Median prefill (tokens/s) | Median first token (ms) | Median decode (tokens/s) |
+| --- | ---: | ---: | ---: |
+| `[1]` | 45.595 | 21.997 | 15.025 |
+| `[1, 4, 7]` | 45.149 | 66.511 | 8.949 |
+
+First-token time includes prefill and excludes loading and display.
+Decode counts the three subsequent IDs. The decoder recomputes the
+full prefix each time, so these short runs cannot establish sustained
+speed for longer text. All 24 summary values matched recalculation from
+the photographed times at display precision.
+
+IDs repeated across trials. Both final text lines and all eight IDs
+matched the desktop reference. Sampled heap use peaked at 1,067,320
+bytes and returned to 552 bytes in trial three. Step 22 still needs
+the full logit comparison.
+
 ## Open items
 
 - Battery health is unmeasured.
