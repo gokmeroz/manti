@@ -10,12 +10,13 @@ Models are trained on a desktop or GPU. The trained file is then copied to the d
 
 ## Status
 
-**Hardware diagnostics (G0) and desktop decoder checks (G1) have passed.**
+**Hardware diagnostics (G0), desktop decoder checks (G1) and offline PSP generation (G2) have passed.**
 The portable C runtime loads an external FP32 TinyStories checkpoint and
 matches Python on fixed prompts. [Reproduce the desktop checks](docs/desktop-model.md).
 The [physical PSP generated text offline](docs/hardware.md) with the
-external model. G2 still requires a comparison of all 2,048 prompt scores. Mantı has no independently
-trained checkpoint yet.
+external model. All [2,048 prompt scores](benchmarks/results/2026-12-20_psp3006_step22.json)
+were within tolerance. Greedy token IDs matched the desktop in all three
+trials. Mantı has no independently trained checkpoint yet.
 
 ### Measured on a physical PSP-3006
 
