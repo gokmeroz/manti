@@ -1,17 +1,21 @@
 # Mantı session handoff
 
-Updated 2026-12-20 · v0.0 portable inference · G0 and G1 passed · Step 21 verified on PSP · Step 22 built
+Updated 2026-12-20 · v0.0 portable inference · G0, G1 and G2 passed · Step 22 verified on PSP
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Deploy Step 22 for physical verification.** The [build and host checks](benchmarks/results/2026-12-20_psp_parity.json)
-passed. Follow the [PSP instructions](apps/manti-psp/README.md).
-Verify the Step 21 installation, transfer only EBOOT.PBP, verify all three
-hashes and eject safely. Request photographs of both pages. Compare all 2,048 prompt logits on the physical PSP
-against the desktop reference and recheck greedy IDs. Keep
-[issue #13](https://github.com/gokmeroz/manti/issues/13) open until verified.
+**G2 passed on the physical PSP.** The [Step 22 record](benchmarks/results/2026-12-20_psp3006_step22.json)
+documents the [verified build](benchmarks/results/2026-12-20_psp_parity.json)
+from `06b2273`. The PSP checked all 2,048 logits within tolerance. All
+greedy IDs and both final text lines matched. The owner can now link the
+evidence and [reproduction commands](apps/manti-psp/README.md) to issue
+#13 in the completion PR. Leave Git and GitHub changes to the owner.
+
+Check the 208-byte difference between trial 3 starting and ending heap
+use over repeated comparisons before drawing conclusions about leaks.
+The next gate is G3. Start with an independently tested INT8 reference.
 
 The PSP ran the Step 21 build from `4012c5d`. The
 [physical record](benchmarks/results/2026-12-20_psp3006_step21.json)
@@ -50,8 +54,7 @@ gh issue list --repo gokmeroz/manti --state open
 | Step 19 verified on physical PSP | Both four-token outputs matched the desktop IDs at 222/111 MHz. The sampled heap peak was 1,067,320 bytes. |
 | Step 20 verified on physical PSP | Both text lines and all eight generated IDs matched the desktop at 222/111 MHz. Sampled heap use peaked at 1,067,320 bytes. |
 | Step 21 verified on physical PSP | Both builds matched. All 91 host tests and 14 PSP adapter sanitizer tests passed. Both photos were checked against desktop outputs and timing calculations. |
-| Step 22 built | Two identical packages. All 93 host tests and 16 sanitizer tests passed. Hardware results pending. |
-| G2 follow-up | Offline generation and display are verified. Issue #13 still requires comparison of PSP logits with the desktop reference. |
+| Step 22 verified on physical PSP | Two identical builds, 93 host tests and 16 sanitizer tests passed. All 2,048 logits passed on PSP. Median decode rates were 15.021 and 8.943 tokens/s. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
 
@@ -61,18 +64,8 @@ On Dec 20, GitHub showed issues #1–#12 closed. [#11](https://github.com/gokmer
 and [#12](https://github.com/gokmeroz/manti/issues/12) were closed after verification.
 [PR #22 records the reproduction commands and results](https://github.com/gokmeroz/manti/pull/22#issuecomment-7858719672).
 
-**The only open issue is [#13](https://github.com/gokmeroz/manti/issues/13).**
-The numbers below are development steps. Separate GitHub issues for these
-steps have yet to be created.
-
-| Step | Work |
-| --- | --- |
-| 21 | Complete. Load time, first-token latency, prefill and decode speed recorded. |
-| 22 | Have the owner run the physical test. Compare logits and greedy IDs with desktop results. |
-
-Keep #13 open until the physical results satisfy its acceptance criteria.
-Record prompts, outputs, build provenance, hashes, firmware, clocks, memory,
-timings and physical evidence per AGENTS.md §8.
+[Issue #13](https://github.com/gokmeroz/manti/issues/13) was still open
+when the hardware evidence was recorded. Its physical checks passed.
 
 ## Where the code lives
 

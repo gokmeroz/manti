@@ -1,0 +1,323 @@
+{
+  "date": "2026-12-20",
+  "step": 22,
+  "gate": "G2",
+  "result": "PASS",
+  "environment": "physical",
+  "device": "PSP-3006",
+  "firmware": "6.60 PRO-B9 per owner history, revision not displayed during this run",
+  "source_commit": "06b227311345c0c0743793165ab8e9ef7c812455",
+  "build_and_protocol": "2026-12-20_psp_parity.json",
+  "package_sha256": "bd0293156102a43a0446984583fe0a0848a595849b8255a68197f2bdf95fcdd3",
+  "inputs": {
+    "ms0:/PSP/GAME/Manti/stories260K.manti": {
+      "bytes": 1040192,
+      "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+    },
+    "ms0:/PSP/GAME/Manti/tok512.bin": {
+      "bytes": 6227,
+      "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    }
+  },
+  "deployment": "Verified all three hashes on the card and ejected safely. Only EBOOT.PBP replaced.",
+  "model": "external stories260K FP32",
+  "reference": "2026-12-19_desktop_prompts.json",
+  "photo_sha256": {
+    "IMG_9338.HEIC": "147764aaf72667bc8c6bfa8c737f86ba947eb52404e32d83982d67d5124adcab",
+    "IMG_9339.HEIC": "7f0bfb69a7a9e0a358a7a209e5d2ce82699f9806207eb907463a1aa5a5556513",
+    "IMG_9340.HEIC": "1b15cf47f7f686e02c7d494b62268079b044f9352177d81a5ed491da840f9a6a",
+    "IMG_9341.HEIC": "a6f4ba2c04e9c57a82201366aab4ca781bd50a4620390b41ec9c4b9ce443f33e",
+    "IMG_9342.HEIC": "8fdf9cca358e76d7119f074c94fb3987add9cfbb1a041fc223a2fe72a4e8ca75",
+    "IMG_9343.HEIC": "1d8fac39d347c63420b9d717f51da702712dbd30a6df88d99c7cb1b7ee4c2c93",
+    "IMG_9344.HEIC": "86d8860d3fc20ba38af693831433f3bd52f0378f055db8c865222ae40370a750",
+    "IMG_9345.HEIC": "f25d33a36594ac5cb7295d66d2dc59f7380278e5fde497a13f43c742f6fe6853"
+  },
+  "evidence": "Manual transcription. IMG_9339 through IMG_9343 show progress. IMG_9344 shows the final trial and comparison. IMG_9345 shows the corresponding timing report. IMG_9338 is an earlier timing page without a paired score screen.",
+  "comparison": "PSP replay after timed generation in trial 3. Finite scores, abs(error) <= 1e-5 * (1 + abs(reference)). Zero-based row and token at maximum absolute error. Only aggregate results photographed.",
+  "ids_match_desktop_all_three_trials": true,
+  "trial_3_display_matches_desktop": true,
+  "outputs": [
+    {
+      "prompt": [
+        1
+      ],
+      "generated": [
+        403,
+        407,
+        261,
+        378
+      ],
+      "display": "Once upon a time",
+      "stop": "budget",
+      "logits_within_tolerance": 512,
+      "logits_checked": 512,
+      "max_abs_error": 4.76837158e-06,
+      "row": 0,
+      "token": 106
+    },
+    {
+      "prompt": [
+        1,
+        4,
+        7
+      ],
+      "generated": [
+        419,
+        432,
+        383,
+        286
+      ],
+      "display": "\\x01\\x04s, there was",
+      "stop": "budget",
+      "logits_within_tolerance": 1536,
+      "logits_checked": 1536,
+      "max_abs_error": 1.14440918e-05,
+      "row": 1,
+      "token": 28
+    }
+  ],
+  "workspace_bytes": 19052,
+  "sampled_heap_peak_bytes": 1067528,
+  "trial_3_memory_columns_bytes": [
+    "heap_used",
+    "heap_free",
+    "partition_free",
+    "largest_block"
+  ],
+  "trial_3_memory": {
+    "Start": [
+      552,
+      984,
+      50898432,
+      50636288
+    ],
+    "Model": [
+      1041000,
+      920,
+      50898432,
+      50636288
+    ],
+    "Vocab": [
+      1048264,
+      1848,
+      50898432,
+      50636288
+    ],
+    "Buffers": [
+      1067320,
+      3272,
+      50898432,
+      50636288
+    ],
+    "Decoded": [
+      1067528,
+      3064,
+      50898432,
+      50636288
+    ],
+    "Files": [
+      1048472,
+      22120,
+      50898432,
+      50636288
+    ],
+    "End": [
+      760,
+      1069832,
+      50898432,
+      50636288
+    ]
+  },
+  "heap_note": "208 bytes above start after cleanup. Cause and persistence unknown.",
+  "prompt_columns_us": [
+    "prefill",
+    "ttft",
+    "decode_after_first_id"
+  ],
+  "timing_IMG_9345": {
+    "cpu_bus_mhz_start_and_end_each_trial": [
+      222,
+      111
+    ],
+    "ids_match_across_3_trials": true,
+    "trials_us": [
+      {
+        "model": 820423,
+        "vocab": 13633,
+        "p1": [
+          22076,
+          22140,
+          199720
+        ],
+        "p3": [
+          66497,
+          66560,
+          335450
+        ]
+      },
+      {
+        "model": 819169,
+        "vocab": 13532,
+        "p1": [
+          22098,
+          22162,
+          199665
+        ],
+        "p3": [
+          66485,
+          66549,
+          335335
+        ]
+      },
+      {
+        "model": 816314,
+        "vocab": 13711,
+        "p1": [
+          21954,
+          22017,
+          199727
+        ],
+        "p3": [
+          66500,
+          66565,
+          335509
+        ]
+      }
+    ],
+    "min_median_max": {
+      "model_ms": [
+        816.314,
+        819.169,
+        820.423
+      ],
+      "vocab_ms": [
+        13.532,
+        13.633,
+        13.711
+      ],
+      "p1_ttft_ms": [
+        22.017,
+        22.14,
+        22.162
+      ],
+      "p1_prefill_tok_s": [
+        45.253,
+        45.298,
+        45.55
+      ],
+      "p1_decode_tok_s": [
+        15.021,
+        15.021,
+        15.025
+      ],
+      "p3_ttft_ms": [
+        66.549,
+        66.56,
+        66.565
+      ],
+      "p3_prefill_tok_s": [
+        45.113,
+        45.115,
+        45.123
+      ],
+      "p3_decode_tok_s": [
+        8.942,
+        8.943,
+        8.946
+      ]
+    }
+  },
+  "earlier_timing_only_IMG_9338": {
+    "cpu_bus_mhz_start_and_end_each_trial": [
+      222,
+      111
+    ],
+    "ids_match_across_3_trials": true,
+    "trials_us": [
+      {
+        "model": 818795,
+        "vocab": 13624,
+        "p1": [
+          22074,
+          22138,
+          199707
+        ],
+        "p3": [
+          66495,
+          66561,
+          335418
+        ]
+      },
+      {
+        "model": 817248,
+        "vocab": 13554,
+        "p1": [
+          21950,
+          22013,
+          199755
+        ],
+        "p3": [
+          66501,
+          66565,
+          335531
+        ]
+      },
+      {
+        "model": 814893,
+        "vocab": 13442,
+        "p1": [
+          21930,
+          21994,
+          199758
+        ],
+        "p3": [
+          66512,
+          66576,
+          335399
+        ]
+      }
+    ],
+    "min_median_max": {
+      "model_ms": [
+        814.893,
+        817.248,
+        818.795
+      ],
+      "vocab_ms": [
+        13.442,
+        13.554,
+        13.624
+      ],
+      "p1_ttft_ms": [
+        21.994,
+        22.013,
+        22.138
+      ],
+      "p1_prefill_tok_s": [
+        45.302,
+        45.558,
+        45.6
+      ],
+      "p1_decode_tok_s": [
+        15.018,
+        15.018,
+        15.022
+      ],
+      "p3_ttft_ms": [
+        66.561,
+        66.565,
+        66.576
+      ],
+      "p3_prefill_tok_s": [
+        45.105,
+        45.112,
+        45.116
+      ],
+      "p3_decode_tok_s": [
+        8.941,
+        8.944,
+        8.945
+      ]
+    }
+  }
+}

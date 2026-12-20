@@ -154,10 +154,38 @@ the photographed times at display precision.
 
 IDs repeated across trials. Both final text lines and all eight IDs
 matched the desktop reference. Sampled heap use peaked at 1,067,320
-bytes and returned to 552 bytes in trial three. Step 22 still needs
-the full logit comparison.
+bytes and returned to 552 bytes in trial three. Step 21 did not compare logits.
+
+## 2026-12-20 — Step 22 passed G2 on PSP-3006
+
+The [physical record](../benchmarks/results/2026-12-20_psp3006_step22.json)
+pairs IMG_9344 with IMG_9345. IMG_9338 shows an earlier timing report.
+The record keeps its trials separate. All 48 displayed summary values
+matched recalculation from the raw microseconds at display precision.
+
+The [Step 22 build](../benchmarks/results/2026-12-20_psp_parity.json)
+ran external stories260K FP32 offline at 222/111 MHz. All eight greedy IDs
+matched the desktop in each of three trials. Both final text lines matched.
+After trial 3 the PSP replayed both prompts and compared all 2,048 scores
+with the [desktop reference](../benchmarks/results/2026-12-19_desktop_prompts.json).
+Each score passed the limit `1e-5 * (1 + abs(reference))`. The photos
+show aggregate results. The PSP did not export individual scores.
+
+| Input IDs | Scores passed | Maximum absolute error | Row, token | Median first token | Median decode |
+| --- | ---: | ---: | --- | ---: | ---: |
+| `[1]` | 512/512 | 4.76837158e-6 | 0, 106 | 22.140 ms | 15.021 tokens/s |
+| `[1, 4, 7]` | 1,536/1,536 | 1.14440918e-5 | 1, 28 | 66.560 ms | 8.943 tokens/s |
+
+Median model and vocabulary loads took 819.169 ms and 13.633 ms.
+First-token timing excludes loading and display. Decode covers three
+subsequent tokens per prompt. Sampled heap use peaked at 1,067,528 bytes.
+For reproduction, follow the [PSP procedure](../apps/manti-psp/README.md).
 
 ## Open items
+
+- Trial 3 heap use started at 552 bytes and ended at 760. Record the
+  post-cleanup value across repeated comparisons to check whether this
+  208-byte increase persists or grows. Its cause is unknown.
 
 - Battery health is unmeasured.
 - 333 MHz runs require owner approval and are not planned yet.

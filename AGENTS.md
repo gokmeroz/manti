@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0 and G1 passed / v0.0 Step 21 verified on PSP / logit comparison pending
+**Status:** G0, G1 and G2 passed / v0.0 Step 22 verified on PSP
 
 **Last updated:** 2026-12-20
 
@@ -111,6 +111,13 @@ rates were 15.025 and 8.949 tokens/s for one and three input IDs
 respectively with external stories260K FP32. See the
 [three trials](benchmarks/results/2026-12-20_psp3006_step21.json).
 Issue #13 remains open for Step 22 comparison of all 2,048 prompt logits.
+
+**2026-12-20 physical Step 22 check — G2 passed:** The PSP checked all
+2,048 prompt logits within tolerance. Greedy IDs matched in all three
+trials and both displayed lines matched the desktop. The sampled heap
+peak was 1,067,528 bytes. Trial 3 ended 208 bytes above its initial heap
+use. See the [physical record](benchmarks/results/2026-12-20_psp3006_step22.json).
+These results apply to external stories260K FP32 at 222/111 MHz.
 
 ## 3. Project phases and release boundaries
 
