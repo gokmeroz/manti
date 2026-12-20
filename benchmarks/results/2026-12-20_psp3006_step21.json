@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-20",
+  "step": 21,
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": "6.60 PRO-B9 per owner history, revision not displayed",
+  "source_commit": "4012c5d181ee412834640dc32828375608d9f063",
+  "build_inputs_and_protocol": "2026-12-19_psp_timing.json",
+  "package_sha256": "a6f15429ebeb3645e521b5a38dfa78aa0746bbddb8385a84bc77bdcba6d4fcb0",
+  "on_card_hashes_matched_build_and_inputs_before_eject": true,
+  "photo_sha256": {
+    "IMG_9336.HEIC": "e1db094e1818f5a4b3308905522f6c3e0291b7c75c58753a1b65e2b2451a1f98",
+    "IMG_9337.HEIC": "d2923d2d0faec2d85e3351d3cd706f0d5a788e3e45431c66fad17b24351cb23b"
+  },
+  "model": "external stories260K FP32",
+  "cpu_bus_mhz_before_and_after_each_trial": [222, 111],
+  "scalar_selection_file_load_and_buffers": "PASS",
+  "workspace_bytes": 19052,
+  "sampled_heap_peak_bytes": 1067320,
+  "trial_3_memory_columns_bytes": ["heap_used", "heap_free", "partition_free", "largest_block"],
+  "trial_3_memory": {
+    "Start": [552, 2264, 50907904, 50645760],
+    "Model": [1041000, 3200, 50907904, 50645760],
+    "Vocab": [1048264, 3128, 50907904, 50645760],
+    "Buffers": [1067320, 4552, 50907904, 50645760],
+    "Decoded": [1067320, 4552, 50907904, 50645760],
+    "Files": [1048264, 23608, 50907904, 50645760],
+    "End": [552, 2264, 50907904, 50645760]
+  },
+  "reference": "2026-12-19_desktop_prompts.json",
+  "ids_repeat_across_three_trials": true,
+  "trial_3_outputs": [
+    {"prompt": [1], "generated": [403, 407, 261, 378], "display": "Once upon a time"},
+    {"prompt": [1, 4, 7], "generated": [419, 432, 383, 286], "display": "\\x01\\x04s, there was"}
+  ],
+  "ids_and_display_match_reference": true,
+  "logit_comparison": null,
+  "raw_source": "Manual transcription of page 2. Each trial shares one load across both prompts.",
+  "prompt_columns_us": ["prefill", "ttft", "decode_after_first_id"],
+  "trials_us": [
+    {"model": 819303, "vocab": 13587, "p1": [22091, 22155, 199650], "p3": [66448, 66511, 335246]},
+    {"model": 818125, "vocab": 13597, "p1": [21932, 21997, 199673], "p3": [66446, 66509, 335480]},
+    {"model": 815067, "vocab": 13449, "p1": [21918, 21983, 199679], "p3": [66447, 66511, 335226]}
+  ],
+  "min_median_max": {
+    "model_ms": [815.067, 818.125, 819.303],
+    "vocab_ms": [13.449, 13.587, 13.597],
+    "p1_ttft_ms": [21.983, 21.997, 22.155],
+    "p1_prefill_tok_s": [45.267, 45.595, 45.625],
+    "p1_decode_tok_s": [15.024, 15.025, 15.026],
+    "p3_ttft_ms": [66.509, 66.511, 66.511],
+    "p3_prefill_tok_s": [45.148, 45.149, 45.149],
+    "p3_decode_tok_s": [8.942, 8.949, 8.949]
+  }
+}
