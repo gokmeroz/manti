@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-19",
+  "environment": "desktop cross-build",
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "platform": "linux/amd64",
+  "compiler": "psp-gcc 15.2.0",
+  "cflags": "-std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off",
+  "firmware_target": 660,
+  "psp_large_memory": 1,
+  "configured_heap_kib": 2048,
+  "inputs": {
+    "ms0:/PSP/GAME/Manti/stories260K.manti": {
+      "bytes": 1040192,
+      "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+    },
+    "ms0:/PSP/GAME/Manti/tok512.bin": {
+      "bytes": 6227,
+      "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    }
+  },
+  "comparison_reference": "2026-12-19_desktop_prompts.json",
+  "reproduce": "apps/manti-psp/README.md",
+  "step": 21,
+  "base_commit": "0205d2b3ddcf15de99536ac95583163d5047e29a",
+  "source_state": "local Step 21 changes",
+  "source_sha256": {
+    "apps/manti-psp/Makefile": "c42942f62873906b4ffe49efa949741f6858a422f909d8f6b09ddb88cc83cb22",
+    "apps/manti-psp/files.c": "2cafeed5cde6fe12b8e087313f57b7d11c8078822550816f5085deb7fc6e5eea",
+    "apps/manti-psp/files.h": "b417696c41df66595473a07e7074e2dd681f1b4d0d1794ad5b29817bc3ae9ce6",
+    "apps/manti-psp/generate.c": "1279d929c0c579ad2adba54557d751a2f662ae33da1637e46da88f8d77075e5c",
+    "apps/manti-psp/generate.h": "d95304186ab91089d66b7dc68756448ae41ba882d45dabdebaaf208e945fa98d",
+    "apps/manti-psp/main.c": "fd97aeb2a78e7f5afb8bfe0b508a9c82b1c9deefdf3a80bba2193ed275bca035",
+    "apps/manti-psp/ram.c": "7300d68ca585c22d98d7e6922133e551bb0960ad57ab2dd62f3b3f17004360c6",
+    "apps/manti-psp/ram.h": "3a5894bd50b667882ce64c44a647957142dec1565823df2c25d5f3edf8bea1df",
+    "apps/manti-psp/timing.c": "f3279e1df83eb9a7aa9a98f6f3c9c9017ae8561c45a0d9d1f5299977d0135c10",
+    "apps/manti-psp/timing.h": "85ebfc613829dcef86bc79eaee51c3019444e1b16eaeff241c40e3e099563bfa"
+  },
+  "host_tests_passed_including_package": 91,
+  "package_tests_passed": 3,
+  "asan_ubsan_psp_adapter_tests_passed": 14,
+  "identical_forced_builds": 2,
+  "package": {
+    "file": "apps/manti-psp/EBOOT.PBP",
+    "bytes": 169128,
+    "sha256": "a6f15429ebeb3645e521b5a38dfa78aa0746bbddb8385a84bc77bdcba6d4fcb0",
+    "data_psp_bytes": 168772,
+    "data_psp_sha256": "915abac922dfcd6c87bb0a897549b3f771d55de2d318ad24195d924475e52cda"
+  },
+  "protocol": {
+    "model": "external stories260K",
+    "precision": "FP32",
+    "context_limit": 512,
+    "temperature": 0,
+    "eos": 2,
+    "trials": 3,
+    "prompts": [
+      [
+        1
+      ],
+      [
+        1,
+        4,
+        7
+      ]
+    ],
+    "max_new_tokens": 4,
+    "timer": "sceKernelGetSystemTimeWide",
+    "unit": "us",
+    "reload_each_trial": true,
+    "cache_state": "unknown",
+    "ttft_includes_prefill": true,
+    "ttft_includes_loading": false,
+    "ttft_includes_display": false,
+    "decode_includes_first_token": false,
+    "summary": [
+      "min",
+      "median",
+      "max"
+    ]
+  },
+  "host_check": {
+    "source": "Simulated PSP clocks and memory, pinned files, real decoder",
+    "ids_and_text_matched_all_six_runs": true,
+    "final_page_rows": [
+      27,
+      27
+    ],
+    "longest_line_characters": [
+      51,
+      56
+    ]
+  },
+  "physical_run": null
+}

@@ -1,23 +1,25 @@
 # Mantı session handoff
 
-Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · Step 20 verified on PSP · next Step 21
+Updated 2026-12-19 · v0.0 portable inference · G0 and G1 passed · Step 20 verified on PSP · Step 21 built
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Implement Step 21, timing on the physical PSP.** The owner supplied
-IMG_9331.HEIC. Both ID sequences and both text lines matched the desktop
-reference on the PSP-3006. See the [Step 20 record](benchmarks/results/2026-12-19_psp_text.json).
-The verified build used local changes on `b18b461`. Check the current
-tree and back up the Step 20 executable before rebuilding.
+**Collect Step 21 timing results on the physical PSP.** The local changes
+on `0205d2b` passed the [build and host checks](benchmarks/results/2026-12-19_psp_timing.json).
+The [Step 20 executable](benchmarks/results/2026-12-19_psp_text.json)
+is backed up under `backups/manti-step20/`. Check Git status first.
 
-- Measure loading, first-token latency, prefill and decode separately.
-  Document timing boundaries, prompt lengths, repetition counts, medians
-  and spread. Keep screen output outside the timed decoder operations.
-- Preserve the fixed prompts, displayed text, ID comparisons, clocks and
-  memory report. Keep [issue #13](https://github.com/gokmeroz/manti/issues/13)
-  open for timing and the physical logit comparison.
+- Follow the [PSP instructions](apps/manti-psp/README.md). Verify the
+  volume, previous executable and inputs. Transfer only the new EBOOT.PBP,
+  check all three hashes and eject safely.
+- Request two photographs. Page 1 shows the last trial, including the
+  sampled peak across the three trials. X opens the timing report.
+  Record raw times, verify rates and medians, and compare IDs and text.
+  The host timer values are synthetic. Device performance remains unknown.
+- Keep [issue #13](https://github.com/gokmeroz/manti/issues/13) open.
+  Step 22 still needs the physical comparison of all 2,048 prompt logits.
 
 The [desktop application](apps/manti-desktop/main.c) runs prompts `[1]`
 and `[1, 4, 7]` with EOS 2 and a four-token budget. Use the
@@ -50,6 +52,7 @@ gh issue list --repo gokmeroz/manti --state open
 | Step 18 memory diagnostics implemented | [Memory record](benchmarks/results/2026-12-19_psp_memory.json) covers two identical 163,112-byte builds, 83 host tests and six tests with sanitizers. The PSP workspace request is 19,052 bytes. The physical run passed. Sampled heap use peaked at 1,067,320 bytes and returned to 552 bytes. |
 | Step 19 verified on physical PSP | Both four-token outputs matched the desktop IDs at 222/111 MHz. The sampled heap peak was 1,067,320 bytes. |
 | Step 20 verified on physical PSP | Both text lines and all eight generated IDs matched the desktop at 222/111 MHz. Sampled heap use peaked at 1,067,320 bytes. |
+| Step 21 benchmark implemented | Both builds matched. All 91 host tests and 14 PSP adapter sanitizer tests passed. The two hardware photos are pending. |
 | G2 follow-up | Offline generation and display are verified. Issue #13 still requires timings and comparison of PSP logits with the desktop reference. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.

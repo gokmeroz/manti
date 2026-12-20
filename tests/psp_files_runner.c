@@ -1,5 +1,9 @@
-/* Run the PSP file adapter against two host files and an optional fault.
+/* Run the PSP benchmark and file adapter against two host files and an optional fault.
  * Verify path, access, cleanup and the lifetime of both loaded objects. */
+// Rename the device entry point at compile time, keeping this test's main.
+#undef main
+int manti_psp_main(void);
+#include <pspkernel.h>
 #include "files.h"
 #include "generate.h"
 #include <pspiofilemgr.h>
@@ -15,6 +19,28 @@
 static FILE *file;
 static int opened, closed;
 static const char *paths[2], *fault;
+
+/* Each trial measures two loads and four timestamps per prompt. Start
+ * near the 32-bit boundary and vary durations out of order across trials. */
+uint64_t sceKernelGetSystemTimeWide(void)
+{
+    static const unsigned delta[] = {1, 40000, 1, 1000, 1, 10000, 500, 60000,
+                                      1, 30000, 500, 75000};
+    static const unsigned factor[] = {2, 3, 1};
+    static unsigned call;
+    static uint64_t now = UINT32_MAX - 100;
+    unsigned i = call % 12;
+    unsigned multiplier = factor[(call / 12) % 3];
+    ++call;
+    if (i == 1 && !strcmp(fault, "load_timer"))
+        return now;
+    if (i == 5 && !strcmp(fault, "timer"))
+        return now - 1;
+    if (i == 7 && !strcmp(fault, "decode_timer"))
+        return now;
+    now += delta[i] * multiplier;
+    return now;
+}
 
 /* Simulate a high heap reading followed by a lower one. Partition
  * figures stay constant so the test can detect swapped columns. */
@@ -41,11 +67,11 @@ SceUID sceIoOpen(const char *path, int flags, int mode)
 {
     const char *expected[] = {"ms0:/PSP/GAME/Manti/stories260K.manti",
                               "ms0:/PSP/GAME/Manti/tok512.bin"};
-    assert(!file && opened < 2 && !strcmp(path, expected[opened]));
+    assert(!file && opened < 2 * TRIALS && !strcmp(path, expected[opened % 2]));
     assert(flags == PSP_O_RDONLY && !mode);
     if (opened == 1 && !strcmp(fault, "open"))
         return -7;
-    file = fopen(paths[opened], "rb");
+    file = fopen(paths[opened % 2], "rb");
     assert(file);
     return ++opened;
 }
@@ -114,23 +140,24 @@ static void check_buffers(MantiFiles *pair, MantiRam *ram)
     assert(!b->ids[6] && !b->text[48] && b->scratch[b->count - 1] == 0);
     heap_used = 700;
     manti_ram_sample(ram, "Buffers");
+    MantiTrial trial = {0};
     // Exercise the same entry point as the PSP. A one-float shortfall
     // still fits the first prompt, but the second must stop with an error.
-    assert(manti_generate_prompts(NULL, pair->vocab, b) < 0);
-    assert(manti_generate_prompts(&pair->model.decoder, NULL, b) < 0);
-    assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, NULL) < 0);
+    assert(manti_generate_prompts(NULL, pair->vocab, b, &trial) < 0);
+    assert(manti_generate_prompts(&pair->model.decoder, NULL, b, &trial) < 0);
+    assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, NULL, &trial) < 0);
     if (!strcmp(fault, "invalid_text")) {
-        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b) < 0);
+        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b, &trial) < 0);
         free(b);
         return;
     }
     if (!strcmp(fault, "short_scratch")) {
         --b->count;
-        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b) < 0);
+        assert(manti_generate_prompts(&pair->model.decoder, pair->vocab, b, &trial) < 0);
         free(b);
         return;
     }
-    assert(!manti_generate_prompts(&pair->model.decoder, pair->vocab, b));
+    assert(!manti_generate_prompts(&pair->model.decoder, pair->vocab, b, &trial));
 
     // Retain the separate Step 18 check of decoded bytes after buffer reuse.
     for (size_t n = 1; n <= 3; n += 2) {
@@ -162,9 +189,31 @@ int main(int argc, char **argv)
     paths[0] = argv[1];
     paths[1] = argv[2];
     fault = argv[3];
+    // Disagree on just the last ID. A mixed result must have no rates.
+    if (!strcmp(fault, "mismatch")) {
+        MantiTrial trials[TRIALS] = {0};
+        for (int i = 0; i < TRIALS; ++i) {
+            trials[i].model_us = trials[i].vocab_us = 1;
+            for (int p = 0; p < PROMPTS; ++p)
+                trials[i].prompts[p] = (PromptTiming){1, 2, 3, 4, {1, 2, 3, 4}};
+        }
+        trials[2].prompts[1].ids[3] = 5;
+        assert(manti_timing_report(trials) < 0);
+        return 0;
+    }
+    // Run the complete application, including reloads, page changes and
+    // cleanup. Faults must stop the benchmark before the second trial.
+    if (!strcmp(fault, "benchmark") || strstr(fault, "timer")) {
+        int status = manti_psp_main();
+        assert(!file && opened == closed);
+        assert(opened == (!strcmp(fault, "benchmark") ? 6 :
+                          !strcmp(fault, "load_timer") ? 1 : 2));
+        return status;
+    }
+    MantiTrial trial = {0};
     MantiFiles pair = {0};
     MantiRam ram = {0};
-    int result = manti_files_load(&pair, &ram);
+    int result = manti_files_load(&pair, &ram, &trial);
     assert(!file && opened == closed);
     if (!result) {
         size_t length;

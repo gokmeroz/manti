@@ -43,6 +43,8 @@ class PSPFilesTest(unittest.TestCase):
         cls.folder = Path(folder.name)
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
+                                   '-Dmain=manti_psp_main', 'apps/manti-psp/main.c',
+                                   'apps/manti-psp/timing.c',
                                    'apps/manti-psp/files.c', 'apps/manti-psp/ram.c',
                                    'apps/manti-psp/generate.c'])
 
@@ -65,6 +67,58 @@ class PSPFilesTest(unittest.TestCase):
             self.assertIn('Loaded 1040192 bytes', result.stdout)
             self.assertIn('Loaded 6227 bytes', result.stdout)
         return result.stdout
+
+    def test_timing_report(self):
+        """Check timing boundaries and independent min, median and max values."""
+        output = self.check_load('benchmark')
+        self.assertEqual(output.count('Loaded 1040192 bytes'), 3)
+        self.assertEqual(output.count('IDs:'), 6)
+        pages = output.split('--- page ---\n')
+        self.assertEqual(len(pages), 4)
+        for page in pages:
+            self.assertLess(len(page.splitlines()), 34)
+            self.assertLess(max(map(len, page.splitlines())), 68)
+        report = pages[-1].splitlines()
+        # Input samples have factors 2, 3, 1. Rate order reverses duration order.
+        expected = {
+            'Model ms': [40, 80, 120], 'Vocab ms': [1, 2, 3],
+            'TTFT ms': [10.5, 21, 31.5, 30.5, 61, 91.5],
+            'Prefill tok/s': [100/3, 50, 100] * 2,
+            'Decode tok/s': [50/3, 25, 50, 40/3, 20, 40],
+        }
+        for label, values in expected.items():
+            actual = [float(x) for row in report if row.startswith(label)
+                      for x in row[len(label):].split()]
+            self.assertEqual(len(actual), len(values))
+            for value, ref in zip(actual, values):
+                self.assertAlmostEqual(value, ref, delta=0.00051)
+        self.assertIn('1 80000 2000 1 20000 21000 120000', [' '.join(row.split()) for row in report])
+
+    def test_first_token_eos(self):
+        """There is no subsequent decode rate if the first generated ID is EOS."""
+        self.model.write_bytes(fixture(2)[0])
+        output = self.check_load('benchmark')
+        self.assertEqual(output.count('n/a (first ID was EOS)'), 2)
+        self.assertEqual(output.count(' -> 2 (EOS)'), 6)
+
+    def test_mismatched_ids(self):
+        """Reject a changed last token before aggregating any trials."""
+        result = subprocess.run([self.runner, self.model, self.vocab, 'mismatch'],
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(result.stderr, '')
+        self.assertIn('different IDs', result.stdout)
+        self.assertNotIn('tok/s', result.stdout)
+
+    def test_timer_errors(self):
+        """Do not print rates for stopped or decreasing timer readings."""
+        for fault in ('load_timer', 'timer', 'decode_timer'):
+            with self.subTest(fault=fault):
+                result = subprocess.run([self.runner, self.model, self.vocab, fault],
+                                        text=True, capture_output=True, check=True)
+                self.assertEqual(result.stderr, '')
+                self.assertIn('timer error', result.stdout)
+                self.assertIn('No timing summary', result.stdout)
+                self.assertNotIn('tok/s', result.stdout)
 
     def test_generation(self):
         """Zero weights must produce different IDs from the pretrained model."""
@@ -149,6 +203,12 @@ class PSPFilesTest(unittest.TestCase):
         for path, key in [(self.model, 'sha256'), (self.vocab, 'tokenizer_sha256')]:
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), manifest[key])
         output = self.check_load()
+        # Verify all six timed runs against the previously validated display.
+        benchmark = self.check_load('benchmark')
+        display = [row for row in benchmark.splitlines() if row.startswith(('IDs:', 'Text:'))]
+        record = ROOT / 'benchmarks/results/2026-12-19_psp_text.json'
+        self.assertEqual(display, json.loads(record.read_text())['host_display_lines'] * 3)
+        self.assertIn('IDs match across 3 trials', benchmark)
         prompts = ROOT / 'benchmarks/results/2026-12-19_desktop_prompts.json'
         runs = json.loads(prompts.read_text())['runs']
         lines = [line for line in output.splitlines() if line.startswith('IDs:')]
