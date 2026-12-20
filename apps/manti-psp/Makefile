@@ -4,7 +4,7 @@ RUNTIME = ../../runtime
 INCDIR = $(RUNTIME)/include
 # Find C sources by name but keep all generated objects in this directory.
 vpath %.c $(RUNTIME)/src $(RUNTIME)/kernels/scalar
-OBJS = main.o files.o ram.o generate.o timing.o model.o vocab.o decoder.o greedy.o detokenize.o \
+OBJS = main.o files.o ram.o generate.o timing.o parity.o model.o vocab.o decoder.o greedy.o detokenize.o \
        attention.o embedding.o matvec.o residual.o rmsnorm.o rope.o softmax.o swiglu.o
 
 # Match MantiBench floating-point settings and firmware. The SDK warns
@@ -20,6 +20,8 @@ PSPSDK := $(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak
 
 # Recompile if an API or build setting changes, even on incremental builds.
+main.o parity.o: parity.h
+parity.o: reference.inc timing.h ram.h
 main.o files.o: files.h
 main.o generate.o: generate.h
 main.o files.o generate.o timing.o: timing.h

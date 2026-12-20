@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import zlib
@@ -44,7 +45,7 @@ class PSPFilesTest(unittest.TestCase):
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
                                    '-Dmain=manti_psp_main', 'apps/manti-psp/main.c',
-                                   'apps/manti-psp/timing.c',
+                                   'apps/manti-psp/timing.c', 'apps/manti-psp/parity.c',
                                    'apps/manti-psp/files.c', 'apps/manti-psp/ram.c',
                                    'apps/manti-psp/generate.c'])
 
@@ -68,11 +69,46 @@ class PSPFilesTest(unittest.TestCase):
             self.assertIn('Loaded 6227 bytes', result.stdout)
         return result.stdout
 
+    def test_reference_source(self):
+        """The compiled comparison table must reproduce the pinned desktop file."""
+        generated = subprocess.check_output([sys.executable, '-B', ROOT / 'tools/psp_reference.py'])
+        self.assertEqual(generated, (ROOT / 'apps/manti-psp/reference.inc').read_bytes())
+
+    def test_score_comparison(self):
+        """Change a nonwinning score at row boundaries and test ID parity separately."""
+        record = ROOT / 'benchmarks/results/2026-12-19_desktop_prompts.json'
+        run = json.loads(record.read_text())['runs'][1]
+        ids = run['ids'][3:]
+        scores = run['logits']
+
+        def check(values, tokens, passes):
+            """Pass raw floats directly to the C checker without a model file."""
+            data = struct.pack(f'=4I{len(values)}f', *tokens, *values)
+            result = subprocess.run([self.runner, self.model, self.vocab, 'scores'],
+                                    input=data, capture_output=True)
+            self.assertEqual(result.stderr, b'')
+            self.assertEqual(result.returncode, 0 if passes else 2, result.stdout)
+            return result.stdout
+
+        self.assertIn(b'1536/1536 logits OK', check(scores, ids, True))
+        check(scores[:-1], ids, False)
+        self.assertIn(b'IDs FAIL', check(scores, ids[:-1] + [0], False))
+        for i in (0, 511, 512, 1023, 1024, 1535):
+            limit = 1e-5 * (1 + abs(scores[i]))
+            for scale in (0.9, 1.1, float('nan'), float('inf'), -float('inf')):
+                values = scores.copy()
+                values[i] += scale * limit
+                output = check(values, ids, scale < 1 and scale > 0)
+                self.assertIn(f'row {i // 512} token {i % 512}'.encode(), output)
+
     def test_timing_report(self):
         """Check timing boundaries and independent min, median and max values."""
         output = self.check_load('benchmark')
         self.assertEqual(output.count('Loaded 1040192 bytes'), 3)
         self.assertEqual(output.count('IDs:'), 6)
+        # Repeatable synthetic IDs must not pass the desktop comparison.
+        self.assertIn('Step 22: FAIL', output)
+        self.assertNotIn('Step 22: PASS', output)
         pages = output.split('--- page ---\n')
         self.assertEqual(len(pages), 4)
         for page in pages:
@@ -209,6 +245,12 @@ class PSPFilesTest(unittest.TestCase):
         record = ROOT / 'benchmarks/results/2026-12-19_psp_text.json'
         self.assertEqual(display, json.loads(record.read_text())['host_display_lines'] * 3)
         self.assertIn('IDs match across 3 trials', benchmark)
+        self.assertIn('P1: 512/512 logits OK, IDs PASS', benchmark)
+        self.assertIn('P3: 1536/1536 logits OK, IDs PASS', benchmark)
+        self.assertEqual(benchmark.count('Step 22: PASS'), 1)
+        for page in benchmark.split('--- page ---'):
+            self.assertLess(len(page.strip().splitlines()), 34)
+            self.assertLess(max(map(len, page.splitlines())), 68)
         prompts = ROOT / 'benchmarks/results/2026-12-19_desktop_prompts.json'
         runs = json.loads(prompts.read_text())['runs']
         lines = [line for line in output.splitlines() if line.startswith('IDs:')]

@@ -6,6 +6,7 @@ int manti_psp_main(void);
 #include <pspkernel.h>
 #include "files.h"
 #include "generate.h"
+#include "parity.h"
 #include <pspiofilemgr.h>
 #include <assert.h>
 #include <stdio.h>
@@ -189,6 +190,15 @@ int main(int argc, char **argv)
     paths[0] = argv[1];
     paths[1] = argv[2];
     fault = argv[3];
+    // Read native host floats and IDs from the independent Python fixture.
+    // Keep the measured count so a truncated last row cannot pass.
+    if (!strcmp(fault, "scores")) {
+        float scores[1536];
+        PromptTiming sample = {0};
+        sample.generated = fread(sample.ids, sizeof(uint32_t), NEW_TOKENS, stdin);
+        size_t count = fread(scores, sizeof(float), 1536, stdin);
+        return manti_check_prompt(1, scores, count, &sample) ? 2 : 0;
+    }
     // Disagree on just the last ID. A mixed result must have no rates.
     if (!strcmp(fault, "mismatch")) {
         MantiTrial trials[TRIALS] = {0};

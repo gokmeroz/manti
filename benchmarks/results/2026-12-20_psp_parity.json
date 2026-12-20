@@ -1,0 +1,108 @@
+{
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "platform": "linux/amd64",
+  "compiler": "psp-gcc 15.2.0",
+  "cflags": "-std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off",
+  "firmware_target": 660,
+  "inputs": {
+    "ms0:/PSP/GAME/Manti/stories260K.manti": {
+      "bytes": 1040192,
+      "sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a"
+    },
+    "ms0:/PSP/GAME/Manti/tok512.bin": {
+      "bytes": 6227,
+      "sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+    }
+  },
+  "comparison_reference": "2026-12-19_desktop_prompts.json",
+  "protocol": {
+    "model": "external stories260K",
+    "precision": "FP32",
+    "context_limit": 512,
+    "temperature": 0,
+    "eos": 2,
+    "trials": 3,
+    "prompts": [
+      [
+        1
+      ],
+      [
+        1,
+        4,
+        7
+      ]
+    ],
+    "max_new_tokens": 4,
+    "timer": "sceKernelGetSystemTimeWide",
+    "unit": "us",
+    "reload_each_trial": true,
+    "cache_state": "unknown",
+    "ttft_includes_prefill": true,
+    "ttft_includes_loading": false,
+    "ttft_includes_display": false,
+    "decode_includes_first_token": false,
+    "summary": [
+      "min",
+      "median",
+      "max"
+    ]
+  },
+  "reproduce": "apps/manti-psp/README.md",
+  "date": "2026-12-20",
+  "step": 22,
+  "environment": "desktop cross-build and host simulation",
+  "source_commit": "06b227311345c0c0743793165ab8e9ef7c812455",
+  "source_sha256": {
+    "apps/manti-psp/Makefile": "7ea84864f5bda6430a9d18d4085165202f9632f90999224523ff753fb78dae3c",
+    "apps/manti-psp/files.c": "2cafeed5cde6fe12b8e087313f57b7d11c8078822550816f5085deb7fc6e5eea",
+    "apps/manti-psp/files.h": "b417696c41df66595473a07e7074e2dd681f1b4d0d1794ad5b29817bc3ae9ce6",
+    "apps/manti-psp/generate.c": "1279d929c0c579ad2adba54557d751a2f662ae33da1637e46da88f8d77075e5c",
+    "apps/manti-psp/generate.h": "d95304186ab91089d66b7dc68756448ae41ba882d45dabdebaaf208e945fa98d",
+    "apps/manti-psp/main.c": "80905fab2c79ff19487b096a4e24d46f2518e73b66131e5183d4578862e6b96f",
+    "apps/manti-psp/ram.c": "7300d68ca585c22d98d7e6922133e551bb0960ad57ab2dd62f3b3f17004360c6",
+    "apps/manti-psp/ram.h": "3a5894bd50b667882ce64c44a647957142dec1565823df2c25d5f3edf8bea1df",
+    "apps/manti-psp/timing.c": "9e30ff487d947bd42e16feec69b4bbaeafd76318ad9adacb513885ba45b157bb",
+    "apps/manti-psp/timing.h": "85ebfc613829dcef86bc79eaee51c3019444e1b16eaeff241c40e3e099563bfa",
+    "apps/manti-psp/parity.c": "4cf59d44a3139387d87e3ce6ec49502f8f6252a98aca31efa5fad593fe004a4c",
+    "apps/manti-psp/parity.h": "8046ce64838664dd4888c6c905564327329413bd3a3e29335f22a8078c56b5d4",
+    "apps/manti-psp/reference.inc": "726f461ae47522cafc157e7a747ee703cca6b1753bdbed99fe9c6881852e09ff",
+    "tools/psp_reference.py": "7827c66342c515218421759892f16c5d67b0813d7b82ad62725afe1b2b7d6ed5",
+    "benchmarks/results/2026-12-19_desktop_prompts.json": "f944c31ad6f09498d789ba403c86b1bbd8c1b92b2b1d517dda645019b97b3527",
+    "tests/test_psp_files.py": "e5f5f7043736dc84b7e3c083e8e795ec22e8726e7ed33be42e5adfa81a587d42",
+    "tests/psp_files_runner.c": "986d45d2ca163793d6bcb17d2c9c1889fc6baaa646795645dfa824cee0d77094"
+  },
+  "test_state": "Includes additional host tests after the application commit",
+  "package": {
+    "file": "apps/manti-psp/EBOOT.PBP",
+    "bytes": 178808,
+    "sha256": "bd0293156102a43a0446984583fe0a0848a595849b8255a68197f2bdf95fcdd3",
+    "data_psp_bytes": 178452,
+    "data_psp_sha256": "48410add44f9a658df6afbf220a74bcbdef9be438eab169725972015cd01759a"
+  },
+  "identical_forced_builds": 2,
+  "host_tests_passed_including_package": 93,
+  "asan_ubsan_psp_adapter_tests_passed": 16,
+  "host_check": {
+    "inputs": "Pinned files, simulated PSP system calls, real FP32 decoder",
+    "comparison": "Replay both prompts after timed generation in trial 3",
+    "tolerance": "abs(actual - ref) <= 1e-5 * (1 + abs(ref)), finite FP32 scores",
+    "scores_checked": [
+      512,
+      1536
+    ],
+    "max_abs_error": [
+      0,
+      0
+    ],
+    "exact_ids_and_display_all_trials": true,
+    "final_page_rows": [
+      32,
+      27
+    ],
+    "longest_line_characters": [
+      51,
+      56
+    ]
+  },
+  "physical_run": null
+}

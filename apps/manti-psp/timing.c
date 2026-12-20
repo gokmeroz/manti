@@ -43,7 +43,7 @@ int manti_timing_report(const MantiTrial trials[TRIALS])
         pspDebugScreenPrintf("Invalid timing or different IDs. No summary.\n");
         return -1;
     }
-    pspDebugScreenPrintf("Step 21 | stories260K FP32 | IDs match across 3 trials\n");
+    pspDebugScreenPrintf("Step 22 | stories260K FP32 | IDs match across 3 trials\n");
     for (int t = 0; t < TRIALS; ++t)
         pspDebugScreenPrintf("Run %d CPU/bus MHz: %d/%d -> %d/%d\n", t + 1,
                              trials[t].cpu_start, trials[t].bus_start,
