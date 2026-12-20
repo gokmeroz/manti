@@ -19,3 +19,4 @@ __pycache__/
 /apps/manti-psp/*.elf
 /apps/manti-psp/EBOOT.PBP
 /apps/manti-psp/PARAM.SFO
+SESSION.md  
