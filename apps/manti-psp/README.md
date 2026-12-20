@@ -1,6 +1,6 @@
-# Mantı PSP performance test
+# Mantı PSP score comparison and performance test
 
-Step 21 runs three trials offline. Each trial loads stories260K and its
+Step 22 runs three trials offline. Each trial loads stories260K and its
 vocabulary once, allocates a shared workspace, runs the two fixed prompts
 in order, then releases the workspace and both files. The application
 reads the CPU and bus clocks before and after generation in each trial.
@@ -37,7 +37,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 21 record](../../benchmarks/results/2026-12-19_psp_timing.json)
+The [Step 22 record](../../benchmarks/results/2026-12-20_psp_parity.json)
 gives the expected hashes for this source version. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
@@ -58,7 +58,7 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 21 record before transfer. The inspection command needs the original
+Step 22 record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
@@ -88,7 +88,7 @@ ms0:/PSP/GAME/Manti/
 
 Before transfer, verify the mounted volume and back up any existing Mantı
 files. Compare the three destination hashes with the host hashes. Eject
-the volume safely before disconnecting. On a verified Step 20 installation, replace only
+the volume safely before disconnecting. On a verified Step 21 installation, replace only
 `EBOOT.PBP` after checking that both data files still match.
 
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
@@ -107,7 +107,7 @@ Layers 5, width 64, vocabulary 512
 Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
 
-Look for `Step 21` on the first line. The first two trials clear the
+Look for `Step 22` on the first line. The first two trials clear the
 screen automatically. Wait for `trial 3/3` and the page 1 photo message.
 Each arrow separates the input from the generated output. Compare the
 photograph with these [desktop results](../../benchmarks/results/2026-12-19_desktop_prompts.json).
@@ -122,7 +122,8 @@ Text: \x01\x04s, there was
 
 The four-token budget is a normal stop. EOS or a context limit can
 stop generation earlier. The decoder selects the highest logit at each
-step. The application contains no expected token sequence or output text.
+step. Only the comparison code reads reference IDs and scores. Generation
+uses the loaded model. Compare the displayed text separately.
 
 The application decodes the complete sequence before it reuses the 49-byte
 text buffer. The first prompt starts with BOS. The second prompt also
@@ -138,6 +139,32 @@ The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
 can also indicate insufficient heap space. Photograph the entire screen
 if a check fails. Release X and press X again to exit.
+
+## Read the Step 22 result on page 1
+
+After trial 3 ends, the PSP reuses the workspace to run both prompts
+again outside the timing intervals. Each input position has 512 scores.
+The program checks one row for prompt 1 and three rows for prompt 3.
+It checks all four generated IDs per prompt in each timed trial.
+
+Each finite score must satisfy
+`abs(actual - reference) <= 1e-5 * (1 + abs(reference))`, as in the
+desktop tests. The reference is the Step 15 desktop output rounded
+back to FP32. The screen gives the number within tolerance and the
+maximum absolute difference per prompt. Rows and token IDs start at
+zero. The largest absolute difference can occur at a different index
+from a tolerance failure.
+
+Photograph the entire first page, including both maximum errors and
+the Step 22 verdict. Press X for the second photo. Even if the timing
+page reports consistent IDs, a failed comparison on page 1 stays failed.
+
+The comparison data is part of the executable. Check the generated
+table from the repository root before building.
+
+```sh
+python3 -B tools/psp_reference.py | cmp - apps/manti-psp/reference.inc
+```
 
 ## Read the timing report
 

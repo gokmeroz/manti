@@ -1,20 +1,22 @@
 # Mantı session handoff
 
-Updated 2026-12-20 · v0.0 portable inference · G0 and G1 passed · Step 21 verified on PSP
+Updated 2026-12-20 · v0.0 portable inference · G0 and G1 passed · Step 21 verified on PSP · Step 22 built
 
 Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and acceptance criteria. This file records where work stopped. Check the current checkout and open issues before relying on this snapshot.
 
 ## Resume here
 
-**Step 22 is next.** Compare all 2,048 prompt logits on the physical PSP
+**Deploy Step 22 for physical verification.** The [build and host checks](benchmarks/results/2026-12-20_psp_parity.json)
+passed. Follow the [PSP instructions](apps/manti-psp/README.md).
+Verify the Step 21 installation, transfer only EBOOT.PBP, verify all three
+hashes and eject safely. Request photographs of both pages. Compare all 2,048 prompt logits on the physical PSP
 against the desktop reference and recheck greedy IDs. Keep
 [issue #13](https://github.com/gokmeroz/manti/issues/13) open until verified.
 
 The PSP ran the Step 21 build from `4012c5d`. The
 [physical record](benchmarks/results/2026-12-20_psp3006_step21.json)
 includes three trials with median decode rates of 15.025 and 8.949 tok/s
-for one and three input IDs respectively. Preserve this executable before
-deploying Step 22. The Step 20 backup is in `backups/manti-step20/`.
+for one and three input IDs respectively. The verified Step 21 backup is in `backups/manti-step21/`.
 
 The [desktop application](apps/manti-desktop/main.c) runs prompts `[1]`
 and `[1, 4, 7]` with EOS 2 and a four-token budget. Use the
@@ -48,6 +50,7 @@ gh issue list --repo gokmeroz/manti --state open
 | Step 19 verified on physical PSP | Both four-token outputs matched the desktop IDs at 222/111 MHz. The sampled heap peak was 1,067,320 bytes. |
 | Step 20 verified on physical PSP | Both text lines and all eight generated IDs matched the desktop at 222/111 MHz. Sampled heap use peaked at 1,067,320 bytes. |
 | Step 21 verified on physical PSP | Both builds matched. All 91 host tests and 14 PSP adapter sanitizer tests passed. Both photos were checked against desktop outputs and timing calculations. |
+| Step 22 built | Two identical packages. All 93 host tests and 16 sanitizer tests passed. Hardware results pending. |
 | G2 follow-up | Offline generation and display are verified. Issue #13 still requires comparison of PSP logits with the desktop reference. |
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
