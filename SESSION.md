@@ -6,16 +6,26 @@ Read [AGENTS.md](AGENTS.md) in full first. It governs technical decisions and ac
 
 ## Resume here
 
-**G2 passed on the physical PSP.** The [Step 22 record](benchmarks/results/2026-12-20_psp3006_step22.json)
-documents the [verified build](benchmarks/results/2026-12-20_psp_parity.json)
-from `06b2273`. The PSP checked all 2,048 logits within tolerance. All
-greedy IDs and both final text lines matched. The owner can now link the
-evidence and [reproduction commands](apps/manti-psp/README.md) to issue
-#13 in the completion PR. Leave Git and GitHub changes to the owner.
+**Next up is Step 23 on the Mac.** Define symmetric weight-only INT8
+quantization and implement an independent Python reference. Document the
+signed range, scale layout, rounding, zero handling and reconstruction
+formula. Test zero and constant vectors, extrema, rounding boundaries,
+saturation, invalid scales and non-finite inputs. Save deterministic test
+cases for the C kernel in Step 24.
 
-Check the 208-byte difference between trial 3 starting and ending heap
-use over repeated comparisons before drawing conclusions about leaks.
-The next gate is G3. Start with an independently tested INT8 reference.
+**The next planned PSP test is Step 26.** Steps 23–25 can run on the Mac.
+Before replacing the Step 22 executable, back it up and verify its hash
+against the [build record](benchmarks/results/2026-12-20_psp_parity.json).
+Repeat the FP32 comparison and record heap use after each cleanup.
+Step 22 trial 3 ended at 760 bytes, up from 552. Check whether the
+208-byte difference grows across repetitions.
+
+## Verified baseline
+
+**G2 passed on the physical PSP.** The [Step 22 record](benchmarks/results/2026-12-20_psp3006_step22.json)
+in `47a6c9e` documents the build from `06b2273`. The PSP ran the external
+stories260K FP32 model offline at 222/111 MHz. All 2,048 prompt logits
+were within tolerance. All greedy IDs and both final text lines matched.
 
 The PSP ran the Step 21 build from `4012c5d`. The
 [physical record](benchmarks/results/2026-12-20_psp3006_step21.json)
@@ -38,7 +48,69 @@ git log -3 --oneline
 gh issue list --repo gokmeroz/manti --state open
 ```
 
-## Evidence and remaining work
+## Proposed roadmap after G2
+
+These are development steps. Their order can change with test results.
+Bold step numbers mark planned physical PSP tests. No paid training is authorized.
+
+### G3 — Quantization
+
+| Step | Work |
+| --- | --- |
+| 23 | Specify INT8 weights and test the Python reference. |
+| 24 | Implement scalar INT8 matrix-vector multiplication in C and compare it with Python. |
+| 25 | Export and load INT8 models. Test malformed files and compare desktop inference with FP32. |
+| **26** | Run INT8 stories260K on the PSP. Compare with desktop INT8 results and measure memory and speed. |
+| 27 | Specify blockwise INT4 packing and implement export, loading and kernels. Test against Python. |
+| **28** | Compare FP32, INT8 and INT4 on the PSP using identical prompts. Record memory, latency and throughput. Evaluate quality on held-out data before declaring G3 passed. |
+
+### G4 — First independently trained Mantı checkpoint
+
+| Step | Work |
+| --- | --- |
+| 29 | Check dataset licenses and revisions. Deduplicate and separate training, validation and evaluation data. |
+| 30 | Train the tokenizer on the training split. Freeze and hash its files. |
+| 31 | Implement the proposed 16M-parameter model in PyTorch and verify its parameter count. |
+| 32 | Implement reproducible training, evaluation, checkpoint saving and resume. |
+| 33 | Run a small pilot. Check loss, gradients, throughput and checkpoint reload. |
+| 34 | Use pilot results to select a training budget. Train and evaluate the first Mantı checkpoint. |
+| 35 | Export FP32 and quantized artifacts. Verify tokenizer and model outputs on the desktop. |
+| **36** | Run the independently trained model on the PSP. Compare fixed prompts with desktop results and document the training recipe. |
+
+### Interactive text generation
+
+| Step | Work |
+| --- | --- |
+| 37 | Implement native text-to-token encoding and check it against the training tokenizer. |
+| 38 | Implement the KV cache and compare incremental decoding with full-prefix recomputation. |
+| 39 | Add seeded temperature, top-k and top-p sampling. Preserve greedy decoding. |
+| 40 | Integrate the PSP on-screen keyboard. |
+| 41 | Connect typed prompts to generation, text display, cancellation and reset. |
+| **42** | Type arbitrary prompts on the PSP and verify offline generation, including context limits. |
+
+### Question answering
+
+| Step | Work |
+| --- | --- |
+| 43 | Prepare licensed instruction and question-answer data. Reserve unseen evaluation questions. |
+| 44 | Fine-tune the checkpoint for question answering. |
+| 45 | Measure factual accuracy and document incorrect or unsupported answers. |
+| **46** | Test interactive question answering offline on the PSP. |
+
+Step 42 tests whether a typed prompt produces text. Step 46 tests whether
+the model can answer questions correctly. For example, type “What is the
+real name of Spider-Man?” and check whether the model identifies Peter
+Parker. This is a proposed demonstration. Keep the response model-generated
+and evaluate accuracy across additional questions.
+
+### G5 and G6 — Optimization and release
+
+Evaluate VFPU acceleration, longer contexts and larger candidates such
+as 64M parameters against measured RAM and latency limits. Prepare open
+weights, a model card, the PSP package, checksums and reproducible build,
+evaluation and installation instructions for owner review.
+
+## Evidence at handoff
 
 | Milestone | Evidence at handoff |
 | --- | --- |
@@ -58,14 +130,16 @@ gh issue list --repo gokmeroz/manti --state open
 
 The synthetic fixture exercises arithmetic and control flow. It has no learned language ability. Hardware diagnostics do not establish model fit or speed. The proposed 16M and 64M models and vocabulary sizes remain unverified design candidates.
 
-### Issue status and proposed v0.0 sequence
+### Issue status
 
 On Dec 20, GitHub showed issues #1–#12 closed. [#11](https://github.com/gokmeroz/manti/issues/11)
 and [#12](https://github.com/gokmeroz/manti/issues/12) were closed after verification.
 [PR #22 records the reproduction commands and results](https://github.com/gokmeroz/manti/pull/22#issuecomment-7858719672).
 
-[Issue #13](https://github.com/gokmeroz/manti/issues/13) was still open
-when the hardware evidence was recorded. Its physical checks passed.
+[Issue #13](https://github.com/gokmeroz/manti/issues/13) was the only open
+issue on Dec 20. Its physical checks passed. Include the Step 22 evidence,
+[reproduction commands](apps/manti-psp/README.md) and test results in the
+completion PR. Leave Git and GitHub changes to the owner.
 
 ## Where the code lives
 
