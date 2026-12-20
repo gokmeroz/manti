@@ -1,9 +1,10 @@
-# Mantı PSP offline text display
+# Mantı PSP performance test
 
-Step 20 loads stories260K and the vocabulary from the Memory Stick.
-The PSP runs the FP32 Transformer twice. It displays the prompt IDs,
-generated IDs, stop reason and decoded text. It reads the CPU and bus clocks before
-and after generation. The program does not change the clocks.
+Step 21 runs three trials offline. Each trial loads stories260K and its
+vocabulary once, allocates a shared workspace, runs the two fixed prompts
+in order, then releases the workspace and both files. The application
+reads the CPU and bus clocks before and after generation in each trial.
+It does not change them.
 
 ## Build and check the package
 
@@ -36,7 +37,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 20 record](../../benchmarks/results/2026-12-19_psp_text.json)
+The [Step 21 record](../../benchmarks/results/2026-12-19_psp_timing.json)
 gives the expected hashes for this source version. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
@@ -57,7 +58,7 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 20 record before transfer. The inspection command needs the original
+Step 21 record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
@@ -70,7 +71,9 @@ reads to 53 bytes and simulate file errors. The test with the original
 deployment files skips if either file is absent. The host test reuses
 the workspace to decode both prompts and checks the output against
 the Step 15 reference. The host and PSP use the same prompt routine.
-The test substitutes sample values for all PSP memory readings.
+The host tests simulate the timer, clocks, controller and memory readings.
+They check all six results, the timing arithmetic and both page layouts.
+These tests cannot measure PSP performance.
 
 ## Expected operation on the PSP
 
@@ -85,7 +88,7 @@ ms0:/PSP/GAME/Manti/
 
 Before transfer, verify the mounted volume and back up any existing Mantı
 files. Compare the three destination hashes with the host hashes. Eject
-the volume safely before disconnecting. On a verified Step 19 installation, replace only
+the volume safely before disconnecting. On a verified Step 20 installation, replace only
 `EBOOT.PBP` after checking that both data files still match.
 
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
@@ -104,7 +107,8 @@ Layers 5, width 64, vocabulary 512
 Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
 
-Look for `Step 20` on the first line. Wait for both runs to finish.
+Look for `Step 21` on the first line. The first two trials clear the
+screen automatically. Wait for `trial 3/3` and the page 1 photo message.
 Each arrow separates the input from the generated output. Compare the
 photograph with these [desktop results](../../benchmarks/results/2026-12-19_desktop_prompts.json).
 
@@ -126,16 +130,49 @@ contains IDs 4 and 7. The screen shows these control bytes as `\x01\x04`.
 The debug screen shows printable ASCII and uses hexadecimal escapes for
 backslashes, control bytes and non-ASCII bytes. If decoding fails, the
 screen keeps the ID line and shows the error. Photograph the complete
-screen, including both clock readings and any errors, before pressing X.
+first page, including both clock readings and all memory rows.
+Press X once to see the timing report. Photograph the complete second
+page before pressing X again to exit.
 
 The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
 can also indicate insufficient heap space. Photograph the entire screen
 if a check fails. Release X and press X again to exit.
 
+## Read the timing report
+
+The second page shows clock readings and raw times in microseconds
+(`us`). Read the rows in trial order. The two rows for each trial share
+one model load and one vocabulary load. Do not count these loads twice.
+Prompt 1 has one input ID. Prompt 3 has three input IDs.
+
+| Measurement | Start and end | Summary |
+| --- | --- | --- |
+| Model and vocabulary | Each file open through close, including validation, allocation and reads | ms per file |
+| Prefill | Start of the forward pass through completion of prompt logits | input IDs × 1,000,000 / prefill us |
+| TTFT | Same start through selection of the first new ID | ms to first token |
+| Decode | First ID available through return of greedy generation | subsequent IDs × 1,000,000 / decode us |
+
+TTFT includes prefill. Do not add prefill to TTFT. The benchmark excludes
+file loading, workspace setup, prompt copy, text conversion and screen
+output from TTFT and decode time. It uses the PSP system timer. The
+intermediate timestamp adds a small, uncorrected cost to TTFT.
+
+Both prompts normally generate four IDs. Decode counts the last three.
+The baseline recomputes the full prefix on each step. These short runs
+do not predict speed for longer contexts or larger models. The application
+does not flush caches. Treat the first trial as the first observed load.
+
+The summary shows the minimum, median and maximum of the three values
+for each metric. The benchmark computes each rate before sorting. If the
+first ID is EOS, the decode rate is unavailable. An invalid timer interval,
+a failed trial or a change in generated IDs prevents a timing summary.
+Photograph the error if this occurs. Matching trial IDs establishes
+repeatability only. Compare them separately with the desktop reference.
+
 ## Read the memory report
 
-Photograph the entire screen before you press X. Record the device,
+The first page shows the last trial. Record the device,
 firmware, file hashes and all rows, including the sampled peak. If an
 operation fails, include the error code or message. The application does
 not write files or change clocks.
@@ -160,7 +197,7 @@ add these columns to the heap values or subtract the heap a second time.
 | End | After cleanup |
 | Failed | Before cleanup of any remaining owners on a failed load or allocation |
 
-The sampled peak is the largest heap use in these rows. It can miss
+The sampled peak is the highest heap use sampled across all three trials. It can miss
 temporary allocations between readings. It excludes the stack and program
 image. The [Step 18 physical test](../../benchmarks/results/2026-12-19_psp3006_step18.json)
 showed a peak of 1,067,320 bytes. Heap use started and ended at 552 bytes.

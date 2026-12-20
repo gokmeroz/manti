@@ -2,6 +2,7 @@
 #include "files.h"
 #include <pspiofilemgr.h>
 #include <pspdebug.h>
+#include <pspkernel.h>
 
 #define APP_DIR "ms0:/PSP/GAME/Manti/"
 enum { MODEL_BYTES = 1040192, VOCAB_BYTES = 6227 };
@@ -35,11 +36,14 @@ static int read_exact(void *source, unsigned char *dst, size_t bytes)
 
 /* Measure with 64-bit offsets before allocation. Restrict this proof of
  * concept to the two expected lengths. File identity is checked on the host. */
-static int load_one(MantiFiles *files, int is_vocab)
+static int load_one(MantiFiles *files, int is_vocab, uint64_t *elapsed)
 {
     const char *path = is_vocab ? APP_DIR "tok512.bin" : APP_DIR "stories260K.manti";
     unsigned expected = is_vocab ? VOCAB_BYTES : MODEL_BYTES;
     pspDebugScreenPrintf("%s\n", path);
+    // Include open, size checks, reads, parsing, allocation and close.
+    // Keep both display output and heap samples outside successful timings.
+    uint64_t start = sceKernelGetSystemTimeWide();
     SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
     if (fd < 0)
         return io_error("Open", fd);
@@ -66,10 +70,17 @@ static int load_one(MantiFiles *files, int is_vocab)
 
     // A close error invalidates the load even after a successful parse.
     int status = sceIoClose(fd);
+    uint64_t end = sceKernelGetSystemTimeWide();
     if (status < 0)
         return io_error("Close", status);
-    if (!result)
+    if (!result) {
+        if (end <= start) {
+            pspDebugScreenPrintf("Load timer error\n");
+            return -1;
+        }
+        *elapsed = end - start;
         pspDebugScreenPrintf("Loaded %u bytes\n", expected);
+    }
     return result;
 }
 
@@ -82,12 +93,12 @@ void manti_files_free(MantiFiles *files)
 }
 
 /* Stop at the first failure. Never expose a partially loaded pair. */
-int manti_files_load(MantiFiles *files, MantiRam *ram)
+int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial)
 {
-    if (load_one(files, 0))
+    if (load_one(files, 0, &trial->model_us))
         goto fail;
     manti_ram_sample(ram, "Model");
-    if (load_one(files, 1))
+    if (load_one(files, 1, &trial->vocab_us))
         goto fail;
     manti_ram_sample(ram, "Vocab");
     return 0;
