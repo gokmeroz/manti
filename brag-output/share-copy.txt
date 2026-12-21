@@ -1,0 +1,1 @@
+A language model running fully offline on a PSP-3006: 64 MiB of RAM, no network, "Once upon a time" at 15 tokens/s, and all 2,048 logits match the desktop reference. Mantı: small in size, rich in capability. github.com/gokmeroz/manti
