@@ -1,0 +1,49 @@
+# Build and test the portable C runtime on every pull request and main update.
+# Inputs: the checked-out source. Output: one pass/fail check per matrix entry.
+# Side effects: none beyond the disposable runner. No model files are fetched,
+# so tests that need the optional stories260K baseline report as skipped.
+# A pass here is not evidence of correct behavior on physical PSP hardware.
+name: Host tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# PR code runs here, so the token must stay read-only.
+permissions:
+  contents: read
+
+# A newer push replaces an unfinished run for the same PR or branch.
+concurrency:
+  group: host-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Let every suite finish so one failure does not hide another.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Host suite
+            command: python3 -B -m unittest discover -s tests -v
+          # Only the separate C runner processes honor MANTI_SANITIZE. The
+          # ctypes kernel tests load a library into Python without sanitizers.
+          - name: Sanitized runners
+            command: MANTI_SANITIZE=1 python3 -B -m unittest discover -s tests -v
+          # This Makefile always enables ASan and UBSan.
+          - name: MantiBench helpers
+            command: make -C apps/mantibench/tests check
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Run ${{ matrix.name }}
+        run: ${{ matrix.command }}
