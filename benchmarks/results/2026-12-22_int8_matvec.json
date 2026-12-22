@@ -1,0 +1,21 @@
+{
+  "environment": "desktop",
+  "kernel_commit": "377954e",
+  "fixture_commit": "2fd9a28",
+  "fixture": "tests/fixtures/int8.json",
+  "exact_reconstructed_weights": 20,
+  "projections_within_tolerance": 4,
+  "absolute_tolerance": "6 * 2^-24 * sum(abs(reconstructed_weight * input)) per row",
+  "host_tests_passed": 102,
+  "ubsan_matvec_tests_passed": 5,
+  "commands": [
+    "python3 -B -m unittest discover -s tests",
+    "CC='clang -fsanitize=undefined -fno-sanitize-recover=all' python3 -B tests/test_matvec_i8.py"
+  ],
+  "prior_kernel_checks": {
+    "sanitizers": "Standalone ASan/UBSan smoke harness passed. ASan failed to initialize in Python.",
+    "psp_image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+    "psp_build": "make -Bs in apps/manti-psp passed with PSP_LARGE_MEMORY warning. psp-nm manti.elf showed both matvec symbols."
+  },
+  "physical_int8_run": null
+}
