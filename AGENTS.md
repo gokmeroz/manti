@@ -2,7 +2,7 @@
 
 **Status:** G0, G1 and G2 passed / v0.0 Step 22 verified on PSP
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-22
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -450,6 +450,22 @@ Potential hackathon/research submissions are optional; verify event rules, eligi
 - Ask before destructive operations, firmware changes, paid resources, uploads/publication, major scope or license changes. Local code implementation and non-destructive tests are the default authorized work. Do not touch unrelated files or global Mac configuration.
 - Never assume an agent can access the owner's physical PSP, desktop path or cloud account. Provide exact commands for owner-side execution and record returned output. Do not say a physical test ran if it did not.
 - For every task report: changes made, tests actually executed and outcomes, unresolved blockers, relevant measured results, exact reproduction commands and the next smallest step. Clearly label proposed results and estimates.
+
+### Pull requests and CI (since 2026-12-22)
+
+- `main` accepts changes only through a pull request. Direct pushes are rejected for everyone, including the owner. Start each task on a new branch from the latest `origin/main`, and do not reuse a merged branch for unrelated work.
+- Three checks must pass before merging: `Host suite`, `Sanitized runners` and `MantiBench helpers`. They are defined in `.github/workflows/host-tests.yml`. Run the same commands locally before pushing:
+
+```sh
+python3 -B -m unittest discover -s tests
+MANTI_SANITIZE=1 python3 -B -m unittest discover -s tests
+make -C apps/mantibench/tests check
+```
+
+- If a check fails, fix the cause. Do not skip or weaken tests, or change the workflow or ruleset, to get a pull request merged without the owner's approval.
+- Renaming a check in the workflow also requires updating the "Protect main" ruleset. Otherwise pull requests wait for a check that never reports. Ask the owner first.
+- CI skips tests that need the stories260K files or a built `EBOOT.PBP`, and it does not cross-build the PSP app. Run those locally when your change affects them, and report skipped tests. A green check is not a hardware pass.
+- Merging is the owner's decision. Open the pull request, report the check results and stop there unless asked to merge.
 
 ### Required code comments
 
