@@ -1,0 +1,23 @@
+# Symmetric INT8 reference
+
+Each row of the weight matrix has one positive FP32 scale. Store codes in
+row-major order and scales in row order. Inputs and outputs remain FP32.
+The layout here is logical. Step 25 defines the deployment file format.
+
+Round finite source weights to FP32. For each nonempty row take the largest
+absolute value and divide by 127 in binary64, then round the scale to FP32.
+Use scale 1 for an all-zero row. Reject nonfinite values, FP32 overflow and
+scales that are zero or negative after conversion.
+
+Divide each FP32 weight by its stored scale in binary64, round to the nearest
+integer with ties to even, then clamp to [-127, 127]. Zero maps to zero.
+The exporter reserves -128 for symmetry. The C arithmetic kernel accepts
+the entire signed byte range. Reconstruct each weight as FP32(code × scale).
+
+Regenerate the saved inputs, codes, scales, reconstructed weights and
+high-precision dot products from the repository root.
+
+```sh
+python3 -B tools/int8_reference.py > tests/fixtures/int8.json
+python3 -B -m unittest discover -s tests -p test_int8_reference.py
+```
