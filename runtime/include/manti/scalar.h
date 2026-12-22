@@ -3,6 +3,7 @@
 #define MANTI_SCALAR_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 /*
  * Compute output = weights * input with FP32 accumulation.
@@ -12,6 +13,20 @@
  */
 void manti_matvec_f32(float *output, const float *weights, const float *input,
                      size_t rows, size_t cols);
+
+/*
+ * Project cols FP32 inputs onto rows outputs using a row-major matrix of
+ * rows * cols signed bytes. Each row has one finite, positive FP32 scale.
+ * Reconstruct each weight as scales[row] * q, then multiply and accumulate
+ * left to right in FP32. All int8_t values are supported.
+ *
+ * The caller supplies sufficient storage, keeps output separate from all
+ * inputs and ensures the arithmetic stays in FP32 range. Return 0 on success
+ * or -1 before writing for null pointers, zero dimensions, byte counts that
+ * overflow size_t or invalid scales.
+ */
+int manti_matvec_i8(float *output, const int8_t *weights, const float *scales,
+                    const float *input, size_t rows, size_t cols);
 
 /*
  * Normalize one token's hidden vector, then apply one learned scale per
