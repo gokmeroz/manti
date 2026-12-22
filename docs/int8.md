@@ -20,4 +20,11 @@ high-precision dot products from the repository root.
 ```sh
 python3 -B tools/int8_reference.py > tests/fixtures/int8.json
 python3 -B -m unittest discover -s tests -p test_int8_reference.py
+python3 -B tests/test_matvec_i8.py -v
 ```
+
+The C test requires exact agreement for every reconstructed weight. For
+the five-term fixture, each product passes through at most five FP32 rounding
+steps including accumulation. Allow six unit roundoffs (6 × 2⁻²⁴) times
+the sum of absolute products against Python's high-precision sum. This bound
+is specific to the fixture and measures arithmetic error after quantization.

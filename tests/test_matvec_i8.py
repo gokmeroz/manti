@@ -1,7 +1,9 @@
 """Verify INT8 weight reconstruction, projection order and argument checks."""
 
 import ctypes
+import json
 import math
+from pathlib import Path
 import unittest
 
 from scalar_support import FLOAT_PTR, ScalarTestCase
@@ -20,6 +22,31 @@ class Int8MatvecTest(ScalarTestCase):
         cls.dense = cls.library.manti_matvec_f32
         cls.dense.argtypes = [FLOAT_PTR, FLOAT_PTR, FLOAT_PTR, *dims]
         cls.dense.restype = None
+
+    def test_step23_fixture(self):
+        """Check every reconstructed weight and each independent dot product."""
+        data = json.loads((Path(__file__).parent / "fixtures/int8.json").read_text())
+        rows, cols = len(data["codes"]), len(data["vector"])
+        codes = (ctypes.c_int8 * (rows * cols))(
+            *(q for row in data["codes"] for q in row))
+        scales = (ctypes.c_float * rows)(*data["scales"])
+        output = (ctypes.c_float * rows)()
+        vector = ctypes.c_float * cols
+
+        # Selecting one column at a time removes accumulation error.
+        for c in range(cols):
+            unit = vector()
+            unit[c] = 1
+            self.assertEqual(self.project(output, codes, scales, unit, rows, cols), 0)
+            self.assertEqual(list(output), [row[c] for row in data["weights"]])
+
+        # Bound rounding by the absolute term sum even when signs cancel.
+        x = vector(*data["vector"])
+        self.assertEqual(self.project(output, codes, scales, x, rows, cols), 0)
+        for r, expected in enumerate(data["outputs"]):
+            magnitude = math.fsum(abs(w * v) for w, v in zip(data["weights"][r], x))
+            self.assertAlmostEqual(output[r], expected,
+                                   delta=(cols + 1) * 2**-24 * magnitude)
 
     def test_reconstructed_columns(self):
         """A one-hot input exposes one weight per row without a second C API."""
