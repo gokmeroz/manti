@@ -24,6 +24,7 @@ class Decoder(ctypes.Structure):
         ("layer_count", ctypes.c_size_t), ("context_limit", ctypes.c_size_t),
         ("epsilon", ctypes.c_float), ("embedding", FLOAT_PTR),
         ("final_norm", FLOAT_PTR), ("layers", ctypes.POINTER(Block)),
+        ("int8", ctypes.c_int),  # Zero for these dense reference fixtures.
     ]
 
 
@@ -47,6 +48,34 @@ def fixture(depth=1):
         blocks[i] = Block(weights(8, 1), attn, weights(8, 1), ffn)
     model = Decoder(8, 16, depth, 3, 1e-5, weights(128), weights(8, 1), blocks)
     return model, count
+
+
+def quantized_reference(model):
+    """Independently round the original matrices in place for Python inference."""
+    def expand(weights, rows, cols):
+        """Use ctypes for binary32 storage without reading any exporter output."""
+        for r in range(rows):
+            start = r * cols
+            row = weights[start:start + cols]
+            peak = max(map(abs, row))
+            scale = ctypes.c_float(peak / 127).value if peak else 1.0
+            for i, value in enumerate(row):
+                code = min(127, max(-127, round(value / scale)))
+                weights[start + i] = code * scale
+
+    # Follow the logical model views, independent of file offsets and padding.
+    d = model.width
+    expand(model.embedding, model.vocab_size, d)
+    for block in model.layers[:model.layer_count]:
+        a, f = block.attention, block.ffn
+        k = d // a.query_heads * a.kv_heads
+        for matrix in (a.wq, a.wo):
+            expand(matrix, d, d)
+        for matrix in (a.wk, a.wv):
+            expand(matrix, k, d)
+        for matrix in (f.w_gate, f.w_up):
+            expand(matrix, f.intermediate, d)
+        expand(f.w_down, d, f.intermediate)
 
 
 def reference(model, ids):

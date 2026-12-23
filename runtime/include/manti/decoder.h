@@ -1,4 +1,4 @@
-/* Portable full-prefix FP32 decoder interface for offline inference. */
+/* Portable full-prefix decoder with FP32 activations interface for offline inference. */
 #ifndef MANTI_DECODER_H
 #define MANTI_DECODER_H
 
@@ -20,6 +20,7 @@ typedef struct {
     const float *embedding;  // vocab_size x width, row-major
     const float *final_norm; // width
     const MantiDecoderLayer *layers;
+    int int8;  // Embedding points to row scales followed by codes when set.
 } MantiDecoder;
 
 /* Required scratch in floats, or zero for invalid configuration or length. */

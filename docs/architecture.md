@@ -121,11 +121,12 @@ Residual connections: the block input feeds `R1`, and `R1`'s output feeds `R2`. 
 |---|---|---|
 | Embedding | `manti_embedding_f32` | ✅ |
 | RMSNorm | `manti_rmsnorm_f32` | ✅ |
-| Q/K/V/O, LM head | `manti_matvec_f32` | ✅ |
+| Q/K/V/O, LM head | `manti_project` | ✅ |
 | RoPE | `manti_rope_f32` | ✅ |
 | Attention (incl. softmax) | `manti_attention_f32`, `manti_softmax_f32` | ✅ |
 | FFN | `manti_swiglu_f32` | ✅ |
-| INT8 / INT4 matvec | — | 📐 |
+| INT8 matvec | `manti_matvec_i8` · [v2 layout](decisions/0002-int8-model-format.md) | ✅ Desktop |
+| INT4 matvec | — | 📐 |
 
 ### Size candidates 📐
 

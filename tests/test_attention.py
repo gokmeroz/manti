@@ -14,6 +14,7 @@ class Layer(ctypes.Structure):
         ("width", ctypes.c_size_t), ("query_heads", ctypes.c_size_t),
         ("kv_heads", ctypes.c_size_t), ("rope_base", ctypes.c_float),
         ("wq", FLOAT_PTR), ("wk", FLOAT_PTR), ("wv", FLOAT_PTR), ("wo", FLOAT_PTR),
+        ("int8", ctypes.c_int),  # Zero for these dense reference fixtures.
     ]
 
 

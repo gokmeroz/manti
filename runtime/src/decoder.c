@@ -66,7 +66,15 @@ int manti_decoder_forward_f32(float *logits, size_t logits_count,
 
     // Copy each embedding so residual additions leave the tied weights intact.
     for (size_t t = 0; t < tokens; ++t) {
-        if (manti_embedding_f32(hidden + t * width, model->embedding,
+        if (model->int8) {
+            // Only expand the selected row. The output head shares this table.
+            size_t id = ids[t];
+            if (id >= model->vocab_size)
+                return -1;
+            const int8_t *codes = (const int8_t *)(model->embedding + model->vocab_size);
+            for (size_t c = 0; c < width; ++c)
+                hidden[t * width + c] = model->embedding[id] * codes[id * width + c];
+        } else if (manti_embedding_f32(hidden + t * width, model->embedding,
                                 model->vocab_size, width, ids[t]) != 0) {
             return -1;
         }
@@ -103,8 +111,9 @@ int manti_decoder_forward_f32(float *logits, size_t logits_count,
     for (size_t t = 0; t < tokens; ++t) {
         manti_rmsnorm_f32(normalized, model->final_norm, hidden + t * width,
                           width, model->epsilon);
-        manti_matvec_f32(logits + t * model->vocab_size, model->embedding,
-                         normalized, model->vocab_size, width);
+        if (manti_project(logits + t * model->vocab_size, model->embedding,
+                          normalized, model->vocab_size, width, model->int8))
+            return -1;
     }
     return 0;
 }

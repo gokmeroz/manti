@@ -2,7 +2,8 @@
 
 Each row of the weight matrix has one positive FP32 scale. Store codes in
 row-major order and scales in row order. Inputs and outputs remain FP32.
-The layout here is logical. Step 25 defines the deployment file format.
+See [ADR 0002](decisions/0002-int8-model-format.md) for the version 2
+deployment layout and FP32 compatibility rules.
 
 Round finite source weights to FP32. For each nonempty row take the largest
 absolute value and divide by 127 in binary64, then round the scale to FP32.

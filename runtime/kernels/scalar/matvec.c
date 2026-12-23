@@ -54,3 +54,25 @@ int manti_matvec_i8(float *output, const int8_t *weights, const float *scales,
     }
     return 0;
 }
+
+/* Dispatch once per projection. The scale prefix lets both paths borrow
+ * the model allocation without expanding an entire matrix into scratch. */
+int manti_project(float *output, const float *matrix, const float *input,
+                  size_t rows, size_t cols, int int8)
+{
+    // Check the prefix length before deriving a pointer to the codes.
+    if (!output || !matrix || !input || !rows || !cols ||
+        rows > SIZE_MAX / sizeof(float) || cols > SIZE_MAX / sizeof(float) ||
+        rows > SIZE_MAX / cols)
+        return -1;
+    if (int8) {
+        if (rows * cols > SIZE_MAX - rows * sizeof(float))
+            return -1;
+        const int8_t *codes = (const int8_t *)(matrix + rows);
+        return manti_matvec_i8(output, codes, matrix, input, rows, cols);
+    }
+    if (rows * cols > SIZE_MAX / sizeof(float))
+        return -1;
+    manti_matvec_f32(output, matrix, input, rows, cols);
+    return 0;
+}

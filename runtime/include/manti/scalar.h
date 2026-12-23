@@ -56,6 +56,13 @@ int manti_softmax_f32(float *output, const float *scores, size_t count);
 int manti_rope_f32(float *vectors, size_t count, size_t head_dim,
                    size_t position, float base);
 
+/* Matrix pointers address dense floats for FP32 or the leading row scales
+ * for ADR 0002. In the latter case the signed codes follow rows scales.
+ * Caller supplies validated storage and dimensions as for the scalar kernels.
+ * Return -1 on invalid INT8 arguments, otherwise zero. */
+int manti_project(float *output, const float *matrix, const float *input,
+                  size_t rows, size_t cols, int int8);
+
 /* One layer's row-major projections. D = width, K = kv_heads * (D/query_heads). */
 typedef struct {
     size_t width, query_heads, kv_heads;
@@ -64,6 +71,7 @@ typedef struct {
     const float *wk;  // K x D
     const float *wv;  // K x D
     const float *wo;  // D x D
+    int int8;  // All four projections use the same storage profile.
 } MantiAttention;
 
 /* Required scratch capacity in floats, or zero for invalid shapes or overflow. */
@@ -86,6 +94,7 @@ typedef struct {
     const float *w_gate;  // intermediate x width
     const float *w_up;    // intermediate x width
     const float *w_down;  // width x intermediate
+    int int8;  // Applies to gate, up and down.
 } MantiSwiGLU;
 
 /* Return the required number of scratch floats, or zero for invalid dimensions. */
