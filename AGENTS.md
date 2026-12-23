@@ -471,7 +471,14 @@ make -C apps/mantibench/tests check
 - If a check fails, fix the cause. Do not skip or weaken tests, or change the workflow or ruleset, to get a pull request merged without the owner's approval.
 - Renaming a check in the workflow also requires updating the "Protect main" ruleset. Otherwise pull requests wait for a check that never reports. Ask the owner first.
 - CI skips tests that need the stories260K files or a built `EBOOT.PBP`, and it does not cross-build the PSP app. Run those locally when your change affects them, and report skipped tests. A green check is not a hardware pass.
-- Merging is the owner's decision. Open the pull request, report the check results and stop there unless asked to merge.
+
+### Helping the owner write pull request descriptions
+
+- The owner writes PR descriptions. Provide brief factual notes at handoff. Only draft or edit a description, open a PR, or merge one when the owner explicitly requests that action.
+- Summarize the problem, what changed, why it matters, and any limitations or follow-up work. Link the relevant issue and evidence files.
+- List the exact verification commands and outcomes, including failures and skips. Separate local results, GitHub CI and physical PSP measurements. Mark pending checks clearly.
+- When the PR completes a dedicated issue, suggest including its number in the title and `Closes #N` in the description. For partial work, suggest `Refs #N` and explain what remains. Use the actual issue number.
+- When asked to review a draft, flag factual errors, missing evidence and unintended issue closures. Preserve the owner's wording unless asked to rewrite it.
 
 ### Required code comments
 
