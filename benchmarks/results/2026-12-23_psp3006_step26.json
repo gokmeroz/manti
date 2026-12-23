@@ -1,0 +1,422 @@
+{
+  "date": "2026-12-23",
+  "step": 26,
+  "result": "PASS",
+  "environment": "physical",
+  "device": "PSP-3006",
+  "firmware": "6.60 PRO-B9 per owner history, revision not displayed during this run",
+  "source_commit": "bfbc97bf1e387f1ac9d6cd03a229c03abd6c3720",
+  "build": "2026-12-23_psp_int8_build.json",
+  "files_sha256": {
+    "EBOOT.PBP": "2b4dbf14380b5dda0f79958032f50344d23d7509f65a780d8597e1ab64a86e73",
+    "stories260K.manti": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+    "stories260K-int8.manti": "0009f78e72b1befefa4f70f56e0ee8ee78642ec7526ef9fd300e5843f664c101",
+    "tok512.bin": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+  },
+  "deployment": "Verified installed Step 22 backup against its recorded hash, added INT8 and replaced EBOOT.PBP. Verified all four destination hashes and ejected safely.",
+  "model": "external stories260K",
+  "photo_sha256": {
+    "IMG_9371.HEIC": "0b2474027c2fe2b34cb785cbd543b654b3b104bcf660506da02c95d8a6cb9e1b",
+    "IMG_9372.HEIC": "64d417803cb7b53730525729ef6b1ecc16257e97f9438fe4b40c78aaa5458670",
+    "IMG_9373.HEIC": "522ff126c0b580281148d84491b832dc3735dd07e5afdf3a45bf06e8d9898add",
+    "IMG_9374.HEIC": "fdb6ab2dad9f8f90d448237c8ae95fbc32a6a51bbcf8206e2fca41b4bdfef8f3",
+    "IMG_9375.HEIC": "6f1e1a9a6808be4be12b36650c300c6444319a2d8cf4797414425f488a7cbdb0",
+    "IMG_9376.HEIC": "7691280c4bd00df5448a2efad48eefca9ad1dbb27a662028e0f684743a09bd31",
+    "IMG_9377.HEIC": "2f6b7c0485b6e56739e377088a8375f083a112ab4a4169f8a35b7331dbc1ddbb",
+    "IMG_9378.HEIC": "45ad5e67a0012fdd3019463e6628eeedc977f1eb0738c3214f2037c12708d522"
+  },
+  "evidence": "Manual transcription. IMG_9371 and IMG_9372 show FP32 results and timings. IMG_9373 through IMG_9376 show INT8 progress. IMG_9377 and IMG_9378 show INT8 results and timings.",
+  "cpu_bus_mhz_start_and_end_each_trial": [
+    222,
+    111
+  ],
+  "comparison": "PSP replay after timed generation in trial 3. Finite scores, abs(error) <= 1e-5 * (1 + abs(reference)). Zero-based row and token at maximum absolute error. Only aggregate results photographed.",
+  "workspace_bytes": 19052,
+  "trial_3_memory_columns_bytes": [
+    "heap_used",
+    "heap_free",
+    "partition_free",
+    "largest_block"
+  ],
+  "prompt_columns_us": [
+    "prefill",
+    "ttft",
+    "decode_after_first_id"
+  ],
+  "timing": "TTFT includes prefill and excludes load and display. Decode covers three subsequent IDs. Model and vocabulary loads timed separately.",
+  "heap_note": "First increase of 208 bytes at FP32 trial 3 after parity reporting. No further increase across three INT8 trials. Cause and longer-term behavior unknown.",
+  "FP32": {
+    "reference": "2026-12-19_desktop_prompts.json",
+    "ids_and_text_match_all_three_trials": true,
+    "outputs": [
+      {
+        "prompt": [
+          1
+        ],
+        "generated": [
+          403,
+          407,
+          261,
+          378
+        ],
+        "display": "Once upon a time",
+        "logits_within_tolerance": 512,
+        "logits_checked": 512,
+        "max_abs_error": 4.76837158e-06,
+        "row": 0,
+        "token": 106
+      },
+      {
+        "prompt": [
+          1,
+          4,
+          7
+        ],
+        "generated": [
+          419,
+          432,
+          383,
+          286
+        ],
+        "display": "\\x01\\x04s, there was",
+        "logits_within_tolerance": 1536,
+        "logits_checked": 1536,
+        "max_abs_error": 1.14440918e-05,
+        "row": 1,
+        "token": 28
+      }
+    ],
+    "sampled_heap_peak_bytes": 1067576,
+    "heap_start_end_bytes": [
+      [
+        552,
+        552
+      ],
+      [
+        552,
+        552
+      ],
+      [
+        552,
+        760
+      ]
+    ],
+    "trial_3_memory": {
+      "Start": [
+        552,
+        2776,
+        50887936,
+        50625792
+      ],
+      "Model": [
+        1041048,
+        2664,
+        50887936,
+        50625792
+      ],
+      "Vocab": [
+        1048312,
+        3592,
+        50887936,
+        50625792
+      ],
+      "Buffers": [
+        1067368,
+        5016,
+        50887936,
+        50625792
+      ],
+      "Decoded": [
+        1067576,
+        4808,
+        50887936,
+        50625792
+      ],
+      "Files": [
+        1048520,
+        23864,
+        50887936,
+        50625792
+      ],
+      "End": [
+        760,
+        1071624,
+        50887936,
+        50625792
+      ]
+    },
+    "trials_us": [
+      {
+        "model": 806257,
+        "vocab": 13629,
+        "p1": [
+          22061,
+          22125,
+          199800
+        ],
+        "p3": [
+          66524,
+          66589,
+          335616
+        ]
+      },
+      {
+        "model": 804310,
+        "vocab": 13629,
+        "p1": [
+          21937,
+          22002,
+          199806
+        ],
+        "p3": [
+          66524,
+          66589,
+          335589
+        ]
+      },
+      {
+        "model": 801999,
+        "vocab": 13621,
+        "p1": [
+          22073,
+          22137,
+          199782
+        ],
+        "p3": [
+          66510,
+          66575,
+          335610
+        ]
+      }
+    ],
+    "min_median_max": {
+      "model_ms": [
+        801.999,
+        804.31,
+        806.257
+      ],
+      "vocab_ms": [
+        13.621,
+        13.629,
+        13.629
+      ],
+      "p1_ttft_ms": [
+        22.002,
+        22.125,
+        22.137
+      ],
+      "p1_prefill_tok_s": [
+        45.304,
+        45.329,
+        45.585
+      ],
+      "p1_decode_tok_s": [
+        15.015,
+        15.015,
+        15.016
+      ],
+      "p3_ttft_ms": [
+        66.575,
+        66.589,
+        66.589
+      ],
+      "p3_prefill_tok_s": [
+        45.097,
+        45.097,
+        45.106
+      ],
+      "p3_decode_tok_s": [
+        8.939,
+        8.939,
+        8.94
+      ]
+    }
+  },
+  "INT8": {
+    "reference": "2026-12-23_desktop_int8_prompts.json",
+    "ids_and_text_match_all_three_trials": true,
+    "outputs": [
+      {
+        "prompt": [
+          1
+        ],
+        "generated": [
+          403,
+          407,
+          261,
+          378
+        ],
+        "display": "Once upon a time",
+        "logits_within_tolerance": 512,
+        "logits_checked": 512,
+        "max_abs_error": 3.81469727e-06,
+        "row": 0,
+        "token": 11
+      },
+      {
+        "prompt": [
+          1,
+          4,
+          7
+        ],
+        "generated": [
+          419,
+          432,
+          383,
+          286
+        ],
+        "display": "\\x01\\x04s, there was",
+        "logits_within_tolerance": 1536,
+        "logits_checked": 1536,
+        "max_abs_error": 8.58306885e-06,
+        "row": 1,
+        "token": 419
+      }
+    ],
+    "sampled_heap_peak_bytes": 303640,
+    "heap_start_end_bytes": [
+      [
+        760,
+        760
+      ],
+      [
+        760,
+        760
+      ],
+      [
+        760,
+        760
+      ]
+    ],
+    "trial_3_memory": {
+      "Start": [
+        760,
+        1071624,
+        50887936,
+        50625792
+      ],
+      "Model": [
+        277320,
+        795064,
+        50887936,
+        50625792
+      ],
+      "Vocab": [
+        284584,
+        787800,
+        50887936,
+        50625792
+      ],
+      "Buffers": [
+        303640,
+        768744,
+        50887936,
+        50625792
+      ],
+      "Decoded": [
+        303640,
+        768744,
+        50887936,
+        50625792
+      ],
+      "Files": [
+        284584,
+        787800,
+        50887936,
+        50625792
+      ],
+      "End": [
+        760,
+        1071624,
+        50887936,
+        50625792
+      ]
+    },
+    "trials_us": [
+      {
+        "model": 235824,
+        "vocab": 12965,
+        "p1": [
+          34678,
+          34740,
+          313208
+        ],
+        "p3": [
+          104276,
+          104340,
+          524019
+        ]
+      },
+      {
+        "model": 229747,
+        "vocab": 12813,
+        "p1": [
+          34642,
+          34705,
+          312930
+        ],
+        "p3": [
+          104194,
+          104257,
+          523793
+        ]
+      },
+      {
+        "model": 229505,
+        "vocab": 12916,
+        "p1": [
+          34687,
+          34750,
+          313127
+        ],
+        "p3": [
+          104324,
+          104387,
+          524020
+        ]
+      }
+    ],
+    "min_median_max": {
+      "model_ms": [
+        229.505,
+        229.747,
+        235.824
+      ],
+      "vocab_ms": [
+        12.813,
+        12.916,
+        12.965
+      ],
+      "p1_ttft_ms": [
+        34.705,
+        34.74,
+        34.75
+      ],
+      "p1_prefill_tok_s": [
+        28.829,
+        28.837,
+        28.867
+      ],
+      "p1_decode_tok_s": [
+        9.578,
+        9.581,
+        9.587
+      ],
+      "p3_ttft_ms": [
+        104.257,
+        104.34,
+        104.387
+      ],
+      "p3_prefill_tok_s": [
+        28.757,
+        28.77,
+        28.792
+      ],
+      "p3_decode_tok_s": [
+        5.725,
+        5.725,
+        5.727
+      ]
+    }
+  }
+}
