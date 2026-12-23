@@ -1,4 +1,4 @@
-# Link the portable FP32 runtime into a separate PSP user application.
+# Link the portable FP32 and INT8 runtime into a separate PSP user application.
 TARGET = manti
 RUNTIME = ../../runtime
 INCDIR = $(RUNTIME)/include

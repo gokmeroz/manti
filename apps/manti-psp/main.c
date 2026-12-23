@@ -57,7 +57,7 @@ static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
     int ok = !manti_argmax_f32(&token, scores, 4) && token == 1;
     pspDebugScreenPrintf("Scalar token selection: %s\n", ok ? "PASS" : "FAIL");
     pspDebugScreenPrintf("Bytes    Heap used Heap free  Part free    Largest\n");
-    manti_ram_sample(ram, "Start");
+    trial->heap_start = manti_ram_sample(ram, "Start");
     MantiFiles files = {0};
     if (!ok) {
         pspDebugScreenPrintf("File check skipped.\n");
@@ -100,7 +100,7 @@ static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
         }
         manti_files_free(&files);
     }
-    manti_ram_sample(ram, "End");
+    trial->heap_end = manti_ram_sample(ram, "End");
     pspDebugScreenPrintf("Sampled heap peak: %u bytes\n", (unsigned)ram->peak_used);
     return result;
 }
@@ -115,22 +115,32 @@ int main(void)
     if (status < 0)
         pspDebugScreenPrintf("HOME callback error 0x%08X\n", (unsigned)status);
 
-    MantiRam ram = {0};
-    MantiTrial trials[TRIALS] = {0};
-    for (int i = 0; i < TRIALS; ++i) {
-        if (i)
-            pspDebugScreenClear();
-        pspDebugScreenPrintf("Manti v0.0 | stories260K FP32 | Step 22 | trial %d/%d\n",
-                             i + 1, TRIALS);
-        if (run_trial(trials, i, &ram)) {
-            pspDebugScreenPrintf("Trial failed. No timing summary.\n");
-            goto done;
+    // Reload in sequence so only one model occupies the heap at a time.
+    for (int int8 = 0; int8 <= 1; ++int8) {
+        MantiRam ram = {0};
+        MantiTrial trials[TRIALS] = {0};
+        for (int i = 0; i < TRIALS; ++i) {
+            if (i || int8)
+                pspDebugScreenClear();
+            trials[i].int8 = int8;
+            pspDebugScreenPrintf("Manti v0.0 | stories260K %s | Step 26 | trial %d/%d\n",
+                                 int8 ? "INT8" : "FP32", i + 1, TRIALS);
+            if (run_trial(trials, i, &ram)) {
+                pspDebugScreenPrintf("Trial failed. No timing summary.\n");
+                goto done;
+            }
         }
-    }
-    pspDebugScreenPrintf("Photograph page 1. Press X for timings.\n");
-    if (wait_for_cross() == 0) {
+        pspDebugScreenPrintf("Photograph results. Press X for timings.\n");
+        if (wait_for_cross())
+            goto done;
         pspDebugScreenClear();
-        manti_timing_report(trials);
+        if (manti_timing_report(trials))
+            goto done;
+        if (!int8) {
+            pspDebugScreenPrintf("Photograph timings. Press X for INT8.\n");
+            if (wait_for_cross())
+                goto done;
+        }
     }
 done:
     pspDebugScreenPrintf("Photograph this screen. Press X to exit.\n");

@@ -7,7 +7,8 @@
 
 /* Decode the prompt and continuation together so BOS and whitespace
  * follow the desktop rules. Never print stale bytes after an error. */
-static int show_text(const MantiVocab *vocab, MantiBuffers *b, size_t length)
+static int show_text(const MantiVocab *vocab, MantiBuffers *b, size_t length,
+                     PromptTiming *sample)
 {
     size_t bytes;
     MantiTextStatus status = manti_detokenize(vocab, b->ids, length,
@@ -18,6 +19,10 @@ static int show_text(const MantiVocab *vocab, MantiBuffers *b, size_t length)
                              "buffer too small" : "invalid token sequence");
         return -1;
     }
+
+    // Preserve the actual bytes before scratch reuse and display escaping.
+    sample->bytes = bytes;
+    memcpy(sample->text, b->text, bytes);
 
     // The debug font is byte-oriented. Use printable ASCII and escape
     // controls, backslashes and non-ASCII bytes. NUL is data, not an end
@@ -86,7 +91,7 @@ static int run_prompt(const MantiDecoder *model, const MantiVocab *vocab,
         pspDebugScreenPrintf("%s%u", i == prompt ? " -> " : " ", (unsigned)b->ids[i]);
     pspDebugScreenPrintf(" (%s)\n", stop == MANTI_GREEDY_EOS ? "EOS" :
                          stop == MANTI_GREEDY_CONTEXT ? "context" : "budget");
-    return show_text(vocab, b, length);
+    return show_text(vocab, b, length, sample);
 
 decoder_error:
     pspDebugScreenPrintf("Decoder error after %u new IDs\n",
