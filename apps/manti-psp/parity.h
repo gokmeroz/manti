@@ -1,4 +1,4 @@
-/* Offline Step 22 checks for the fixed stories260K prompts. */
+/* Offline Step 26 checks for the fixed stories260K prompts. */
 #ifndef MANTI_PSP_PARITY_H
 #define MANTI_PSP_PARITY_H
 
@@ -6,11 +6,11 @@
 
 /* Compare one complete prompt with its desktop rows. Return -1 for
  * invalid sizes, nonfinite values, score differences or incorrect IDs. */
-int manti_check_prompt(unsigned index, const float *scores, size_t count,
+int manti_check_prompt(int int8, unsigned index, const float *scores, size_t count,
                        const PromptTiming *actual);
 
 /* After timing, reuse the workspace for two independent prefill passes.
- * Compare every generated ID across trials and print a separate verdict. */
+ * Compare IDs and decoded bytes across trials and print a separate verdict. */
 void manti_check_parity(const MantiDecoder *model, MantiBuffers *buffers,
                         const MantiTrial trials[TRIALS]);
 

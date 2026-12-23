@@ -31,7 +31,7 @@ MantiBuffers *manti_buffers_create(const MantiDecoder *model)
 
 /* mallinfo describes the allocator arena. The two kernel calls describe
  * the user partition, which may already exclude the reserved C heap. */
-void manti_ram_sample(MantiRam *ram, const char *stage)
+size_t manti_ram_sample(MantiRam *ram, const char *stage)
 {
     struct mallinfo heap = mallinfo();
     unsigned available = sceKernelTotalFreeMemSize();
@@ -42,4 +42,5 @@ void manti_ram_sample(MantiRam *ram, const char *stage)
     pspDebugScreenPrintf("%-8s %9u %9u %10u %10u\n", stage,
                          (unsigned)heap.uordblks, (unsigned)heap.fordblks,
                          available, largest);
+    return heap.uordblks;
 }

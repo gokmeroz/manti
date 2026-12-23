@@ -1,4 +1,4 @@
-/* Compare real decoder outputs against read-only Step 15 data.
+/* Compare real decoder outputs against read-only desktop data.
  * No reference values enter generation or the timed intervals. */
 #include "parity.h"
 #include <math.h>
@@ -8,12 +8,12 @@
 
 /* The first prompt occupies one row. The second occupies three rows.
  * Count every discrepancy, even after a failure in an earlier row. */
-int manti_check_prompt(unsigned index, const float *scores, size_t count,
+int manti_check_prompt(int int8, unsigned index, const float *scores, size_t count,
                        const PromptTiming *actual)
 {
     if (index >= PROMPTS || !scores || !actual || count != (index ? 1536u : 512u))
         return -1;
-    const float *ref = expected_logits + (index ? 512 : 0);
+    const float *ref = (int8 ? int8_logits : expected_logits) + (index ? 512 : 0);
     double peak = 0;
     unsigned bad = 0, worst = 0;
     for (size_t i = 0; i < count; ++i) {
@@ -37,6 +37,16 @@ int manti_check_prompt(unsigned index, const float *scores, size_t count,
     return bad || !ids ? -1 : 0;
 }
 
+/* Compare raw bytes, including control characters, before display escapes.
+ * Both precisions have identical IDs and text in the pinned desktop runs. */
+static int matches_output(unsigned p, const PromptTiming *s)
+{
+    return s->generated == NEW_TOKENS &&
+           !memcmp(s->ids, expected_ids[p], sizeof expected_ids[p]) &&
+           s->bytes == expected_bytes[p] &&
+           !memcmp(s->text, expected_text[p], expected_bytes[p]);
+}
+
 /* Replay after the last trial while its weights and scratch are live.
  * Never compare stale data if the decoder rejects a prompt. */
 void manti_check_parity(const MantiDecoder *model, MantiBuffers *b,
@@ -50,18 +60,17 @@ void manti_check_parity(const MantiDecoder *model, MantiBuffers *b,
         if (model->vocab_size != 512 || b->count <= count ||
             manti_decoder_forward_f32(b->scratch, count, prompt, n, model,
                                       b->scratch + count, b->count - count)) {
-            pspDebugScreenPrintf("Step 22 FAIL: prefill error P%u\n", (unsigned)n);
+            pspDebugScreenPrintf("Step 26 FAIL: prefill error P%u\n", (unsigned)n);
             return;
         }
-        if (manti_check_prompt(p, b->scratch, count, &trials[TRIALS-1].prompts[p]))
+        if (manti_check_prompt(model->int8, p, b->scratch, count, &trials[TRIALS-1].prompts[p]))
             ok = 0;
-        for (int t = 0; t < TRIALS - 1; ++t) {
+        for (int t = 0; t < TRIALS; ++t) {
             const PromptTiming *s = &trials[t].prompts[p];
-            if (s->generated != NEW_TOKENS ||
-                memcmp(s->ids, expected_ids[p], sizeof expected_ids[p]))
+            if (trials[t].int8 != model->int8 || !matches_output(p, s))
                 ok = 0;
         }
     }
-    pspDebugScreenPrintf("Step 22: %s (2048 logits, IDs across 3 trials)\n",
+    pspDebugScreenPrintf("Step 26: %s (2048 logits, IDs + text x3)\n",
                          ok ? "PASS" : "FAIL");
 }

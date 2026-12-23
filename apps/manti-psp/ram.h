@@ -24,7 +24,7 @@ typedef struct {
     size_t peak_used;
 } MantiRam;
 
-/* Print one row of byte counts and update the sampled heap peak. */
-void manti_ram_sample(MantiRam *ram, const char *stage);
+/* Print one row of byte counts and update the peak. Return current heap use. */
+size_t manti_ram_sample(MantiRam *ram, const char *stage);
 
 #endif

@@ -11,7 +11,7 @@ import unittest
 import zlib
 
 from scalar_support import ROOT
-from test_model import build_runner
+from test_model import build_runner, stories260k
 
 
 def fixture(repeat_id=None):
@@ -58,7 +58,16 @@ class PSPFilesTest(unittest.TestCase):
 
     def check_load(self, fault='none', error=None):
         """Check the status and diagnostics. Sanitizer reports must fail the test."""
-        result = subprocess.run([self.runner, self.model, self.vocab, fault],
+        args = [self.runner, self.model, self.vocab, fault]
+        if fault in ('benchmark', 'bad8'):
+            # CI has no pretrained files. Quantize the same synthetic weights.
+            quant = getattr(self, 'quant', None)
+            if quant is None:
+                quant = self.folder / 'int8'
+                payload = stories260k.quantize(self.model.read_bytes()[64:], stories260k.SHAPE)
+                quant.write_bytes(stories260k.pack(payload, int8=True))
+            args.append(quant)
+        result = subprocess.run(args,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 2 if error else 0, result.stderr + result.stdout)
         self.assertEqual(result.stderr, '')
@@ -101,16 +110,48 @@ class PSPFilesTest(unittest.TestCase):
                 output = check(values, ids, scale < 1 and scale > 0)
                 self.assertIn(f'row {i // 512} token {i % 512}'.encode(), output)
 
+    def test_wrong_precision(self):
+        """Identical IDs must not hide use of the other model's scores."""
+        for filename, mode in [('2026-12-19_desktop_prompts.json', 'scores'),
+                               ('2026-12-23_desktop_int8_prompts.json', 'scores8')]:
+            run = json.loads((ROOT / 'benchmarks/results' / filename).read_text())['runs'][1]
+            data = struct.pack('=4I1536f', *run['ids'][3:], *run['logits'])
+            for checker in ('scores', 'scores8'):
+                result = subprocess.run([self.runner, self.model, self.vocab, checker],
+                                        input=data, capture_output=True)
+                self.assertEqual(result.stderr, b'')
+                self.assertEqual(result.returncode, 0 if checker == mode else 2)
+
+    def test_invalid_int8(self):
+        """A wrong or corrupt second file must stop without another load."""
+        self.quant = self.folder / 'bad8'
+        for data, message in [(self.model.read_bytes(), 'expected 276256 bytes'),
+                              (bytes(276256), 'File load: FAIL')]:
+            self.quant.write_bytes(data)
+            output = self.check_load('bad8')
+            last = output.split('--- page ---')[-1]
+            self.assertIn('stories260K-int8.manti', last)
+            self.assertIn(message, last)
+            self.assertIn('No timing summary', last)
+            self.assertNotIn('tok/s', last)
+
     def test_timing_report(self):
         """Check timing boundaries and independent min, median and max values."""
         output = self.check_load('benchmark')
         self.assertEqual(output.count('Loaded 1040192 bytes'), 3)
-        self.assertEqual(output.count('IDs:'), 6)
+        self.assertEqual(output.count('Loaded 276256 bytes'), 3)
+        self.assertEqual(output.count('IDs:'), 12)
         # Repeatable synthetic IDs must not pass the desktop comparison.
-        self.assertIn('Step 22: FAIL', output)
-        self.assertNotIn('Step 22: PASS', output)
+        self.assertIn('Step 26: FAIL', output)
+        self.assertNotIn('Step 26: PASS', output)
         pages = output.split('--- page ---\n')
-        self.assertEqual(len(pages), 4)
+        self.assertEqual(len(pages), 8)
+        for i, precision in enumerate(('FP32', 'INT8')):
+            summary = pages[4 * i + 3]
+            self.assertIn('stories260K ' + precision, summary)
+            for t in range(3):
+                start = 100 + i * 6 + t * 2
+                self.assertIn(f'Run {t+1} heap bytes start -> end: {start} -> {start+2}', summary)
         for page in pages:
             self.assertLess(len(page.splitlines()), 34)
             self.assertLess(max(map(len, page.splitlines())), 68)
@@ -134,8 +175,8 @@ class PSPFilesTest(unittest.TestCase):
         """There is no subsequent decode rate if the first generated ID is EOS."""
         self.model.write_bytes(fixture(2)[0])
         output = self.check_load('benchmark')
-        self.assertEqual(output.count('n/a (first ID was EOS)'), 2)
-        self.assertEqual(output.count(' -> 2 (EOS)'), 6)
+        self.assertEqual(output.count('n/a (first ID was EOS)'), 4)
+        self.assertEqual(output.count(' -> 2 (EOS)'), 12)
 
     def test_mismatched_ids(self):
         """Reject a changed last token before aggregating any trials."""
@@ -228,6 +269,21 @@ class PSPFilesTest(unittest.TestCase):
         self.vocab.write_bytes(vocab.replace(b'<0xFF>', b'<0x00>'))
         self.check_load(error='tok512.bin')
 
+    def test_changed_text(self):
+        """Altering a valid vocabulary piece must fail parity even with exact IDs."""
+        folder = ROOT / 'models/stories260K'
+        self.model = folder / 'stories260K.manti'
+        self.quant = folder / 'stories260K-int8.manti'
+        vocab = folder / 'tok512.bin'
+        if not all(path.exists() for path in (self.model, self.quant, vocab)):
+            self.skipTest('Prepare both optional stories260K models and vocabulary')
+        # Keep the modified vocabulary in the temporary directory.
+        self.vocab.write_bytes(vocab.read_bytes().replace(b'Once', b'Only'))
+        output = self.check_load('benchmark')
+        self.assertEqual(output.count('Text: Only upon a time'), 6)
+        self.assertEqual(output.count('logits OK, IDs PASS'), 4)
+        self.assertEqual(output.count('Step 26: FAIL'), 2)
+
     def test_pinned_files(self):
         """Verify the actual inputs by SHA-256 on the host before loading."""
         folder = ROOT / 'models/stories260K'
@@ -240,14 +296,20 @@ class PSPFilesTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), manifest[key])
         output = self.check_load()
         # Verify all six timed runs against the previously validated display.
+        self.quant = folder / 'stories260K-int8.manti'
+        if not self.quant.exists():
+            self.skipTest('Export the optional INT8 model first')
+        evidence = ROOT / 'benchmarks/results/2026-12-23_desktop_int8.json'
+        self.assertEqual(hashlib.sha256(self.quant.read_bytes()).hexdigest(),
+                         json.loads(evidence.read_text())['manifest']['sha256'])
         benchmark = self.check_load('benchmark')
         display = [row for row in benchmark.splitlines() if row.startswith(('IDs:', 'Text:'))]
         record = ROOT / 'benchmarks/results/2026-12-19_psp_text.json'
-        self.assertEqual(display, json.loads(record.read_text())['host_display_lines'] * 3)
+        self.assertEqual(display, json.loads(record.read_text())['host_display_lines'] * 6)
         self.assertIn('IDs match across 3 trials', benchmark)
         self.assertIn('P1: 512/512 logits OK, IDs PASS', benchmark)
         self.assertIn('P3: 1536/1536 logits OK, IDs PASS', benchmark)
-        self.assertEqual(benchmark.count('Step 22: PASS'), 1)
+        self.assertEqual(benchmark.count('Step 26: PASS'), 2)
         for page in benchmark.split('--- page ---'):
             self.assertLess(len(page.strip().splitlines()), 34)
             self.assertLess(max(map(len, page.splitlines())), 68)

@@ -1,6 +1,6 @@
 # Mantı PSP score comparison and performance test
 
-Step 22 runs three trials offline. Each trial loads stories260K and its
+Step 26 runs three FP32 trials followed by three INT8 trials offline. Each trial loads stories260K and its
 vocabulary once, allocates a shared workspace, runs the two fixed prompts
 in order, then releases the workspace and both files. The application
 reads the CPU and bus clocks before and after generation in each trial.
@@ -37,8 +37,8 @@ temporary container. A successful `cmp` gives no output. Compare the
 `/tmp/payload.elf` hash with the `DATA.PSP` hash from the Python test.
 The package tests skip if the local PBP file is absent.
 
-The [Step 22 record](../../benchmarks/results/2026-12-20_psp_parity.json)
-gives the expected hashes for this source version. The package contains
+The [Step 26 build record](../../benchmarks/results/2026-12-23_psp_int8_build.json)
+gives the local hashes. Physical testing is pending. The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
 
@@ -58,38 +58,43 @@ connection.
 
 Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
-Step 22 record before transfer. The inspection command needs the original
+Step 26 build record before transfer. The inspection command needs the original
 model and manifest on the host.
 
 ```sh
 python3 -B tools/stories260k.py models/stories260K
-shasum -a 256 apps/manti-psp/EBOOT.PBP models/stories260K/stories260K.manti models/stories260K/tok512.bin
+python3 -B tools/stories260k.py --int8 models/stories260K
+shasum -a 256 apps/manti-psp/EBOOT.PBP models/stories260K/stories260K{,-int8}.manti models/stories260K/tok512.bin
 ```
 
 The host tests substitute file calls for PSP system calls. They limit
 reads to 53 bytes and simulate file errors. The test with the original
 deployment files skips if either file is absent. The host test reuses
 the workspace to decode both prompts and checks the output against
-the Step 15 reference. The host and PSP use the same prompt routine.
+the matching desktop reference for each precision. The host and PSP use the same prompt routine.
 The host tests simulate the timer, clocks, controller and memory readings.
-They check all six results, the timing arithmetic and both page layouts.
+They check all twelve results, the timing arithmetic and both page layouts.
 These tests cannot measure PSP performance.
 
 ## Expected operation on the PSP
 
-Keep MantiBench separate. Use only these three files for a physical test.
+Keep MantiBench separate. Use only these four files for a physical test.
 
 ```text
 ms0:/PSP/GAME/Manti/
     EBOOT.PBP
     stories260K.manti
+    stories260K-int8.manti
     tok512.bin
 ```
 
-Before transfer, verify the mounted volume and back up any existing Mantı
-files. Compare the three destination hashes with the host hashes. Eject
-the volume safely before disconnecting. On a verified Step 21 installation, replace only
-`EBOOT.PBP` after checking that both data files still match.
+Before transfer, verify the volume and back up the installed Step 22
+executable separately. Its SHA-256 must match the
+[Step 22 record](../../benchmarks/results/2026-12-20_psp_parity.json).
+Stop on any unexpected file or hash. Keep the verified FP32 model and
+vocabulary, add the 276,256-byte INT8 model and replace only the app
+executable. Verify all four destination hashes and eject safely.
+Leave firmware and clocks unchanged.
 
 The menu title is `Manti v0.0`. The startup check expects token ID 1 for
 scores `[-2, 3, 3, 0]`. If the check passes, the application opens each file
@@ -107,8 +112,8 @@ Layers 5, width 64, vocabulary 512
 Buffers: PASS  19052 bytes (4742 scratch floats)
 ```
 
-Look for `Step 22` on the first line. The first two trials clear the
-screen automatically. Wait for `trial 3/3` and the page 1 photo message.
+Look for `Step 26` on the first line. The first two trials clear the
+screen automatically. Wait for `trial 3/3` and the results photo message.
 Each arrow separates the input from the generated output. Compare the
 photograph with these [desktop results](../../benchmarks/results/2026-12-19_desktop_prompts.json).
 
@@ -123,7 +128,8 @@ Text: \x01\x04s, there was
 The four-token budget is a normal stop. EOS or a context limit can
 stop generation earlier. The decoder selects the highest logit at each
 step. Only the comparison code reads reference IDs and scores. Generation
-uses the loaded model. Compare the displayed text separately.
+uses the loaded model. The checker also compares decoded bytes across
+all trials. Verify the visible text separately.
 
 The application decodes the complete sequence before it reuses the 49-byte
 text buffer. The first prompt starts with BOS. The second prompt also
@@ -133,14 +139,18 @@ backslashes, control bytes and non-ASCII bytes. If decoding fails, the
 screen keeps the ID line and shows the error. Photograph the complete
 first page, including both clock readings and all memory rows.
 Press X once to see the timing report. Photograph the complete second
-page before pressing X again to exit.
+page. Press X to start INT8. Repeat both photos for INT8, then press X
+to exit. Save four photos total. Record all six start and end heap
+readings from the timing pages to check whether the 208-byte increase
+seen in Step 22 grows. Save physical observations in `benchmarks/results/`
+with firmware, clocks, revision, prompts and file hashes.
 
 The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
 can also indicate insufficient heap space. Photograph the entire screen
 if a check fails. Release X and press X again to exit.
 
-## Read the Step 22 result on page 1
+## Read the Step 26 result on page 1
 
 After trial 3 ends, the PSP reuses the workspace to run both prompts
 again outside the timing intervals. Each input position has 512 scores.
@@ -149,20 +159,23 @@ It checks all four generated IDs per prompt in each timed trial.
 
 Each finite score must satisfy
 `abs(actual - reference) <= 1e-5 * (1 + abs(reference))`, as in the
-desktop tests. The reference is the Step 15 desktop output rounded
-back to FP32. The screen gives the number within tolerance and the
+desktop tests. The two references use desktop FP32 and
+[INT8 output](../../benchmarks/results/2026-12-23_desktop_int8_prompts.json)
+respectively, rounded back to FP32. The screen gives the number within tolerance and the
 maximum absolute difference per prompt. Rows and token IDs start at
 zero. The largest absolute difference can occur at a different index
 from a tolerance failure.
 
 Photograph the entire first page, including both maximum errors and
-the Step 22 verdict. Press X for the second photo. Even if the timing
+the Step 26 verdict. Press X for the second photo. Even if the timing
 page reports consistent IDs, a failed comparison on page 1 stays failed.
 
 The comparison data is part of the executable. Check the generated
 table from the repository root before building.
 
 ```sh
+make -B -C apps/manti-desktop
+apps/manti-desktop/manti-run --json models/stories260K/stories260K-int8.manti models/stories260K/tok512.bin | cmp - benchmarks/results/2026-12-23_desktop_int8_prompts.json
 python3 -B tools/psp_reference.py | cmp - apps/manti-psp/reference.inc
 ```
 
@@ -224,7 +237,7 @@ add these columns to the heap values or subtract the heap a second time.
 | End | After cleanup |
 | Failed | Before cleanup of any remaining owners on a failed load or allocation |
 
-The sampled peak is the highest heap use sampled across all three trials. It can miss
+The sampled peak is the highest heap use sampled across three trials of one precision. It can miss
 temporary allocations between readings. It excludes the stack and program
 image. The [Step 18 physical test](../../benchmarks/results/2026-12-19_psp3006_step18.json)
 showed a peak of 1,067,320 bytes. Heap use started and ended at 552 bytes.
@@ -238,10 +251,12 @@ function returns 4,742 floats for this model.
 | Allocation | Requested bytes on PSP | Lifetime on success |
 | --- | ---: | --- |
 | FP32 weights | 1,040,128 | Model through Files |
-| Five layer views | 300 | Model through Files |
+| INT8 payload (instead of FP32 weights) | 276,192 | Model through Files |
+| Five layer views | 340 | Model through Files |
 | Vocabulary data and 512 offsets | 7,251 | Vocab through Files |
 | Workspace | 19,052 | Buffers through Decoded |
-| **Total requested at Buffers** | **1,066,731** | |
+| **Total FP32 at Buffers** | **1,066,771** | |
+| **Total INT8 at Buffers** | **302,835** | |
 
 The workspace contains 18,968 bytes of FP32 scratch and an 84-byte
 header. The header includes seven IDs, 49 text bytes, the scratch count

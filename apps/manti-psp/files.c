@@ -5,7 +5,7 @@
 #include <pspkernel.h>
 
 #define APP_DIR "ms0:/PSP/GAME/Manti/"
-enum { MODEL_BYTES = 1040192, VOCAB_BYTES = 6227 };
+enum { FP32_BYTES = 1040192, INT8_BYTES = 276256, VOCAB_BYTES = 6227 };
 
 /* Preserve the failing operation and the PSP error code for a photograph. */
 static int io_error(const char *operation, int code)
@@ -35,11 +35,14 @@ static int read_exact(void *source, unsigned char *dst, size_t bytes)
 }
 
 /* Measure with 64-bit offsets before allocation. Restrict this proof of
- * concept to the two expected lengths. File identity is checked on the host. */
-static int load_one(MantiFiles *files, int is_vocab, uint64_t *elapsed)
+ * concept to the pinned lengths. File identity is checked on the host. */
+static int load_one(MantiFiles *files, int is_vocab, MantiTrial *trial)
 {
-    const char *path = is_vocab ? APP_DIR "tok512.bin" : APP_DIR "stories260K.manti";
-    unsigned expected = is_vocab ? VOCAB_BYTES : MODEL_BYTES;
+    // Never fall back to FP32 when the INT8 file is missing or malformed.
+    const char *path = is_vocab ? APP_DIR "tok512.bin" :
+        trial->int8 ? APP_DIR "stories260K-int8.manti" : APP_DIR "stories260K.manti";
+    unsigned expected = is_vocab ? VOCAB_BYTES : trial->int8 ? INT8_BYTES : FP32_BYTES;
+    uint64_t *elapsed = is_vocab ? &trial->vocab_us : &trial->model_us;
     pspDebugScreenPrintf("%s\n", path);
     // Include open, size checks, reads, parsing, allocation and close.
     // Keep both display output and heap samples outside successful timings.
@@ -95,10 +98,10 @@ void manti_files_free(MantiFiles *files)
 /* Stop at the first failure. Never expose a partially loaded pair. */
 int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial)
 {
-    if (load_one(files, 0, &trial->model_us))
+    if (load_one(files, 0, trial) || files->model.decoder.int8 != trial->int8)
         goto fail;
     manti_ram_sample(ram, "Model");
-    if (load_one(files, 1, &trial->vocab_us))
+    if (load_one(files, 1, trial))
         goto fail;
     manti_ram_sample(ram, "Vocab");
     return 0;

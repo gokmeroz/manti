@@ -19,7 +19,7 @@ static void summary(const char *label, double a, double b, double c)
 static int valid_trials(const MantiTrial *trials)
 {
     for (int t = 0; t < TRIALS; ++t) {
-        if (!trials[t].model_us || !trials[t].vocab_us)
+        if (trials[t].int8 != trials[0].int8 || !trials[t].model_us || !trials[t].vocab_us)
             return 0;
         for (int p = 0; p < PROMPTS; ++p) {
             const PromptTiming *s = &trials[t].prompts[p];
@@ -43,7 +43,12 @@ int manti_timing_report(const MantiTrial trials[TRIALS])
         pspDebugScreenPrintf("Invalid timing or different IDs. No summary.\n");
         return -1;
     }
-    pspDebugScreenPrintf("Step 22 | stories260K FP32 | IDs match across 3 trials\n");
+    pspDebugScreenPrintf("Step 26 | stories260K %s | IDs match across 3 trials\n",
+                         trials[0].int8 ? "INT8" : "FP32");
+    // Keep the cleanup history visible after the first two screens clear.
+    for (int t = 0; t < TRIALS; ++t)
+        pspDebugScreenPrintf("Run %d heap bytes start -> end: %u -> %u\n", t + 1,
+                             (unsigned)trials[t].heap_start, (unsigned)trials[t].heap_end);
     for (int t = 0; t < TRIALS; ++t)
         pspDebugScreenPrintf("Run %d CPU/bus MHz: %d/%d -> %d/%d\n", t + 1,
                              trials[t].cpu_start, trials[t].bus_start,

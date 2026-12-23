@@ -1,0 +1,47 @@
+{
+  "step": 26,
+  "environment": "Host simulation and offline PSP cross-build",
+  "physical_psp": "pending",
+  "base_revision": "4002e44",
+  "source": "uncommitted feature/40-psp-int8",
+  "prompts": [
+    [
+      1
+    ],
+    [
+      1,
+      4,
+      7
+    ]
+  ],
+  "files_sha256": {
+    "EBOOT.PBP": "2b4dbf14380b5dda0f79958032f50344d23d7509f65a780d8597e1ab64a86e73",
+    "stories260K.manti": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+    "stories260K-int8.manti": "0009f78e72b1befefa4f70f56e0ee8ee78642ec7526ef9fd300e5843f664c101",
+    "tok512.bin": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+  },
+  "psp_sources_sha256": {
+    "Makefile": "6ea69566caf73854a6bbbb4e39854c5ef3c177e01ebb725429289846d7a38211",
+    "files.c": "52ca61cce55789ac112c1e25c794ecb2d3b00838608385668afb76b24ded77dc",
+    "files.h": "b417696c41df66595473a07e7074e2dd681f1b4d0d1794ad5b29817bc3ae9ce6",
+    "generate.c": "6068ae9be6d4cb8deff88af1b57dc13d5b8713d82a79b2a0fc5c3b3d261962fc",
+    "generate.h": "d95304186ab91089d66b7dc68756448ae41ba882d45dabdebaaf208e945fa98d",
+    "main.c": "e630c8279576fb8620cf426a430c1ce613fb59356e46e52aee52bd73117acff3",
+    "parity.c": "69ce3a7911972658b140c7be5fc9a1901e825fa256cdea284971f8b7c0d77f77",
+    "parity.h": "9f54479a85be1049c32292b42a99b7d26425c84e29b8bef952c5a7c6ec8cb7cb",
+    "ram.c": "47ad4800be00f6c30b22871682b6505b2da2a3a9825ca103ad800b4cad3616cd",
+    "ram.h": "b61ec0ddf24e195e5374a14baceffa8771074ae514121f268e208be9b94eea57",
+    "reference.inc": "56694130518855be9413fed79c7c1c721e6cab5509cc9c1f4a4fb8f50fa5da03",
+    "timing.c": "9c0de44b505eca62341e27aa9f20dd3848cb0f36d94a834b3279ae07dc8a2818",
+    "timing.h": "0a722708e5fa12c91fd5855842d144ae4a53ed8ecdde1743264a07cfe3918de9"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "identical_builds": 2,
+  "package_bytes": 189256,
+  "payload_sha256": "47360885129f15d3c951fe1efe9f2d23dfae358ca078fc9f60aa94d6283dbdcb",
+  "host_tests_passed": 107,
+  "sanitizer_suite_passed": 107,
+  "mantibench_helpers": "pass",
+  "host_parity": "FP32 and INT8 each passed 2048 logits and 3 trials of IDs and decoded bytes",
+  "reproduce": "apps/manti-psp/README.md"
+}
