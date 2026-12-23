@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0, G1 and G2 passed / v0.0 Step 22 verified on PSP
+**Status:** G0, G1 and G2 passed / G3 in progress, Step 26 verified on PSP
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -118,6 +118,12 @@ trials and both displayed lines matched the desktop. The sampled heap
 peak was 1,067,528 bytes. Trial 3 ended 208 bytes above its initial heap
 use. See the [physical record](benchmarks/results/2026-12-20_psp3006_step22.json).
 These results apply to external stories260K FP32 at 222/111 MHz.
+
+**2026-12-23 physical Step 26 check:** External stories260K FP32 and INT8
+each passed all 2,048 logits, IDs and text at 222/111 MHz. INT8 reduced
+sampled peak heap from 1,067,576 to 303,640 bytes and decoded more slowly.
+The 208-byte increase in FP32 trial 3 persisted without further growth
+over three INT8 trials. See the [physical record](benchmarks/results/2026-12-23_psp3006_step26.json).
 
 ## 3. Project phases and release boundaries
 

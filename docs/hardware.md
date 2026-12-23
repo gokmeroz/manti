@@ -181,11 +181,31 @@ First-token timing excludes loading and display. Decode covers three
 subsequent tokens per prompt. Sampled heap use peaked at 1,067,528 bytes.
 For reproduction, follow the [PSP procedure](../apps/manti-psp/README.md).
 
+## 2026-12-23 — Step 26 passed on PSP-3006
+
+The [physical record](../benchmarks/results/2026-12-23_psp3006_step26.json)
+covers three FP32 trials followed by three INT8 trials of external stories260K
+at 222/111 MHz. Each format passed all 2,048 logits against its own desktop
+reference after trial 3. IDs and decoded bytes matched in every trial.
+
+| Measurement | FP32 | INT8 |
+|---|---:|---:|
+| Model bytes | 1,040,192 | 276,256 |
+| Sampled peak heap bytes | 1,067,576 | 303,640 |
+| Median model load (ms) | 804.310 | 229.747 |
+| Median first token (ms), 1 / 3 input IDs | 22.125 / 66.589 | 34.740 / 104.340 |
+| Median decode (tokens/s), 1 / 3 input IDs | 15.015 / 8.939 | 9.581 / 5.725 |
+
+INT8 reduced sampled peak heap by 71.6% and loaded faster. Decode throughput
+fell by about 36% on these prompts. First-token times exclude loading and
+display. The [protocol](../apps/manti-psp/README.md) measures three tokens
+after the first. Held-out quality and INT4 comparison remain open for G3.
+
 ## Open items
 
-- Trial 3 heap use started at 552 bytes and ended at 760. Record the
-  post-cleanup value across repeated comparisons to check whether this
-  208-byte increase persists or grows. Its cause is unknown.
+- FP32 cleanup returned to 552 bytes twice, then rose to 760 bytes during
+  trial 3, which includes the score comparison. All three INT8 trials began
+  and ended at 760 bytes. The cause and longer-term behavior remain unknown.
 
 - Battery health is unmeasured.
 - 333 MHz runs require owner approval and are not planned yet.

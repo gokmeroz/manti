@@ -38,7 +38,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 The package tests skip if the local PBP file is absent.
 
 The [Step 26 build record](../../benchmarks/results/2026-12-23_psp_int8_build.json)
-gives the local hashes. Physical testing is pending. The package contains
+gives the local hashes. Both formats passed the [physical test](../../benchmarks/results/2026-12-23_psp3006_step26.json). The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
 
