@@ -33,7 +33,9 @@ int main(int argc, char **argv)
     if (getenv("MANTI_TEST_SHORT"))
         ++bytes;
     if (manti_model_load(&model, read_exact, file, (uint64_t)bytes)) {
-        result = 2;
+        // Rejection must leave ownership empty before the caller cleans up.
+        if (!model.weights && !model.layers && !model.decoder.embedding)
+            result = 2;
         goto done;
     }
 

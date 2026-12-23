@@ -5,6 +5,7 @@ from pathlib import Path
 import shlex
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import zlib
@@ -12,6 +13,9 @@ import zlib
 import test_decoder as decoder
 import test_greedy as greedy
 from scalar_support import ROOT
+
+sys.path.insert(0, str(ROOT / 'tools'))
+import stories260k
 
 
 def serialize(model):
@@ -107,6 +111,49 @@ class ModelTest(unittest.TestCase):
                 for score, ref in zip(actual, expected):
                     self.assertAlmostEqual(score, ref, delta=1e-5 * (1 + abs(ref)))
                 self.assertEqual(ids, greedy.reference(model, prompt, 4, 15))
+
+    def test_int8_parity(self):
+        """Exercise the exporter, loader and decoder without optional assets."""
+        model, _ = decoder.fixture(2)
+        model.context_limit = 8
+        shape = (8, 16, 2, 2, 1, 16, 8)
+        payload = stories260k.quantize(serialize(model)[64:], shape)
+        self.path.write_bytes(stories260k.pack(payload, int8=True, shape=shape))
+        decoder.quantized_reference(model)
+        for prompt in greedy.PROMPTS:
+            actual, ids = run_model(self.runner, self.path, prompt, 15)
+            expected = decoder.reference(model, prompt)
+            self.assertEqual(len(actual), len(expected))
+            for score, ref in zip(actual, expected):
+                self.assertAlmostEqual(score, ref, delta=1e-5 * (1 + abs(ref)))
+            self.assertEqual(ids, greedy.reference(model, prompt, 4, 15))
+
+    def test_int8_validation(self):
+        """Use a padded 3-by-2 embedding and odd FFN width to test alignment."""
+        shape = (2, 3, 1, 1, 1, 3, 8)
+        # Six embedding values, six norms, four 2x2 and three 2x3 matrices.
+        source = struct.pack('<46f', *([1.0] * 46))
+        payload = stories260k.quantize(source, shape)
+        data = stories260k.pack(payload, int8=True, shape=shape)
+        self.path.write_bytes(data)
+        scores, ids = run_model(self.runner, self.path, [1], 2)
+        self.assertEqual(len(scores), 3)
+        self.assertEqual(ids, [1, 0, 0, 0, 0])
+
+        # Recompute checksums to isolate shape, scale, code and padding errors.
+        for offset, value in [(4, 1), (12, 1), (16, 0), (20, 0xffffffff),
+                              (28, 2), (32, 3), (44, 68), (48, len(payload) - 4),
+                              (52, 1), (76, 0x80808080), (80, 0x017f7f7f),
+                              (84, 0x7fc00000), (len(data) - 4, 0x7f800000)]:
+            with self.subTest(offset=offset):
+                self.reject(replace_word(data, offset, value))
+        # The last finite scale overflows when multiplied by code 127.
+        for bits in (0, 0xbf800000, 0x7fc00000, 0x7f800000, 0x7f7fffff):
+            self.reject(replace_word(data, 68, bits))
+        self.reject(data[:-1])
+        self.reject(data[:-1], short=True)
+        self.reject(data + b'x')
+        self.reject(data[:60] + bytes([data[60] ^ 1]) + data[61:])
 
     def test_lengths(self):
         """Exercise both size mismatch and an I/O failure after allocation."""

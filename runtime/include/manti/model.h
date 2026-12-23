@@ -8,7 +8,7 @@
 typedef struct {
     MantiDecoder decoder;
     MantiDecoderLayer *layers;
-    float *weights;
+    void *weights;  // One aligned allocation for all tensors, including INT8 codes.
 } MantiModel;
 
 /* Supply an empty, zero-initialized owner and the actual file length.

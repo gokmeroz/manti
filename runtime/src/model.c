@@ -1,4 +1,4 @@
-/* Parse ADR 0001 from a sequential reader without buffering a second model. */
+/* Parse ADRs 0001 and 0002 from a sequential reader without buffering a second model. */
 #include "manti/model.h"
 #include <float.h>
 #include <math.h>
@@ -33,6 +33,74 @@ void manti_model_free(MantiModel *model)
     }
 }
 
+/* The wire order groups each projection across layers. One table drives
+ * both the pre-allocation size check and the eventual borrowed views. */
+enum Group { EMBED, ATTN_NORM, QUERY, KEY, VALUE, OUTPUT, FFN_NORM, GATE,
+             DOWN, UP, FINAL_NORM, GROUPS };
+
+typedef struct {
+    size_t rows, cols, copies;  // A zero column count denotes an RMSNorm vector.
+    size_t offset, stride;     // Bytes, including any end-of-matrix padding.
+} TensorGroup;
+
+/* Dimension caps in the header check bound even the largest intermediate
+ * product well within uint64_t. Narrow only after checking the payload cap. */
+static size_t layout(TensorGroup *groups, int int8)
+{
+    uint64_t total = 0;
+    for (size_t i = 0; i < GROUPS; ++i) {
+        TensorGroup *g = groups + i;
+        uint64_t rows = g->rows, count = rows * g->cols;
+        uint64_t bytes = g->cols ? 4 * count : 4 * rows;
+        if (int8 && g->cols)
+            bytes = 4 * rows + ((count + 3) / 4) * 4;
+        uint64_t end = total + bytes * g->copies;
+        if (end > 32u * 1024 * 1024 || end > SIZE_MAX)
+            return 0;
+        g->offset = (size_t)total;
+        g->stride = (size_t)bytes;
+        total = end;
+    }
+    return (size_t)total;
+}
+
+/* Convert the float prefix in place after CRC verification. All starts and
+ * strides are multiples of four, including for odd FFN widths. */
+static int decode_tensor(unsigned char *data, const TensorGroup *g, int int8)
+{
+    size_t count = g->rows * g->cols;
+    size_t floats = int8 || !g->cols ? g->rows : count;
+    float *values = (float *)data;
+    for (size_t i = 0; i < floats; ++i) {
+        uint32_t bits = word(data + 4*i);
+        float value;
+        memcpy(&value, &bits, sizeof value);
+        if (!isfinite(value) || (int8 && g->cols && value <= 0))
+            return -1;
+        values[i] = value;
+    }
+    if (!int8 || !g->cols)
+        return 0;
+
+    // Only the largest magnitude per row needs an overflow check. Reject
+    // the reserved byte even though the general-purpose kernel accepts it.
+    const int8_t *codes = (const int8_t *)(values + floats);
+    for (size_t r = 0; r < g->rows; ++r) {
+        int peak = 0;
+        for (size_t c = 0; c < g->cols; ++c) {
+            int magnitude = abs(codes[r * g->cols + c]);
+            if (magnitude > peak)
+                peak = magnitude;
+        }
+        if (peak > 127 || !isfinite(values[r] * peak))
+            return -1;
+    }
+    for (size_t i = 4*floats + count; i < g->stride; ++i)
+        if (data[i])
+            return -1;
+    return 0;
+}
+
 /* Validate the complete layout before allocating or publishing any pointers. */
 int manti_model_load(MantiModel *out, MantiRead read_bytes, void *source,
                      uint64_t file_bytes)
@@ -44,9 +112,11 @@ int manti_model_load(MantiModel *out, MantiRead read_bytes, void *source,
         read_bytes(source, header, sizeof header))
         return -1;
 
-    // Version 1 fixes the architecture, dtype, offset and two reserved words.
-    if (memcmp(header, "MNTI", 4) || word(header+4) != 1 ||
-        word(header+8) != 1 || word(header+12) != 1 ||
+    // Only the two defined version/profile pairs are meaningful.
+    uint32_t version = word(header+4);
+    int int8 = version == 2;
+    if (memcmp(header, "MNTI", 4) || (!int8 && version != 1) ||
+        word(header+8) != 1 || word(header+12) != version ||
         word(header+44) != 64 || word(header+52) || word(header+56))
         return -1;
 
@@ -60,53 +130,60 @@ int manti_model_load(MantiModel *out, MantiRead read_bytes, void *source,
         return -1;
 
     size_t k = (d / h) * g;
-    uint64_t count = v*d + d + (uint64_t)n*(2*d + 2*d*d + 2*d*k + 3*d*f);
-    if (count > 32u*1024*1024/4 || count*4 != word(header+48) ||
-        file_bytes != 64 + count*4)
+    TensorGroup groups[GROUPS] = {
+        [EMBED] = {v,d,1,0,0}, [ATTN_NORM] = {d,0,n,0,0},
+        [QUERY] = {d,d,n,0,0}, [KEY] = {k,d,n,0,0},
+        [VALUE] = {k,d,n,0,0}, [OUTPUT] = {d,d,n,0,0},
+        [FFN_NORM] = {d,0,n,0,0}, [GATE] = {f,d,n,0,0},
+        [DOWN] = {d,f,n,0,0}, [UP] = {f,d,n,0,0},
+        [FINAL_NORM] = {d,0,1,0,0}
+    };
+    size_t bytes = layout(groups, int8);
+    if (!bytes || bytes != word(header+48) || file_bytes != 64 + bytes ||
+        n > SIZE_MAX / sizeof(MantiDecoderLayer))
         return -1;
 
-    // Only the local owner sees partially loaded weights on a short read.
+    // Read directly into private storage. No second model or expanded copy.
     MantiModel m = {0};
     m.layers = calloc(n, sizeof *m.layers);
-    m.weights = malloc((size_t)count * sizeof(float));
+    m.weights = malloc(bytes);
     if (!m.layers || !m.weights)
         goto fail;
-
+    unsigned char *data = m.weights;
     uint32_t crc = update_crc(UINT32_MAX, header, 60);
-    for (size_t i = 0; i < count;) {
-        unsigned char chunk[4096];
-        size_t take = count-i < sizeof chunk/4 ? (size_t)count-i : sizeof chunk/4;
-        if (read_bytes(source, chunk, take*4))
+    for (size_t i = 0; i < bytes;) {
+        size_t take = bytes - i < 4096 ? bytes - i : 4096;
+        if (read_bytes(source, data + i, take))
             goto fail;
-        crc = update_crc(crc, chunk, take*4);
-        for (size_t j = 0; j < take; ++j) {
-            uint32_t bits = word(chunk + 4*j);
-            float value;
-            memcpy(&value, &bits, sizeof value);
-            if (!isfinite(value))
-                goto fail;
-            m.weights[i++] = value;
-        }
+        crc = update_crc(crc, data + i, take);
+        i += take;
     }
     if ((crc ^ UINT32_MAX) != word(header+60))
         goto fail;
 
-    // Each group contains all layers. The FFN source stores down before up.
-    const float *norm = m.weights + v*d;
-    const float *q = norm + n*d, *key = q + n*d*d;
-    const float *value = key + n*k*d, *proj = value + n*k*d;
-    const float *ffn = proj + n*d*d, *gate = ffn + n*d;
-    const float *down = gate + n*f*d, *up = down + n*d*f;
+    // Validate every tensor before exposing even the first layer.
+    for (size_t j = 0; j < GROUPS; ++j) {
+        const TensorGroup *g = groups + j;
+        for (size_t i = 0; i < g->copies; ++i)
+            if (decode_tensor(data + g->offset + i*g->stride, g, int8))
+                goto fail;
+    }
     for (size_t i = 0; i < n; ++i) {
+        const float *view[GROUPS];
+        for (size_t j = 0; j < GROUPS; ++j) {
+            const TensorGroup *g = groups + j;
+            size_t index = g->copies == 1 ? 0 : i;
+            view[j] = (const float *)(data + g->offset + index*g->stride);
+        }
         m.layers[i] = (MantiDecoderLayer){
-            norm + i*d,
-            {d, h, g, 10000.f, q + i*d*d, key + i*k*d,
-             value + i*k*d, proj + i*d*d},
-            ffn + i*d,
-            {d, f, gate + i*f*d, up + i*f*d, down + i*f*d}
+            view[ATTN_NORM],
+            {d, h, g, 10000.f, view[QUERY], view[KEY], view[VALUE], view[OUTPUT], int8},
+            view[FFN_NORM],
+            {d, f, view[GATE], view[UP], view[DOWN], int8}
         };
     }
-    m.decoder = (MantiDecoder){d, v, n, t, 1e-5f, m.weights, up + n*f*d, m.layers};
+    const float *final = (const float *)(data + groups[FINAL_NORM].offset);
+    m.decoder = (MantiDecoder){d, v, n, t, 1e-5f, m.weights, final, m.layers, int8};
     *out = m;
     return 0;
 

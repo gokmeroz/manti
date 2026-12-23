@@ -46,6 +46,37 @@ the prompt. The second prompt `[1, 4, 7]` exercises three positions. Compare
 each absolute error with `1e-5 * (1 + abs(reference))`. Require exact token IDs.
 These checks establish numerical agreement for these inputs only.
 
+## Step 25 · Verify INT8 on desktop
+
+Prepare the v1 baseline above first. The same exporter with `--int8` writes
+`stories260K-int8.manti` and `stories260K-int8.json` beside it. Omit
+`--export` to check both files against a fresh conversion of the pinned
+source. The desktop app selects the precision from the header.
+
+```sh
+python3 -B tools/stories260k.py --int8 --export models/stories260K
+python3 -B tools/stories260k.py --int8 models/stories260K
+make -C apps/manti-desktop
+apps/manti-desktop/manti-run models/stories260K/stories260K-int8.manti models/stories260K/tok512.bin
+MANTI_SANITIZE=1 python3 -B tests/check_stories.py --int8 models/stories260K
+```
+
+The [desktop record](../benchmarks/results/2026-12-23_desktop_int8.json)
+covers 2,048 scores. Python independently quantizes the original weights
+in memory. C reads the [v2 artifact](decisions/0002-int8-model-format.md).
+The same per-score tolerance as v1 applies. The separate `vs_fp32` fields
+compare the two C runs and quantify changes introduced by quantization.
+
+| Prompt | Maximum absolute error vs Python INT8 | Mean absolute difference vs C FP32 | Maximum absolute difference vs C FP32 |
+|---|---:|---:|---:|
+| `[1]` | 0.00000440 | 0.04994 | 0.15683 |
+| `[1, 4, 7]` | 0.00001045 | 0.05383 | 0.22905 |
+
+Both four-token continuations matched FP32 for these prompts. The file
+shrank from 1,040,192 to 276,256 bytes (73.44%). Held-out quality and
+physical PSP speed and memory remain unmeasured for INT8. The PSP app
+still expects the Step 22 FP32 file.
+
 ## Loader lifetime
 
 Start with `MantiModel model = {0}`. Supply the actual file length and a

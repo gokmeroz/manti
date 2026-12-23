@@ -18,7 +18,7 @@ static float silu(float x)
 }
 
 /* Check byte limits before multiplying dimensions, including on 32-bit PSP.
- * All three matrices contain width * intermediate floats each. */
+ * All three matrices contain width * intermediate elements each. */
 size_t manti_swiglu_scratch_f32(const MantiSwiGLU *layer)
 {
     size_t limit = SIZE_MAX / sizeof(float);
@@ -47,8 +47,9 @@ int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer
     size_t intermediate = layer->intermediate;
     float *gate = scratch;
     float *up = scratch + intermediate;
-    manti_matvec_f32(gate, layer->w_gate, input, intermediate, width);
-    manti_matvec_f32(up, layer->w_up, input, intermediate, width);
+    if (manti_project(gate, layer->w_gate, input, intermediate, width, layer->int8) ||
+        manti_project(up, layer->w_up, input, intermediate, width, layer->int8))
+        return -1;
 
     // Each activated gate scales its matching feature. Reuse the gate
     // buffer because the original projection is no longer needed.
@@ -57,6 +58,5 @@ int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer
     }
 
     // Combine the gated features back into the decoder's hidden width.
-    manti_matvec_f32(output, layer->w_down, gate, width, intermediate);
-    return 0;
+    return manti_project(output, layer->w_down, gate, width, intermediate, layer->int8);
 }
