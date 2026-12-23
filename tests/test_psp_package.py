@@ -40,7 +40,7 @@ class PackageTest(unittest.TestCase):
             self.assertLessEqual(size, limit)
             self.assertLessEqual(values + offset + limit, len(sfo))
             fields[name] = (kind, sfo[values + offset:values + offset + size])
-        self.assertEqual(fields['TITLE'], (0x204, b'Manti v0.0\0'))
+        self.assertEqual(fields['TITLE'], (0x204, b'Manti V0.3\0'))
         self.assertEqual(fields['CATEGORY'], (0x204, b'MG\0'))
         for name in ('BOOTABLE', 'MEMSIZE'):
             self.assertEqual(fields[name], (0x404, struct.pack('<I', 1)))

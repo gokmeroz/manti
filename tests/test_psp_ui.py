@@ -1,0 +1,179 @@
+"""Test the PSP screens, buttons and story pacing with host rendering.
+
+Synthetic weights cover the behavior in CI. Tests of the real openings need
+the optional stories260K files and skip without them. Host rendering uses the
+device's drawing code but says nothing about PSP speed or the real display.
+"""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from scalar_support import ROOT
+from test_model import build_runner
+from test_psp_files import fixture
+
+APP = 'apps/manti-psp/'
+MODELS = ROOT / 'models/stories260K'
+HOME, STORY, CHECK, PROBLEM = 1, 2, 3, 4  # MantiScreen in app.h.
+IDLE, REDRAW, LOAD, RUN_CHECK = range(4)  # MantiAction in app.h.
+PAUSED, WRITING, ENDED, FULL, FAILED = range(5)  # MantiStoryState in story.h.
+LIMIT, PART, CLOSE = 128, 30, 100  # STORY_IDS, STORY_PART, STORY_CLOSE.
+
+
+class PSPInterfaceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Build once. The runner links the real loader-independent sources."""
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.folder = Path(folder.name)
+        cls.runner = build_runner(folder.name, 'tests/psp_ui_runner.c',
+                                  # Long stories take minutes without -O2.
+                                  ['-O2', '-I' + APP] + [APP + name for name in
+                                                  ('app.c', 'canvas.c', 'story.c')])
+
+    def run_script(self, script, repeat_id=None, real=False, images=False):
+        """Return one dictionary per step and the last story. Text holds bytes."""
+        if real:
+            model, vocab = MODELS / 'stories260K.manti', MODELS / 'tok512.bin'
+            if not model.exists() or not vocab.exists():
+                self.skipTest('Prepare the optional files in docs/desktop-model.md')
+        else:
+            model, vocab = self.folder / 'model', self.folder / 'vocab'
+            data = fixture(repeat_id, last_ids=(378,))  # Ends the first opening.
+            model.write_bytes(data[0])
+            vocab.write_bytes(data[1])
+        args = [self.runner, model, vocab, script] + ([self.folder] if images else [])
+        result = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual((result.returncode, result.stderr), (0, ''), result.stdout)
+        steps = []
+        for row in result.stdout.splitlines():
+            fields = dict(field.split('=') for field in row.split()[1:])
+            text = bytes.fromhex(fields.pop('text'))
+            steps.append({key: int(value) for key, value in fields.items()} | {'text': text})
+        return steps, steps[-1]['text']
+
+    def test_menu(self):
+        """The selection wraps in both directions and idle frames do nothing."""
+        steps, _ = self.run_script('uddddd.')
+        self.assertEqual([s['selected'] for s in steps], [4, 0, 1, 2, 3, 4, 4])
+        self.assertEqual([s['action'] for s in steps], [REDRAW] * 6 + [IDLE])
+
+    def test_check_needs_confirmation(self):
+        """Triangle alone must not start the long benchmark."""
+        steps, _ = self.run_script('totx')
+        self.assertEqual([s['screen'] for s in steps], [CHECK, HOME, CHECK, CHECK])
+        self.assertEqual([s['action'] for s in steps], [REDRAW, REDRAW, REDRAW, RUN_CHECK])
+
+    def test_problem_retry(self):
+        """Every cause draws a message, and only X tries to load again."""
+        steps, _ = self.run_script('0o1o2o3o4o5ox')
+        self.assertTrue(all(s['screen'] == PROBLEM for s in steps))
+        self.assertEqual([s['action'] for s in steps[1::2]], [IDLE] * 6)
+        self.assertEqual(steps[-1]['action'], LOAD)
+
+    def test_stop_and_continue(self):
+        """Show the opening first, stop without another token, then resume."""
+        steps, _ = self.run_script('x..o.x.oo')
+        start = steps[0]['ids']
+        self.assertEqual([s['ids'] - start for s in steps], [0, 1, 2, 2, 2, 2, 3, 3, 3])
+        self.assertEqual([s['state'] for s in steps],
+                         [WRITING] * 3 + [PAUSED] * 2 + [WRITING] * 2 + [PAUSED] * 2)
+        self.assertEqual(steps[-1]['screen'], HOME)
+
+    def test_sentence_pauses(self):
+        """A model that writes only periods pauses at each part, then ends."""
+        steps, _ = self.run_script('xwxwxwxw', repeat_id=3 + ord('.'))
+        start = steps[0]['ids']
+        self.assertEqual([(s['ids'], s['state']) for s in steps[1::2]],
+                         [(start + PART * i, PAUSED) for i in (1, 2, 3)] + [(CLOSE, FULL)])
+
+    def test_open_quote(self):
+        """A period inside quotation marks is not a place to pause."""
+        steps, _ = self.run_script('xw', repeat_id=3 + ord('"'))
+        # Quotes alone never form a sentence, so only the limit stops this.
+        self.assertEqual((steps[-1]['ids'], steps[-1]['state']), (LIMIT, FULL))
+
+    def test_length_limit(self):
+        """Without any sentence end, stop at the limit and return home on X."""
+        steps, text = self.run_script('xwx')
+        self.assertEqual((steps[1]['ids'], steps[1]['state']), (LIMIT, FULL))
+        self.assertEqual(steps[2]['screen'], HOME)
+        self.assertTrue(text)
+
+    def test_end_of_text(self):
+        """An immediate EOS keeps the opening and finishes the story."""
+        steps, _ = self.run_script('xwo', repeat_id=2)
+        self.assertEqual((steps[1]['ids'], steps[1]['state']), (steps[0]['ids'] + 1, ENDED))
+        self.assertEqual(steps[2]['screen'], HOME)
+
+    def test_incomplete_character(self):
+        """Never show a partial UTF-8 character. Report one that cannot finish."""
+        # 0xC3 starts a two-byte character that this model never completes.
+        steps, text = self.run_script('xw', repeat_id=3 + 0xC3)
+        self.assertEqual(steps[-1]['state'], FAILED)
+        self.assertEqual(steps[-1]['ids'], steps[0]['ids'] + 4)
+        self.assertEqual(text, steps[0]['text'])
+        text.decode('utf-8')
+
+    def test_scroll(self):
+        """Many line breaks overflow the page. Scrolling stops at both ends."""
+        steps, text = self.run_script('xw' + 'u' * 130 + 'd' * 130, repeat_id=3 + 10)
+        # A trailing newline ends a line and does not start another.
+        hidden = text.count(b'\n') - 8
+        self.assertGreater(hidden, 0)
+        self.assertEqual(max(s['scroll'] for s in steps), hidden)
+        self.assertEqual(steps[131]['scroll'], hidden)
+        self.assertEqual(steps[-1]['scroll'], 0)
+        self.assertEqual(steps[-1]['action'], IDLE)
+
+    def test_images(self):
+        """Keep text inside the margins, and highlight the selection."""
+        self.run_script('sdsxwsts1s2s3s4s', repeat_id=3 + ord('W'), images=True)
+        pages = []
+        for path in sorted(self.folder.glob('*.ppm')):
+            data = path.read_bytes()
+            self.assertEqual(data[:15], b'P6 480 272 255\n')
+            pages.append(data[15:])
+            for y in range(272):
+                # Any text would differ from the row's flat background color.
+                row = pages[-1][y * 1440:(y + 1) * 1440]
+                self.assertEqual(len(set(row[i:i + 3] for i in range(0, 48, 3))), 1)
+                self.assertEqual(row[1440 - 48:], row[:48])
+        self.assertEqual(len(pages), 8)
+        self.assertNotEqual(pages[0], pages[1])
+
+    def test_starters_source(self):
+        """The compiled IDs must match the vocabulary and decode to the menu text."""
+        if not (MODELS / 'tok512.bin').exists():
+            self.skipTest('Prepare the optional files in docs/desktop-model.md')
+        generated = subprocess.check_output([sys.executable, '-B', ROOT / 'tools/psp_starters.py'])
+        self.assertEqual(generated, (ROOT / APP / 'starters.inc').read_bytes())
+        sys.path.insert(0, str(ROOT / 'tools'))
+        self.addCleanup(sys.path.remove, str(ROOT / 'tools'))
+        from psp_starters import STARTERS
+        for i, opening in enumerate(STARTERS):
+            _, text = self.run_script('d' * i + 'x', real=True)
+            self.assertEqual(text.decode(), opening)
+
+    def test_real_stories(self):
+        """Each real story pauses or ends on a complete sentence every time."""
+        for i in range(5):
+            with self.subTest(opening=i):
+                # A finished story returns home on X, so w then does nothing.
+                steps, _ = self.run_script('d' * i + 'xwxwxw', real=True)
+                stops = [s for s in steps[i + 1::2] if s['screen'] == STORY]
+                self.assertGreaterEqual(len(stops), 2)
+                self.assertEqual(stops[-1]['state'], FULL)
+                for stop in stops:
+                    self.assertIn(stop['state'], (PAUSED, FULL))
+                    self.assertLess(stop['ids'], LIMIT)
+                    self.assertRegex(stop['text'].decode(), r'[.!?]"?$')
+                    self.assertEqual(stop['text'].count(b'"') % 2, 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

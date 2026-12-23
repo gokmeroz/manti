@@ -1,0 +1,106 @@
+/* Drive the PSP interface on the host with real drawing and generation code.
+ * Usage: runner MODEL VOCAB SCRIPT [FOLDER]. Each script letter is one step:
+ * x o t u d press a button, . waits, w writes until the story stops,
+ * s saves the screen to FOLDER as a numbered PPM image, 0-5 show a problem.
+ * After each step, print the screen, selection, scroll, state, ID count and
+ * the story bytes in hexadecimal. */
+#include "app.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int read_exact(void *source, unsigned char *dst, size_t bytes)
+{
+    return fread(dst, 1, bytes, source) == bytes ? 0 : -1;
+}
+
+static FILE *open_input(const char *path, uint64_t *bytes)
+{
+    FILE *file = fopen(path, "rb");
+    assert(file && !fseek(file, 0, SEEK_END));
+    *bytes = (uint64_t)ftell(file);
+    rewind(file);
+    return file;
+}
+
+/* Draw every step, even when it is not saved, so sanitizers see all pages. */
+static void save(const MantiCanvas *canvas, const char *folder, int index)
+{
+    char path[1024];
+    snprintf(path, sizeof path, "%s/%02d.ppm", folder, index);
+    FILE *file = fopen(path, "wb");
+    assert(file);
+    fprintf(file, "P6 %d %d 255\n", CANVAS_WIDTH, CANVAS_HEIGHT);
+    for (int i = 0; i < CANVAS_WIDTH * CANVAS_HEIGHT; ++i) {
+        uint32_t p = canvas->pixels[i];
+        unsigned char rgb[] = {p & 255, p >> 8 & 255, p >> 16 & 255};
+        assert(p >> 24 == 255 && fwrite(rgb, 1, 3, file) == 3);
+    }
+    assert(!fclose(file));
+}
+
+int main(int argc, char **argv)
+{
+    assert(argc == 4 || argc == 5);
+    MantiFiles files = {0};
+    uint64_t bytes;
+    FILE *file = open_input(argv[1], &bytes);
+    assert(!manti_model_load(&files.model, read_exact, file, bytes));
+    fclose(file);
+    file = open_input(argv[2], &bytes);
+    files.vocab = manti_vocab_load(read_exact, file, bytes, files.model.decoder.vocab_size);
+    assert(files.vocab);
+    fclose(file);
+
+    // A context below the story limit must fail before allocation.
+    MantiDecoder small = files.model.decoder;
+    small.context_limit = STORY_IDS - 1;
+    assert(!manti_story_create(&small, files.vocab));
+
+    MantiApp app = {0};
+    app.files = &files;
+    app.story = manti_story_create(&files.model.decoder, files.vocab);
+    assert(app.story);
+    // An exact heap allocation lets the sanitizer catch drawing outside it.
+    MantiCanvas canvas = {malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint32_t))};
+    assert(canvas.pixels);
+    manti_app_draw(&app, &canvas);
+    app.screen = SCREEN_HOME;
+
+    static const char keys[] = "xotud";
+    int images = 0;
+    for (const char *step = argv[3]; *step; ++step) {
+        const char *key = strchr(keys, *step);
+        MantiAction action = APP_IDLE;
+        if (key) {
+            action = manti_app_update(&app, 1u << (key - keys));
+        } else if (*step == '.') {
+            action = manti_app_update(&app, 0);
+        } else if (*step == 'w') {
+            while (app.story->state == STORY_WRITING)
+                action = manti_app_update(&app, 0);
+        } else if (*step >= '0' && *step <= '5') {
+            app.screen = SCREEN_PROBLEM;
+            files.problem = (MantiFileProblem)(*step - '0');
+            files.name = "stories260K.manti";
+            files.code = files.problem == FILES_MISSING ? (int)0x80010002 : 0;
+        } else {
+            assert(*step == 's' && argc == 5);
+        }
+        manti_app_draw(&app, &canvas);
+        if (*step == 's')
+            save(&canvas, argv[4], images++);
+        printf("%c action=%d screen=%d selected=%u scroll=%u state=%d ids=%u text=", *step,
+               (int)action, (int)app.screen, app.selected, (unsigned)app.scroll,
+               (int)app.story->state, (unsigned)app.story->length);
+        for (size_t i = 0; i < app.story->bytes; ++i)
+            printf("%02x", app.story->text[i]);
+        putchar('\n');
+    }
+    free(canvas.pixels);
+    free(app.story);
+    manti_vocab_free(files.vocab);
+    manti_model_free(&files.model);
+    return 0;
+}

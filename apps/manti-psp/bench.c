@@ -1,5 +1,7 @@
-/* Benchmark the fixed stories260K prompts offline on the PSP.
+/* Benchmark the fixed stories260K prompts offline on the PSP. The interface
+ * opens this report as the hardware check. It uses the debug text screen.
  * Leave clock settings and Memory Stick contents unchanged. */
+#include "bench.h"
 #include <pspkernel.h>
 #include <pspdebug.h>
 #include <pspctrl.h>
@@ -8,22 +10,6 @@
 #include "generate.h"
 #include "files.h"
 #include "parity.h"
-
-PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
-PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-/* Request 2 MiB for the 1,040,128 weight bytes, layer views, vocabulary
- * and C library allocations. Actual headroom requires a device test. */
-PSP_HEAP_SIZE_KB(2048);
-
-/* The main thread waits in callback mode so HOME can request an exit. */
-static int exit_requested(int arg1, int arg2, void *common)
-{
-    (void)arg1;
-    (void)arg2;
-    (void)common;
-    sceKernelExitGame();
-    return 0;
-}
 
 /* Require a release before accepting X. A held launch button must not
  * skip a page. Wait 20 ms between polls to avoid a busy loop. */
@@ -106,15 +92,11 @@ static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
 }
 
 /* Run all three trials without user delays. Keep the last complete report
- * visible for a photo, then display the timing table on a separate page. */
-int main(void)
+ * visible for a photo, then display the timing table on a separate page.
+ * The caller must release its own model first, so heap readings start low. */
+void manti_bench_run(void)
 {
     pspDebugScreenInit();
-    SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
-    int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
-    if (status < 0)
-        pspDebugScreenPrintf("HOME callback error 0x%08X\n", (unsigned)status);
-
     // Reload in sequence so only one model occupies the heap at a time.
     for (int int8 = 0; int8 <= 1; ++int8) {
         MantiRam ram = {0};
@@ -123,7 +105,7 @@ int main(void)
             if (i || int8)
                 pspDebugScreenClear();
             trials[i].int8 = int8;
-            pspDebugScreenPrintf("Manti v0.0 | stories260K %s | Step 26 | trial %d/%d\n",
+            pspDebugScreenPrintf("Manti V0.3 | stories260K %s | Step 26 | trial %d/%d\n",
                                  int8 ? "INT8" : "FP32", i + 1, TRIALS);
             if (run_trial(trials, i, &ram)) {
                 pspDebugScreenPrintf("Trial failed. No timing summary.\n");
@@ -143,8 +125,6 @@ int main(void)
         }
     }
 done:
-    pspDebugScreenPrintf("Photograph this screen. Press X to exit.\n");
+    pspDebugScreenPrintf("Photograph this screen. Press X to return.\n");
     wait_for_cross();
-    sceKernelExitGame();
-    return 0;
 }
