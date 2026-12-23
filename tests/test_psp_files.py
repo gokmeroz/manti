@@ -14,13 +14,17 @@ from scalar_support import ROOT
 from test_model import build_runner, stories260k
 
 
-def fixture(repeat_id=None):
-    """Build a fixed-size synthetic model. Default scores tie at zero."""
+def fixture(repeat_id=None, last_ids=(1, 7)):
+    """Build a fixed-size synthetic model. Default scores tie at zero.
+
+    With repeat_id, any prompt that ends in one of last_ids produces that
+    token at every step.
+    """
     payload = bytearray(260032 * 4)
     if repeat_id is not None:
         # Zero attention and FFN preserve the prompt embedding. Make the
         # target row win the tied output projection at every generation step.
-        for token in (1, 7, repeat_id):
+        for token in (*last_ids, repeat_id):
             struct.pack_into('<f', payload, token * 64 * 4, 2 if token == repeat_id else 1)
         struct.pack_into('<f', payload, len(payload) - 64 * 4, 1)  # Final RMSNorm.
     header = struct.pack('<4s14I', b'MNTI', 1, 1, 1, 64, 172, 5, 8, 4,
@@ -44,7 +48,7 @@ class PSPFilesTest(unittest.TestCase):
         cls.folder = Path(folder.name)
         cls.runner = build_runner(folder.name, 'tests/psp_files_runner.c',
                                   ['-Itests/psp_stubs', '-Iapps/manti-psp',
-                                   '-Dmain=manti_psp_main', 'apps/manti-psp/main.c',
+                                   'apps/manti-psp/bench.c',
                                    'apps/manti-psp/timing.c', 'apps/manti-psp/parity.c',
                                    'apps/manti-psp/files.c', 'apps/manti-psp/ram.c',
                                    'apps/manti-psp/generate.c'])
@@ -257,6 +261,21 @@ class PSPFilesTest(unittest.TestCase):
                                ('large', 'Size 4296007488')]:
             with self.subTest(fault=fault):
                 self.check_load(fault, message)
+
+    def test_problem_causes(self):
+        """Each failure must select the message that tells the user what to do."""
+        missing, size, read, damaged = 1, 2, 3, 4  # MantiFileProblem in files.h.
+        for fault, problem, name, code in [
+                ('missing', missing, 'tok512.bin', '0x80010002'),
+                ('open', read, 'tok512.bin', '0xFFFFFFF9'),
+                ('large', size, 'stories260K.manti', '0x00000000'),
+                ('read', read, 'stories260K.manti', '0xFFFFFFF6'),
+                ('eof', read, 'tok512.bin', '0x00000000'),
+                ('close', read, 'tok512.bin', '0xFFFFFFF5')]:
+            with self.subTest(fault=fault):
+                self.check_load(fault, f'Problem {problem} {name} {code}')
+        self.model.write_bytes(self.model.read_bytes()[:-1] + b'\x01')
+        self.check_load(error=f'Problem {damaged} stories260K.manti 0x00000000')
 
     def test_bad_files(self):
         """Reject truncated input, a damaged model CRC and invalid byte markers."""

@@ -6,9 +6,19 @@
 #include "manti/model.h"
 #include "manti/vocab.h"
 
+/* The reason for a failed load, for the message on the problem screen. */
+typedef enum {
+    FILES_OK, FILES_MISSING, FILES_SIZE, FILES_READ, FILES_DAMAGED, FILES_MEMORY
+} MantiFileProblem;
+
+/* Name and code describe the last file opened. Code is a PSP error or zero.
+ * All three problem fields stay readable after manti_files_free(). */
 typedef struct {
     MantiModel model;
     MantiVocab *vocab;
+    MantiFileProblem problem;
+    const char *name;
+    int code;
 } MantiFiles;
 
 /* Pass an empty owner and writable memory and timing records. Return zero

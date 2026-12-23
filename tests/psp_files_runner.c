@@ -1,9 +1,7 @@
 /* Run the PSP benchmark and file adapter against local host files and an optional fault.
  * Verify path, access, cleanup and the lifetime of both loaded objects. */
-// Rename the device entry point at compile time, keeping this test's main.
-#undef main
-int manti_psp_main(void);
 #include <pspkernel.h>
+#include "bench.h"
 #include "files.h"
 #include "generate.h"
 #include "parity.h"
@@ -79,6 +77,8 @@ SceUID sceIoOpen(const char *path, int flags, int mode)
     assert(flags == PSP_O_RDONLY && !mode);
     if (opened == 1 && !strcmp(fault, "open"))
         return -7;
+    if (opened == 1 && !strcmp(fault, "missing"))
+        return (int)0x80010002;
     file = fopen(paths[opened % 2 ? 1 : quant ? 2 : 0], "rb");
     assert(file);
     return ++opened;
@@ -222,12 +222,12 @@ int main(int argc, char **argv)
     // Run the complete application, including reloads, page changes and
     // cleanup. Faults must stop the benchmark before the second trial.
     if (!strcmp(fault, "benchmark") || !strcmp(fault, "bad8") || strstr(fault, "timer")) {
-        int status = manti_psp_main();
+        manti_bench_run();
         assert(!file && opened == closed);
         assert(opened == (!strcmp(fault, "benchmark") ? 12 :
                           !strcmp(fault, "bad8") ? 7 :
                           !strcmp(fault, "load_timer") ? 1 : 2));
-        return status;
+        return 0;
     }
     MantiTrial trial = {0};
     MantiFiles pair = {0};
@@ -243,6 +243,10 @@ int main(int argc, char **argv)
         check_buffers(&pair, &ram);
         manti_files_free(&pair);
     }
+    // The problem screen needs a cause exactly when the load failed.
+    assert(!result == (pair.problem == FILES_OK) && pair.name);
+    if (result)
+        printf("Problem %d %s 0x%08X\n", (int)pair.problem, pair.name, (unsigned)pair.code);
     assert(!pair.vocab && !pair.model.weights && !pair.model.layers);
     assert(!pair.model.decoder.embedding);
     return result ? 2 : 0;

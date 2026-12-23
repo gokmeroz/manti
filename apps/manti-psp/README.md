@@ -1,10 +1,70 @@
-# Mantı PSP score comparison and performance test
+# Mantı for PSP
 
-Step 26 runs three FP32 trials followed by three INT8 trials offline. Each trial loads stories260K and its
+Mantı writes short stories offline. The current story model is the external
+stories260K test model, not Mantı's own checkpoint.
+
+## Use the application
+
+1. **Choose an opening** with up and down, then press X.
+2. **Read along** while the story is written. Press O to stop.
+3. When it pauses, press X to keep going or O to start a new story.
+
+HOME quits at any time. Triangle on the first screen opens the hardware
+check described below. If a file is missing or damaged, the screen names it
+and says where to copy it.
+
+Limits of this version:
+
+- Each opening always gives the same story. The runtime always selects the
+  most likely token and has no random sampling yet.
+- You cannot type your own opening. The runtime has no text encoder yet.
+- Writing slows down as the story grows, because each new token recomputes
+  the whole story. Expect about 22 ms per token of existing text at 222 MHz,
+  estimated from the [Step 21 timings](../../benchmarks/results/2026-12-20_psp3006_step21.json).
+  Stories end after 100 to 128 tokens for this reason.
+
+The owner ran this interface on the physical PSP-3006 on 2026-12-23 and
+reported that it works. That build had a different menu title. No timings,
+photos or hardware check results were recorded for it.
+
+## Source layout
+
+| File | Purpose |
+| --- | --- |
+| `main.c` | Display, buttons, HOME, model loading. The only new PSP-specific file |
+| `app.c` | Screens and what each button does |
+| `story.c` | Generates one token at a time and decides where to pause |
+| `canvas.c` | Text, icons and shapes drawn in memory |
+| `bench.c` | Hardware check with the unchanged Step 26 measurements |
+| `files.c` | Reads the model and vocabulary and reports the cause of a failure |
+
+`tests/test_psp_ui.py` runs the real screens and story code on the host. To
+save screens as images, build its runner and pass a script. The letters are
+listed at the top of `tests/psp_ui_runner.c`.
+
+`font.inc` and `starters.inc` are generated. Rebuild them only to change the
+font or the openings:
+
+```sh
+python3 tools/psp_font.py Nunito.ttf > apps/manti-psp/font.inc  # Needs Pillow.
+python3 -B tools/psp_starters.py > apps/manti-psp/starters.inc
+```
+
+The font is Nunito under the SIL Open Font License. Keep
+[FONT-LICENSE.txt](FONT-LICENSE.txt) with any distribution.
+
+## Hardware check: score comparison and performance test
+
+Press Triangle, then X. The check releases the story model first.
+It runs three FP32 trials followed by three INT8 trials offline. Each trial loads stories260K and its
 vocabulary once, allocates a shared workspace, runs the two fixed prompts
 in order, then releases the workspace and both files. The application
 reads the CPU and bus clocks before and after generation in each trial.
 It does not change them.
+
+The Step 26 record used an application that started directly in this check.
+Compare new readings of partition memory with care. The interface adds a
+522,240-byte canvas and an exit thread outside the C heap.
 
 ## Build and check the package
 
@@ -38,7 +98,7 @@ temporary container. A successful `cmp` gives no output. Compare the
 The package tests skip if the local PBP file is absent.
 
 The [Step 26 build record](../../benchmarks/results/2026-12-23_psp_int8_build.json)
-gives the local hashes. Both formats passed the [physical test](../../benchmarks/results/2026-12-23_psp3006_step26.json). The package contains
+gives the hashes of the version before the story interface. Both formats passed the [physical test](../../benchmarks/results/2026-12-23_psp3006_step26.json). The package contains
 the menu information and a stripped 32-bit MIPS executable. Keep the
 generated files out of Git.
 
@@ -88,15 +148,15 @@ ms0:/PSP/GAME/Manti/
     tok512.bin
 ```
 
-Before transfer, verify the volume and back up the installed Step 22
+Before transfer, verify the volume and back up the installed Step 26
 executable separately. Its SHA-256 must match the
-[Step 22 record](../../benchmarks/results/2026-12-20_psp_parity.json).
-Stop on any unexpected file or hash. Keep the verified FP32 model and
-vocabulary, add the 276,256-byte INT8 model and replace only the app
-executable. Verify all four destination hashes and eject safely.
+[Step 26 record](../../benchmarks/results/2026-12-23_psp3006_step26.json).
+Stop on any unexpected file or hash. Keep both verified models and the
+vocabulary, and replace only the app executable. Verify all four
+destination hashes and eject safely.
 Leave firmware and clocks unchanged.
 
-The menu title is `Manti v0.0`. The startup check expects token ID 1 for
+The menu title is `Manti V0.3`. The startup check expects token ID 1 for
 scores `[-2, 3, 3, 0]`. If the check passes, the application opens each file
 for reading. It shows the path before each attempt. Expect these results
 for the verified files. Memory rows are omitted from this example.
@@ -140,7 +200,7 @@ screen keeps the ID line and shows the error. Photograph the complete
 first page, including both clock readings and all memory rows.
 Press X once to see the timing report. Photograph the complete second
 page. Press X to start INT8. Repeat both photos for INT8, then press X
-to exit. Save four photos total. Record all six start and end heap
+to return to the first screen. Save four photos total. Record all six start and end heap
 readings from the timing pages to check whether the 208-byte increase
 seen in Step 22 grows. Save physical observations in `benchmarks/results/`
 with firmware, clocks, revision, prompts and file hashes.
@@ -148,7 +208,7 @@ with firmware, clocks, revision, prompts and file hashes.
 The loaders check file sizes, the model format and CRC, and the vocabulary
 structure. SHA-256 verification takes place on the host. A load failure
 can also indicate insufficient heap space. Photograph the entire screen
-if a check fails. Release X and press X again to exit.
+if a check fails. Release X and press X again to return.
 
 ## Read the Step 26 result on page 1
 

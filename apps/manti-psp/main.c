@@ -1,21 +1,27 @@
-/* Benchmark the fixed stories260K prompts offline on the PSP.
- * Leave clock settings and Memory Stick contents unchanged. */
+/* PSP entry point: display, buttons, HOME and the lifetime of the model.
+ * Screens live in app.c and the hardware check in bench.c. The application
+ * reads three local files. It writes nothing and changes no clocks. */
 #include <pspkernel.h>
-#include <pspdebug.h>
 #include <pspctrl.h>
+#include <pspdisplay.h>
+#include <pspge.h>
 #include <psppower.h>
 #include <stdlib.h>
-#include "generate.h"
-#include "files.h"
-#include "parity.h"
+#include <string.h>
+#include "app.h"
+#include "bench.h"
 
 PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-/* Request 2 MiB for the 1,040,128 weight bytes, layer views, vocabulary
- * and C library allocations. Actual headroom requires a device test. */
+/* 2 MiB holds the 1,040,128 weight bytes, layer views, vocabulary and the
+ * story workspace of about 392,000 bytes. The canvas is static, outside it. */
 PSP_HEAP_SIZE_KB(2048);
 
-/* The main thread waits in callback mode so HOME can request an exit. */
+/* The display needs rows of 512 pixels. The debug screen owns page 0 of
+ * video memory, so the interface alternates between pages 1 and 2. */
+enum { STRIDE = 512, PAGE_BYTES = STRIDE * CANVAS_HEIGHT * 4 };
+static uint32_t pixels[CANVAS_WIDTH * CANVAS_HEIGHT];
+
 static int exit_requested(int arg1, int arg2, void *common)
 {
     (void)arg1;
@@ -25,126 +31,116 @@ static int exit_requested(int arg1, int arg2, void *common)
     return 0;
 }
 
-/* Require a release before accepting X. A held launch button must not
- * skip a page. Wait 20 ms between polls to avoid a busy loop. */
-static int wait_for_cross(void)
+/* Handle HOME in its own thread. The main thread can spend seconds in one
+ * forward pass and could not answer the request during that time. */
+static int exit_thread(SceSize args, void *argp)
 {
-    int released = 0;
-    for (;;) {
-        SceCtrlData pad;
-        sceKernelDelayThreadCB(20000);
-        int result = sceCtrlPeekBufferPositive(&pad, 1);
-        if (result < 0) {
-            pspDebugScreenPrintf("Controller error 0x%08X\n", (unsigned)result);
-            return -1;
-        }
-        if (!result)
-            continue;
-        if (!(pad.Buttons & PSP_CTRL_CROSS))
-            released = 1;
-        else if (released)
-            return 0;
-    }
+    (void)args;
+    (void)argp;
+    int id = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
+    if (id >= 0 && sceKernelRegisterExitCallback(id) >= 0)
+        sceKernelSleepThreadCB();
+    return 0;
 }
 
-/* Release all inputs between trials. Keep the peak across all samples. */
-static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
+/* Collect presses since the last call. The driver latches them on each
+ * display frame, so a tap during a forward pass is not lost. */
+static unsigned read_presses(void)
 {
-    MantiTrial *trial = &trials[index];
-    int result = -1;
-    const float scores[] = {-2.0f, 3.0f, 3.0f, 0.0f};
-    uint32_t token;
-    int ok = !manti_argmax_f32(&token, scores, 4) && token == 1;
-    pspDebugScreenPrintf("Scalar token selection: %s\n", ok ? "PASS" : "FAIL");
-    pspDebugScreenPrintf("Bytes    Heap used Heap free  Part free    Largest\n");
-    trial->heap_start = manti_ram_sample(ram, "Start");
-    MantiFiles files = {0};
-    if (!ok) {
-        pspDebugScreenPrintf("File check skipped.\n");
-    } else if (manti_files_load(&files, ram, trial)) {
-        pspDebugScreenPrintf("File load: FAIL\n");
+    static const struct { unsigned psp, press; } map[] = {
+        {PSP_CTRL_CROSS, PRESS_CROSS}, {PSP_CTRL_CIRCLE, PRESS_CIRCLE},
+        {PSP_CTRL_TRIANGLE, PRESS_TRIANGLE}, {PSP_CTRL_UP, PRESS_UP},
+        {PSP_CTRL_DOWN, PRESS_DOWN}
+    };
+    SceCtrlLatch latch;
+    unsigned pressed = 0;
+    if (sceCtrlReadLatch(&latch) <= 0)
+        return 0;
+    for (size_t i = 0; i < sizeof map / sizeof *map; ++i)
+        if (latch.uiMake & map[i].psp)
+            pressed |= map[i].press;
+    return pressed;
+}
+
+/* Copy to the hidden page through its uncached address, then swap at the
+ * next vertical blank. Wait for the swap before the old page is reused. */
+static void present(const MantiApp *app)
+{
+    static int page;
+    MantiCanvas canvas = {pixels};
+    manti_app_draw(app, &canvas);
+    page = !page;
+    unsigned char *target = (unsigned char *)
+        ((uintptr_t)sceGeEdramGetAddr() | 0x40000000) + (1 + page) * PAGE_BYTES;
+    for (int y = 0; y < CANVAS_HEIGHT; ++y)
+        memcpy(target + y * STRIDE * 4, pixels + y * CANVAS_WIDTH, CANVAS_WIDTH * 4);
+    sceDisplaySetFrameBuf(target, STRIDE, PSP_DISPLAY_PIXEL_FORMAT_8888,
+                          PSP_DISPLAY_SETBUF_NEXTVSYNC);
+    sceDisplayWaitVblankStart();
+}
+
+/* The story borrows the model, so release it first. */
+static void unload(MantiApp *app, MantiFiles *files)
+{
+    free(app->story);
+    app->story = NULL;
+    manti_files_free(files);
+}
+
+/* Load FP32, the faster of the two tested formats on this device. Show the
+ * home screen on success or the cause of the failure. */
+static void load(MantiApp *app, MantiFiles *files)
+{
+    app->screen = SCREEN_LOADING;
+    present(app);
+    MantiRam ram = {0};
+    MantiTrial unused = {0};
+    memset(files, 0, sizeof *files);
+    if (manti_files_load(files, &ram, &unused)) {
+        app->screen = SCREEN_PROBLEM;
+    } else if (!(app->story = manti_story_create(&files->model.decoder, files->vocab))) {
+        unload(app, files);
+        files->problem = FILES_MEMORY;
+        app->screen = SCREEN_PROBLEM;
     } else {
-        const MantiDecoder *model = &files.model.decoder;
-        pspDebugScreenPrintf("File load: PASS\nLayers %u, width %u, vocabulary %u\n",
-                             (unsigned)model->layer_count, (unsigned)model->width,
-                             (unsigned)model->vocab_size);
-        // Both owners stay live while the shared workspace is in use.
-        MantiBuffers *buffers = manti_buffers_create(model);
-        if (buffers) {
-            manti_ram_sample(ram, "Buffers");
-            pspDebugScreenPrintf("Buffers: PASS  %u bytes (%u scratch floats)\n",
-                                 (unsigned)(sizeof *buffers + buffers->count * sizeof(float)),
-                                 (unsigned)buffers->count);
-            // Read the clocks outside the measured intervals. Retain all
-            // readings because the first two trial screens are cleared.
-            trial->cpu_start = scePowerGetCpuClockFrequencyInt();
-            trial->bus_start = scePowerGetBusClockFrequencyInt();
-            pspDebugScreenPrintf("Start CPU %d MHz, bus %d MHz\n",
-                                 trial->cpu_start, trial->bus_start);
-            result = manti_generate_prompts(model, files.vocab, buffers, trial);
-            trial->cpu_end = scePowerGetCpuClockFrequencyInt();
-            trial->bus_end = scePowerGetBusClockFrequencyInt();
-            pspDebugScreenPrintf("End CPU %d MHz, bus %d MHz\n",
-                                 trial->cpu_end, trial->bus_end);
-            if (result)
-                pspDebugScreenPrintf("Prompt check failed.\n");
-            // Check scores only after collecting every timed sample.
-            if (!result && index == TRIALS - 1)
-                manti_check_parity(model, buffers, trials);
-            manti_ram_sample(ram, "Decoded");
-            free(buffers);
-            manti_ram_sample(ram, "Files");
-        } else {
-            manti_ram_sample(ram, "Failed");
-            pspDebugScreenPrintf("Buffers: FAIL (size, context or allocation)\n");
-        }
-        manti_files_free(&files);
+        app->screen = SCREEN_HOME;
     }
-    trial->heap_end = manti_ram_sample(ram, "End");
-    pspDebugScreenPrintf("Sampled heap peak: %u bytes\n", (unsigned)ram->peak_used);
-    return result;
+    read_presses();  // Ignore presses made while loading.
 }
 
-/* Run all three trials without user delays. Keep the last complete report
- * visible for a photo, then display the timing table on a separate page. */
 int main(void)
 {
-    pspDebugScreenInit();
-    SceUID cb = sceKernelCreateCallback("MantiExit", exit_requested, NULL);
-    int status = cb < 0 ? cb : sceKernelRegisterExitCallback(cb);
-    if (status < 0)
-        pspDebugScreenPrintf("HOME callback error 0x%08X\n", (unsigned)status);
+    static MantiFiles files;
+    MantiApp app = {0};
+    app.files = &files;
 
-    // Reload in sequence so only one model occupies the heap at a time.
-    for (int int8 = 0; int8 <= 1; ++int8) {
-        MantiRam ram = {0};
-        MantiTrial trials[TRIALS] = {0};
-        for (int i = 0; i < TRIALS; ++i) {
-            if (i || int8)
-                pspDebugScreenClear();
-            trials[i].int8 = int8;
-            pspDebugScreenPrintf("Manti v0.0 | stories260K %s | Step 26 | trial %d/%d\n",
-                                 int8 ? "INT8" : "FP32", i + 1, TRIALS);
-            if (run_trial(trials, i, &ram)) {
-                pspDebugScreenPrintf("Trial failed. No timing summary.\n");
-                goto done;
-            }
+    SceUID thread = sceKernelCreateThread("MantiExit", exit_thread, 0x11, 4096,
+                                          PSP_THREAD_ATTR_USER, NULL);
+    if (thread >= 0)
+        sceKernelStartThread(thread, 0, NULL);
+    sceCtrlSetSamplingCycle(0);
+    sceCtrlSetSamplingMode(PSP_CTRL_MODE_DIGITAL);
+    sceDisplaySetMode(PSP_DISPLAY_MODE_LCD, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // HOME ends the process, so this loop has no exit of its own.
+    load(&app, &files);
+    present(&app);
+    for (;;) {
+        MantiAction action = manti_app_update(&app, read_presses());
+        if (action == APP_IDLE) {
+            sceDisplayWaitVblankStart();
+            continue;
         }
-        pspDebugScreenPrintf("Photograph results. Press X for timings.\n");
-        if (wait_for_cross())
-            goto done;
-        pspDebugScreenClear();
-        if (manti_timing_report(trials))
-            goto done;
-        if (!int8) {
-            pspDebugScreenPrintf("Photograph timings. Press X for INT8.\n");
-            if (wait_for_cross())
-                goto done;
+        if (action == APP_CHECK) {
+            // The benchmark measures heap use from an empty start.
+            unload(&app, &files);
+            manti_bench_run();
         }
+        if (action == APP_CHECK || action == APP_LOAD)
+            load(&app, &files);
+        // Keep the screen on while a story is written without button presses.
+        if (app.screen == SCREEN_STORY && app.story->state == STORY_WRITING)
+            scePowerTick(PSP_POWER_TICK_ALL);
+        present(&app);
     }
-done:
-    pspDebugScreenPrintf("Photograph this screen. Press X to exit.\n");
-    wait_for_cross();
-    sceKernelExitGame();
-    return 0;
 }

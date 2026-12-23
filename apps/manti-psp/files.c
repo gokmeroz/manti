@@ -6,10 +6,21 @@
 
 #define APP_DIR "ms0:/PSP/GAME/Manti/"
 enum { FP32_BYTES = 1040192, INT8_BYTES = 276256, VOCAB_BYTES = 6227 };
+#define NOT_FOUND 0x80010002u  // The PSP error for an absent file or folder.
 
-/* Preserve the failing operation and the PSP error code for a photograph. */
-static int io_error(const char *operation, int code)
+/* The portable loaders pass this back to read_exact unchanged. */
+typedef struct {
+    SceUID fd;
+    MantiFiles *files;
+} Source;
+
+/* Preserve the failing operation and the PSP error code for a photograph.
+ * Record them for the problem screen too. The debug text is discarded
+ * unless the hardware check has opened the debug screen. */
+static int io_error(MantiFiles *files, const char *operation, int code)
 {
+    files->problem = (unsigned)code == NOT_FOUND ? FILES_MISSING : FILES_READ;
+    files->code = code;
     pspDebugScreenPrintf("%s error 0x%08X (%d)\n", operation, (unsigned)code, code);
     return -1;
 }
@@ -18,13 +29,15 @@ static int io_error(const char *operation, int code)
  * loaders require the complete span. Bound each syscall even on large spans. */
 static int read_exact(void *source, unsigned char *dst, size_t bytes)
 {
-    SceUID fd = *(SceUID *)source;
+    MantiFiles *files = ((Source *)source)->files;
+    SceUID fd = ((Source *)source)->fd;
     while (bytes) {
         unsigned request = bytes > 4096 ? 4096 : (unsigned)bytes;
         int got = sceIoRead(fd, dst, request);
         if (got < 0)
-            return io_error("Read", got);
+            return io_error(files, "Read", got);
         if (!got) {
+            files->problem = FILES_READ;
             pspDebugScreenPrintf("Unexpected EOF\n");
             return -1;
         }
@@ -43,41 +56,51 @@ static int load_one(MantiFiles *files, int is_vocab, MantiTrial *trial)
         trial->int8 ? APP_DIR "stories260K-int8.manti" : APP_DIR "stories260K.manti";
     unsigned expected = is_vocab ? VOCAB_BYTES : trial->int8 ? INT8_BYTES : FP32_BYTES;
     uint64_t *elapsed = is_vocab ? &trial->vocab_us : &trial->model_us;
+    files->problem = FILES_OK;
+    files->name = path + sizeof APP_DIR - 1;
+    files->code = 0;
     pspDebugScreenPrintf("%s\n", path);
     // Include open, size checks, reads, parsing, allocation and close.
     // Keep both display output and heap samples outside successful timings.
     uint64_t start = sceKernelGetSystemTimeWide();
     SceUID fd = sceIoOpen(path, PSP_O_RDONLY, 0);
     if (fd < 0)
-        return io_error("Open", fd);
+        return io_error(files, "Open", fd);
 
     int result = -1;
+    Source source = {fd, files};
     SceOff size = sceIoLseek(fd, 0, PSP_SEEK_END);
     if (size < 0) {
-        io_error("Seek end", (int)size);
+        io_error(files, "Seek end", (int)size);
     } else if (size != (SceOff)expected) {
+        files->problem = FILES_SIZE;
         pspDebugScreenPrintf("Size %lld, expected %u bytes\n", (long long)size, expected);
     } else {
         SceOff pos = sceIoLseek(fd, 0, PSP_SEEK_SET);
         if (pos != 0) {
-            io_error("Rewind", (int)pos);
+            io_error(files, "Rewind", (int)pos);
         } else if (is_vocab) {
             // The model determines how many vocabulary entries are legal.
-            files->vocab = manti_vocab_load(read_exact, &fd, (uint64_t)size,
+            files->vocab = manti_vocab_load(read_exact, &source, (uint64_t)size,
                                             files->model.decoder.vocab_size);
             result = files->vocab ? 0 : -1;
         } else {
-            result = manti_model_load(&files->model, read_exact, &fd, (uint64_t)size);
+            result = manti_model_load(&files->model, read_exact, &source, (uint64_t)size);
         }
     }
+
+    // The loaders reject bad contents and failed allocations without a reason.
+    if (result && files->problem == FILES_OK)
+        files->problem = FILES_DAMAGED;
 
     // A close error invalidates the load even after a successful parse.
     int status = sceIoClose(fd);
     uint64_t end = sceKernelGetSystemTimeWide();
     if (status < 0)
-        return io_error("Close", status);
+        return io_error(files, "Close", status);
     if (!result) {
         if (end <= start) {
+            files->problem = FILES_READ;
             pspDebugScreenPrintf("Load timer error\n");
             return -1;
         }
