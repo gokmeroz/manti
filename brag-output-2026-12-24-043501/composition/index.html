@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Mantı demo</title>
+<!-- 25 s demo of the PSP app. screens.png holds real frames from the app's own
+     drawing and generation code, 11 per row, 480 x 272 each. -->
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Nunito"; src: url("assets/ui/Nunito.ttf") format("truetype"); font-weight: 200 1000; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1a110b; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #1a110b; color: #f6ead2; font-family: "Nunito", sans-serif; font-weight: 800; }
+.scene { position: absolute; inset: 0; }
+#glow { position: absolute; left: 160px; top: -60px; width: 1600px; height: 1200px; background: radial-gradient(closest-side, rgba(242,170,52,.34), rgba(242,170,52,.12) 45%, rgba(242,170,52,0)); opacity: .3; }
+#s1 { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 26px; }
+#s1 div { font-size: 128px; letter-spacing: -2px; line-height: 1.15; }
+#h2 { color: #f2aa34; font-weight: 900; }
+.cap { position: absolute; left: 0; width: 1920px; text-align: center; font-size: 64px; }
+#capA { top: 56px; }
+#rig { position: absolute; left: 100px; top: 190px; width: 1720px; height: 740px; transform-origin: 860px 370px; }
+#body { position: absolute; inset: 0; border-radius: 330px / 350px; background: linear-gradient(180deg, #3b2b20, #241811 55%, #1c120c); box-shadow: inset 0 3px 0 #6b5241, inset 0 -10px 24px #0d0805, 0 40px 90px rgba(0,0,0,.6); }
+#bezel { position: absolute; left: 350px; top: 68px; width: 1020px; height: 604px; border-radius: 26px; background: #0b0705; }
+#screen { position: absolute; left: 380px; top: 98px; width: 960px; height: 544px; background: url("assets/ui/screens.png") 0 0 / 10560px 5440px; image-rendering: pixelated; }
+#pad, #btns { position: absolute; left: 0; top: 0; width: 1720px; height: 740px; }
+.shot { width: 540px; height: 306px; background: url("assets/ui/screens.png") 0 0 / 5940px 3060px; border-radius: 4px; }
+#capB, #src { position: absolute; left: 0; width: 1920px; text-align: center; }
+#capB { top: 18px; font-size: 54px; }
+#src { top: 1025px; font-size: 30px; font-weight: 700; color: #e0c296; }
+#world { position: absolute; left: 0; top: 0; width: 3840px; height: 1080px; }
+.half { position: absolute; top: 0; width: 1920px; height: 1080px; }
+.head { position: absolute; left: 100px; top: 176px; display: flex; align-items: baseline; gap: 34px; }
+.head b { font-size: 112px; font-weight: 900; line-height: 1; }
+.head span { font-size: 44px; font-weight: 700; color: #e0c296; }
+.line { position: absolute; top: 336px; height: 8px; }
+#lineA { left: 100px; width: 1820px; background: #f2aa34; transform-origin: 0 50%; }
+#lineB { left: 0; width: 1820px; background: repeating-linear-gradient(90deg, #e0c296 0 28px, transparent 28px 56px); }
+.card { position: absolute; top: 430px; }
+.label { margin-top: 30px; font-size: 56px; line-height: 1.15; text-wrap: balance; }
+.today { width: 540px; }
+.today .shot { outline: 6px solid #f2aa34; }
+.next { width: 400px; }
+.next .box { height: 306px; border: 5px dashed #e0c296; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.px { width: 216px; height: 216px; }
+#s4 { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#parcel { position: relative; width: 300px; height: 300px; margin-bottom: 56px; }
+.base { position: absolute; inset: 0; background: #e9d3a8; }
+.flap { position: absolute; width: 300px; height: 150px; left: 0; top: -150px; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #f6ead2; transform-origin: 50% 100%; }
+.arm { position: absolute; inset: 0; }
+#bun { position: absolute; left: -45px; top: -45px; width: 390px; height: 390px; }
+#name { font-size: 200px; font-weight: 900; line-height: 1; letter-spacing: -4px; }
+#tag { margin-top: 26px; font-size: 64px; }
+#url { margin-top: 30px; font-size: 40px; font-weight: 700; color: #f2aa34; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="manti" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+  <div id="glow" data-layout-ignore></div>
+
+  <div id="s1" class="scene clip" data-start="0" data-duration="4.4" data-track-index="1">
+    <div id="h1">Most AI needs a data center.</div>
+    <div id="h2">This one needs a PSP.</div>
+  </div>
+
+  <div id="s3" class="scene clip" data-start="12.6" data-duration="9.2" data-track-index="3">
+    <div id="world" data-layout-allow-overflow>
+      <div class="half" style="left:0">
+        <div class="head" id="headA"><b>Today</b></div>
+        <div class="line" id="lineA"></div>
+        <div class="card today" id="t1" style="left:100px"><div class="shot" style="background-position:-1620.0px -2754.0px"></div><div class="label" id="t1l">Stories with no signal</div></div><div class="card today" id="t2" style="left:690px"><div class="shot" style="background-position:-2700.0px -0.0px"></div><div class="label" id="t2l">Nothing leaves the device</div></div><div class="card today" id="t3" style="left:1280px"><div class="shot" style="background-position:-2160.0px -2754.0px"></div><div class="label" id="t3l">A test bench for tiny AI</div></div>
+      </div>
+      <div class="half" style="left:1920px">
+        <div class="head" id="headB"><b>Next</b><span>planned, not built yet</span></div>
+        <div class="line" id="lineB"></div>
+        <div class="card next" id="n1" style="left:100px"><div class="box"><svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="2" width="1" height="1" fill="#e0c296"/><rect x="1" y="2" width="1" height="1" fill="#e0c296"/><rect x="2" y="2" width="1" height="1" fill="#e0c296"/><rect x="3" y="2" width="1" height="1" fill="#e0c296"/><rect x="4" y="2" width="1" height="1" fill="#e0c296"/><rect x="5" y="2" width="1" height="1" fill="#e0c296"/><rect x="6" y="2" width="1" height="1" fill="#e0c296"/><rect x="7" y="2" width="1" height="1" fill="#e0c296"/><rect x="8" y="2" width="1" height="1" fill="#e0c296"/><rect x="9" y="2" width="1" height="1" fill="#e0c296"/><rect x="10" y="2" width="1" height="1" fill="#e0c296"/><rect x="11" y="2" width="1" height="1" fill="#e0c296"/><rect x="0" y="3" width="1" height="1" fill="#e0c296"/><rect x="11" y="3" width="1" height="1" fill="#e0c296"/><rect x="0" y="4" width="1" height="1" fill="#e0c296"/><rect x="2" y="4" width="1" height="1" fill="#f2aa34"/><rect x="4" y="4" width="1" height="1" fill="#f2aa34"/><rect x="6" y="4" width="1" height="1" fill="#f2aa34"/><rect x="8" y="4" width="1" height="1" fill="#f2aa34"/><rect x="10" y="4" width="1" height="1" fill="#f2aa34"/><rect x="11" y="4" width="1" height="1" fill="#e0c296"/><rect x="0" y="5" width="1" height="1" fill="#e0c296"/><rect x="11" y="5" width="1" height="1" fill="#e0c296"/><rect x="0" y="6" width="1" height="1" fill="#e0c296"/><rect x="1" y="6" width="1" height="1" fill="#f2aa34"/><rect x="3" y="6" width="1" height="1" fill="#f2aa34"/><rect x="5" y="6" width="1" height="1" fill="#f2aa34"/><rect x="7" y="6" width="1" height="1" fill="#f2aa34"/><rect x="9" y="6" width="1" height="1" fill="#f2aa34"/><rect x="11" y="6" width="1" height="1" fill="#e0c296"/><rect x="0" y="7" width="1" height="1" fill="#e0c296"/><rect x="11" y="7" width="1" height="1" fill="#e0c296"/><rect x="0" y="8" width="1" height="1" fill="#e0c296"/><rect x="3" y="8" width="1" height="1" fill="#f6ead2"/><rect x="4" y="8" width="1" height="1" fill="#f6ead2"/><rect x="5" y="8" width="1" height="1" fill="#f6ead2"/><rect x="6" y="8" width="1" height="1" fill="#f6ead2"/><rect x="7" y="8" width="1" height="1" fill="#f6ead2"/><rect x="8" y="8" width="1" height="1" fill="#f6ead2"/><rect x="11" y="8" width="1" height="1" fill="#e0c296"/><rect x="0" y="9" width="1" height="1" fill="#e0c296"/><rect x="11" y="9" width="1" height="1" fill="#e0c296"/><rect x="0" y="10" width="1" height="1" fill="#e0c296"/><rect x="1" y="10" width="1" height="1" fill="#e0c296"/><rect x="2" y="10" width="1" height="1" fill="#e0c296"/><rect x="3" y="10" width="1" height="1" fill="#e0c296"/><rect x="4" y="10" width="1" height="1" fill="#e0c296"/><rect x="5" y="10" width="1" height="1" fill="#e0c296"/><rect x="6" y="10" width="1" height="1" fill="#e0c296"/><rect x="7" y="10" width="1" height="1" fill="#e0c296"/><rect x="8" y="10" width="1" height="1" fill="#e0c296"/><rect x="9" y="10" width="1" height="1" fill="#e0c296"/><rect x="10" y="10" width="1" height="1" fill="#e0c296"/><rect x="11" y="10" width="1" height="1" fill="#e0c296"/></svg></div><div class="label">Type your own opening</div></div><div class="card next" id="n2" style="left:540px"><div class="box"><svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1" fill="#f2aa34"/><rect x="5" y="0" width="1" height="1" fill="#f2aa34"/><rect x="6" y="0" width="1" height="1" fill="#f2aa34"/><rect x="7" y="0" width="1" height="1" fill="#f2aa34"/><rect x="4" y="1" width="1" height="1" fill="#f2aa34"/><rect x="5" y="1" width="1" height="1" fill="#f2aa34"/><rect x="6" y="1" width="1" height="1" fill="#f2aa34"/><rect x="7" y="1" width="1" height="1" fill="#f2aa34"/><rect x="4" y="2" width="1" height="1" fill="#f2aa34"/><rect x="5" y="2" width="1" height="1" fill="#f2aa34"/><rect x="6" y="2" width="1" height="1" fill="#f2aa34"/><rect x="7" y="2" width="1" height="1" fill="#f2aa34"/><rect x="11" y="2" width="1" height="1" fill="#f6ead2"/><rect x="4" y="3" width="1" height="1" fill="#f2aa34"/><rect x="5" y="3" width="1" height="1" fill="#f2aa34"/><rect x="6" y="3" width="1" height="1" fill="#f2aa34"/><rect x="7" y="3" width="1" height="1" fill="#f2aa34"/><rect x="10" y="3" width="1" height="1" fill="#f6ead2"/><rect x="2" y="4" width="1" height="1" fill="#e0c296"/><rect x="4" y="4" width="1" height="1" fill="#f2aa34"/><rect x="5" y="4" width="1" height="1" fill="#f2aa34"/><rect x="6" y="4" width="1" height="1" fill="#f2aa34"/><rect x="7" y="4" width="1" height="1" fill="#f2aa34"/><rect x="9" y="4" width="1" height="1" fill="#e0c296"/><rect x="2" y="5" width="1" height="1" fill="#e0c296"/><rect x="4" y="5" width="1" height="1" fill="#f2aa34"/><rect x="5" y="5" width="1" height="1" fill="#f2aa34"/><rect x="6" y="5" width="1" height="1" fill="#f2aa34"/><rect x="7" y="5" width="1" height="1" fill="#f2aa34"/><rect x="9" y="5" width="1" height="1" fill="#e0c296"/><rect x="11" y="5" width="1" height="1" fill="#f6ead2"/><rect x="2" y="6" width="1" height="1" fill="#e0c296"/><rect x="5" y="6" width="1" height="1" fill="#f2aa34"/><rect x="6" y="6" width="1" height="1" fill="#f2aa34"/><rect x="9" y="6" width="1" height="1" fill="#e0c296"/><rect x="3" y="7" width="1" height="1" fill="#e0c296"/><rect x="8" y="7" width="1" height="1" fill="#e0c296"/><rect x="10" y="7" width="1" height="1" fill="#f6ead2"/><rect x="4" y="8" width="1" height="1" fill="#e0c296"/><rect x="5" y="8" width="1" height="1" fill="#e0c296"/><rect x="6" y="8" width="1" height="1" fill="#e0c296"/><rect x="7" y="8" width="1" height="1" fill="#e0c296"/><rect x="11" y="8" width="1" height="1" fill="#f6ead2"/><rect x="5" y="9" width="1" height="1" fill="#e0c296"/><rect x="6" y="9" width="1" height="1" fill="#e0c296"/><rect x="5" y="10" width="1" height="1" fill="#e0c296"/><rect x="6" y="10" width="1" height="1" fill="#e0c296"/><rect x="3" y="11" width="1" height="1" fill="#e0c296"/><rect x="4" y="11" width="1" height="1" fill="#e0c296"/><rect x="5" y="11" width="1" height="1" fill="#e0c296"/><rect x="6" y="11" width="1" height="1" fill="#e0c296"/><rect x="7" y="11" width="1" height="1" fill="#e0c296"/><rect x="8" y="11" width="1" height="1" fill="#e0c296"/></svg></div><div class="label">Talk to it, hear it back</div></div><div class="card next" id="n3" style="left:980px"><div class="box"><svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="1" height="1" fill="#f2aa34"/><rect x="10" y="1" width="1" height="1" fill="#f2aa34"/><rect x="1" y="2" width="1" height="1" fill="#f2aa34"/><rect x="2" y="2" width="1" height="1" fill="#f2aa34"/><rect x="9" y="2" width="1" height="1" fill="#f2aa34"/><rect x="10" y="2" width="1" height="1" fill="#f2aa34"/><rect x="1" y="3" width="1" height="1" fill="#f2aa34"/><rect x="2" y="3" width="1" height="1" fill="#f2aa34"/><rect x="3" y="3" width="1" height="1" fill="#f2aa34"/><rect x="8" y="3" width="1" height="1" fill="#f2aa34"/><rect x="9" y="3" width="1" height="1" fill="#f2aa34"/><rect x="10" y="3" width="1" height="1" fill="#f2aa34"/><rect x="1" y="4" width="1" height="1" fill="#f2aa34"/><rect x="2" y="4" width="1" height="1" fill="#f2aa34"/><rect x="3" y="4" width="1" height="1" fill="#f2aa34"/><rect x="4" y="4" width="1" height="1" fill="#f2aa34"/><rect x="5" y="4" width="1" height="1" fill="#f2aa34"/><rect x="6" y="4" width="1" height="1" fill="#f2aa34"/><rect x="7" y="4" width="1" height="1" fill="#f2aa34"/><rect x="8" y="4" width="1" height="1" fill="#f2aa34"/><rect x="9" y="4" width="1" height="1" fill="#f2aa34"/><rect x="10" y="4" width="1" height="1" fill="#f2aa34"/><rect x="1" y="5" width="1" height="1" fill="#f2aa34"/><rect x="2" y="5" width="1" height="1" fill="#f2aa34"/><rect x="3" y="5" width="1" height="1" fill="#f2aa34"/><rect x="4" y="5" width="1" height="1" fill="#f2aa34"/><rect x="5" y="5" width="1" height="1" fill="#f2aa34"/><rect x="6" y="5" width="1" height="1" fill="#f2aa34"/><rect x="7" y="5" width="1" height="1" fill="#f2aa34"/><rect x="8" y="5" width="1" height="1" fill="#f2aa34"/><rect x="9" y="5" width="1" height="1" fill="#f2aa34"/><rect x="10" y="5" width="1" height="1" fill="#f2aa34"/><rect x="1" y="6" width="1" height="1" fill="#f2aa34"/><rect x="2" y="6" width="1" height="1" fill="#f6ead2"/><rect x="3" y="6" width="1" height="1" fill="#f6ead2"/><rect x="4" y="6" width="1" height="1" fill="#f2aa34"/><rect x="5" y="6" width="1" height="1" fill="#f2aa34"/><rect x="6" y="6" width="1" height="1" fill="#f2aa34"/><rect x="7" y="6" width="1" height="1" fill="#f2aa34"/><rect x="8" y="6" width="1" height="1" fill="#f6ead2"/><rect x="9" y="6" width="1" height="1" fill="#f6ead2"/><rect x="10" y="6" width="1" height="1" fill="#f2aa34"/><rect x="1" y="7" width="1" height="1" fill="#f2aa34"/><rect x="2" y="7" width="1" height="1" fill="#f6ead2"/><rect x="3" y="7" width="1" height="1" fill="#f6ead2"/><rect x="4" y="7" width="1" height="1" fill="#f2aa34"/><rect x="5" y="7" width="1" height="1" fill="#f2aa34"/><rect x="6" y="7" width="1" height="1" fill="#f2aa34"/><rect x="7" y="7" width="1" height="1" fill="#f2aa34"/><rect x="8" y="7" width="1" height="1" fill="#f6ead2"/><rect x="9" y="7" width="1" height="1" fill="#f6ead2"/><rect x="10" y="7" width="1" height="1" fill="#f2aa34"/><rect x="1" y="8" width="1" height="1" fill="#f2aa34"/><rect x="2" y="8" width="1" height="1" fill="#f2aa34"/><rect x="3" y="8" width="1" height="1" fill="#f2aa34"/><rect x="4" y="8" width="1" height="1" fill="#f2aa34"/><rect x="5" y="8" width="1" height="1" fill="#f6ead2"/><rect x="6" y="8" width="1" height="1" fill="#f6ead2"/><rect x="7" y="8" width="1" height="1" fill="#f2aa34"/><rect x="8" y="8" width="1" height="1" fill="#f2aa34"/><rect x="9" y="8" width="1" height="1" fill="#f2aa34"/><rect x="10" y="8" width="1" height="1" fill="#f2aa34"/><rect x="1" y="9" width="1" height="1" fill="#f2aa34"/><rect x="2" y="9" width="1" height="1" fill="#f2aa34"/><rect x="3" y="9" width="1" height="1" fill="#f2aa34"/><rect x="4" y="9" width="1" height="1" fill="#f6ead2"/><rect x="5" y="9" width="1" height="1" fill="#f6ead2"/><rect x="6" y="9" width="1" height="1" fill="#f6ead2"/><rect x="7" y="9" width="1" height="1" fill="#f6ead2"/><rect x="8" y="9" width="1" height="1" fill="#f2aa34"/><rect x="9" y="9" width="1" height="1" fill="#f2aa34"/><rect x="10" y="9" width="1" height="1" fill="#f2aa34"/><rect x="2" y="10" width="1" height="1" fill="#f2aa34"/><rect x="3" y="10" width="1" height="1" fill="#f2aa34"/><rect x="4" y="10" width="1" height="1" fill="#f2aa34"/><rect x="5" y="10" width="1" height="1" fill="#f2aa34"/><rect x="6" y="10" width="1" height="1" fill="#f2aa34"/><rect x="7" y="10" width="1" height="1" fill="#f2aa34"/><rect x="8" y="10" width="1" height="1" fill="#f2aa34"/><rect x="9" y="10" width="1" height="1" fill="#f2aa34"/></svg></div><div class="label">Draw pixel art</div></div><div class="card next" id="n4" style="left:1420px"><div class="box"><svg class="px" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="1" height="1" fill="#f2aa34"/><rect x="6" y="1" width="1" height="1" fill="#f2aa34"/><rect x="4" y="2" width="1" height="1" fill="#f2aa34"/><rect x="5" y="2" width="1" height="1" fill="#f6ead2"/><rect x="6" y="2" width="1" height="1" fill="#f6ead2"/><rect x="7" y="2" width="1" height="1" fill="#f2aa34"/><rect x="3" y="3" width="1" height="1" fill="#f2aa34"/><rect x="4" y="3" width="1" height="1" fill="#f6ead2"/><rect x="5" y="3" width="1" height="1" fill="#f6ead2"/><rect x="6" y="3" width="1" height="1" fill="#f6ead2"/><rect x="7" y="3" width="1" height="1" fill="#f6ead2"/><rect x="8" y="3" width="1" height="1" fill="#f2aa34"/><rect x="2" y="4" width="1" height="1" fill="#f2aa34"/><rect x="3" y="4" width="1" height="1" fill="#f6ead2"/><rect x="4" y="4" width="1" height="1" fill="#f6ead2"/><rect x="5" y="4" width="1" height="1" fill="#f2aa34"/><rect x="6" y="4" width="1" height="1" fill="#f2aa34"/><rect x="7" y="4" width="1" height="1" fill="#f6ead2"/><rect x="8" y="4" width="1" height="1" fill="#f6ead2"/><rect x="9" y="4" width="1" height="1" fill="#f2aa34"/><rect x="1" y="5" width="1" height="1" fill="#f2aa34"/><rect x="2" y="5" width="1" height="1" fill="#f6ead2"/><rect x="3" y="5" width="1" height="1" fill="#f6ead2"/><rect x="4" y="5" width="1" height="1" fill="#f2aa34"/><rect x="5" y="5" width="1" height="1" fill="#e0c296"/><rect x="6" y="5" width="1" height="1" fill="#e0c296"/><rect x="7" y="5" width="1" height="1" fill="#f2aa34"/><rect x="8" y="5" width="1" height="1" fill="#f6ead2"/><rect x="9" y="5" width="1" height="1" fill="#f6ead2"/><rect x="10" y="5" width="1" height="1" fill="#f2aa34"/><rect x="1" y="6" width="1" height="1" fill="#f2aa34"/><rect x="2" y="6" width="1" height="1" fill="#f6ead2"/><rect x="3" y="6" width="1" height="1" fill="#f6ead2"/><rect x="4" y="6" width="1" height="1" fill="#f2aa34"/><rect x="5" y="6" width="1" height="1" fill="#e0c296"/><rect x="6" y="6" width="1" height="1" fill="#e0c296"/><rect x="7" y="6" width="1" height="1" fill="#f2aa34"/><rect x="8" y="6" width="1" height="1" fill="#f6ead2"/><rect x="9" y="6" width="1" height="1" fill="#f6ead2"/><rect x="10" y="6" width="1" height="1" fill="#f2aa34"/><rect x="2" y="7" width="1" height="1" fill="#f2aa34"/><rect x="3" y="7" width="1" height="1" fill="#f6ead2"/><rect x="4" y="7" width="1" height="1" fill="#f6ead2"/><rect x="5" y="7" width="1" height="1" fill="#f2aa34"/><rect x="6" y="7" width="1" height="1" fill="#f2aa34"/><rect x="7" y="7" width="1" height="1" fill="#f6ead2"/><rect x="8" y="7" width="1" height="1" fill="#f6ead2"/><rect x="9" y="7" width="1" height="1" fill="#f2aa34"/><rect x="3" y="8" width="1" height="1" fill="#f2aa34"/><rect x="4" y="8" width="1" height="1" fill="#f6ead2"/><rect x="5" y="8" width="1" height="1" fill="#f6ead2"/><rect x="6" y="8" width="1" height="1" fill="#f6ead2"/><rect x="7" y="8" width="1" height="1" fill="#f6ead2"/><rect x="8" y="8" width="1" height="1" fill="#f2aa34"/><rect x="4" y="9" width="1" height="1" fill="#f2aa34"/><rect x="5" y="9" width="1" height="1" fill="#f6ead2"/><rect x="6" y="9" width="1" height="1" fill="#f6ead2"/><rect x="7" y="9" width="1" height="1" fill="#f2aa34"/><rect x="5" y="10" width="1" height="1" fill="#f2aa34"/><rect x="6" y="10" width="1" height="1" fill="#f2aa34"/></svg></div><div class="label">Run its own trained model</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s2" class="scene clip" data-start="3.6" data-duration="9.5" data-track-index="2">
+    <div id="capA" class="cap">Pick an opening.</div>
+    <div id="rig" data-layout-allow-overflow>
+      <div id="body"></div><div id="bezel"></div>
+      <svg id="pad" viewBox="0 0 1720 740" aria-hidden="true">
+        <g fill="#0f0906" stroke="#5a4333" stroke-width="3">
+          <path d="M160 270h60v55l-30 30-30-30z"/><path id="dn" d="M160 470h60v-55l-30-30-30 30z"/>
+          <path d="M90 340v60h55l30-30-30-30z"/><path d="M290 340v60h-55l-30-30 30-30z"/>
+          <circle cx="190" cy="560" r="38"/>
+        </g>
+        <g fill="#0f0906" stroke="#5a4333" stroke-width="3">
+          <circle cx="1530" cy="275" r="42"/><circle cx="1625" cy="370" r="42"/><circle cx="1435" cy="370" r="42"/><circle id="xb" cx="1530" cy="465" r="42"/>
+        </g>
+        <g fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <path stroke="#78cdaa" d="M1530 255l20 34h-40z"/><circle stroke="#ee8078" cx="1625" cy="370" r="18"/>
+          <path stroke="#e0a5c8" d="M1419 354h32v32h-32z"/><path stroke="#8fb2eb" d="M1514 449l32 32m0-32l-32 32"/>
+        </g>
+      </svg>
+      <div id="screen" role="img" aria-label="Real Mantı screens"></div>
+    </div>
+    <div id="capB">It writes. You say when to keep going.</div>
+    <div id="src">Real app output, sped up. Test model: stories260K</div>
+  </div>
+
+  <div id="s4" class="scene clip" data-start="21" data-duration="4" data-track-index="4">
+    <div id="parcel" data-layout-ignore>
+      <div id="wrap" class="arm">
+        <div class="base"></div>
+        <div class="arm" style="transform:rotate(0deg)"><div class="flap" id="f0"></div></div>
+        <div class="arm" style="transform:rotate(180deg)"><div class="flap" id="f1"></div></div>
+        <div class="arm" style="transform:rotate(90deg)"><div class="flap" id="f2"></div></div>
+        <div class="arm" style="transform:rotate(270deg)"><div class="flap" id="f3"></div></div>
+      </div>
+      <svg id="bun" viewBox="0 0 390 390" aria-hidden="true">
+        <defs><radialGradient id="g" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#fff6e2"/><stop offset=".6" stop-color="#f0dcb4"/><stop offset="1" stop-color="#cfa76a"/></radialGradient></defs>
+        <path fill="url(#g)" d="M44 44Q70 30 100 42Q195 66 290 42Q320 30 346 44Q360 70 348 100Q324 195 348 290Q360 320 346 346Q320 360 290 348Q195 324 100 348Q70 360 44 346Q30 320 42 290Q66 195 42 100Q30 70 44 44Z"/>
+        <g fill="none" stroke-linecap="round"><g stroke="#b98d50" stroke-width="13"><path d="M66 66Q140 120 195 195"/><path d="M324 66Q270 120 195 195"/><path d="M324 324Q250 270 195 195"/><path d="M66 324Q120 270 195 195"/></g>
+        <g stroke="#fff6e2" stroke-width="6"><path d="M66 60Q144 114 195 189"/><path d="M324 60Q274 114 195 189"/><path d="M324 318Q254 264 195 189"/><path d="M66 318Q124 264 195 189"/></g></g>
+        <circle cx="195" cy="195" r="25" fill="#c99b5b"/><circle cx="195" cy="189" r="22" fill="#f8e8c6"/><path d="M183 187q12-12 24 0" fill="none" stroke="#c99b5b" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div id="name">Mantı</div>
+    <div id="tag">Small in size. Rich in capability.</div>
+    <div id="url">github.com/gokmeroz/manti</div>
+  </div>
+
+  <audio id="bed" data-start="0" data-duration="25" data-track-index="10" data-volume="0.34" src="assets/music/bed.mp3"></audio>
+    <audio id="fx11" data-start="2.100" data-duration="0.147" data-track-index="11" data-volume="0.5" src="assets/sfx/impactSoft_medium_004.ogg"></audio>
+  <audio id="fx12" data-start="4.200" data-duration="0.183" data-track-index="12" data-volume="0.75" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="fx13" data-start="4.750" data-duration="0.01" data-track-index="13" data-volume="0.8" src="assets/sfx/click_003.ogg"></audio>
+  <audio id="fx14" data-start="5.010" data-duration="0.01" data-track-index="14" data-volume="0.8" src="assets/sfx/click_003.ogg"></audio>
+  <audio id="fx15" data-start="5.280" data-duration="0.01" data-track-index="15" data-volume="0.8" src="assets/sfx/click_003.ogg"></audio>
+  <audio id="fx16" data-start="5.540" data-duration="0.01" data-track-index="16" data-volume="0.8" src="assets/sfx/click_003.ogg"></audio>
+  <audio id="fx17" data-start="5.800" data-duration="0.01" data-track-index="17" data-volume="0.8" src="assets/sfx/click_003.ogg"></audio>
+  <audio id="fx18" data-start="6.340" data-duration="0.01" data-track-index="18" data-volume="0.8" src="assets/sfx/click_002.ogg"></audio>
+  <audio id="fx19" data-start="8.750" data-duration="0.01" data-track-index="19" data-volume="0.8" src="assets/sfx/click_002.ogg"></audio>
+  <audio id="fx20" data-start="10.100" data-duration="0.01" data-track-index="20" data-volume="0.8" src="assets/sfx/click_002.ogg"></audio>
+  <audio id="fx21" data-start="6.792" data-duration="0.25" data-track-index="21" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx22" data-start="6.918" data-duration="0.25" data-track-index="22" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx23" data-start="7.043" data-duration="0.25" data-track-index="23" data-volume="0.16" src="assets/sfx/keypress-005.wav"></audio>
+  <audio id="fx24" data-start="7.169" data-duration="0.25" data-track-index="24" data-volume="0.16" src="assets/sfx/keypress-004.wav"></audio>
+  <audio id="fx25" data-start="7.295" data-duration="0.25" data-track-index="25" data-volume="0.16" src="assets/sfx/keypress-003.wav"></audio>
+  <audio id="fx26" data-start="7.420" data-duration="0.25" data-track-index="26" data-volume="0.16" src="assets/sfx/keypress-002.wav"></audio>
+  <audio id="fx27" data-start="7.546" data-duration="0.25" data-track-index="27" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx28" data-start="7.672" data-duration="0.25" data-track-index="28" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx29" data-start="7.797" data-duration="0.25" data-track-index="29" data-volume="0.16" src="assets/sfx/keypress-005.wav"></audio>
+  <audio id="fx30" data-start="7.923" data-duration="0.25" data-track-index="30" data-volume="0.16" src="assets/sfx/keypress-004.wav"></audio>
+  <audio id="fx31" data-start="8.049" data-duration="0.25" data-track-index="31" data-volume="0.16" src="assets/sfx/keypress-003.wav"></audio>
+  <audio id="fx32" data-start="8.174" data-duration="0.25" data-track-index="32" data-volume="0.16" src="assets/sfx/keypress-002.wav"></audio>
+  <audio id="fx33" data-start="8.300" data-duration="0.25" data-track-index="33" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx34" data-start="8.832" data-duration="0.25" data-track-index="34" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx35" data-start="8.927" data-duration="0.25" data-track-index="35" data-volume="0.16" src="assets/sfx/keypress-005.wav"></audio>
+  <audio id="fx36" data-start="9.022" data-duration="0.25" data-track-index="36" data-volume="0.16" src="assets/sfx/keypress-004.wav"></audio>
+  <audio id="fx37" data-start="9.117" data-duration="0.25" data-track-index="37" data-volume="0.16" src="assets/sfx/keypress-003.wav"></audio>
+  <audio id="fx38" data-start="9.212" data-duration="0.25" data-track-index="38" data-volume="0.16" src="assets/sfx/keypress-002.wav"></audio>
+  <audio id="fx39" data-start="9.307" data-duration="0.25" data-track-index="39" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx40" data-start="9.402" data-duration="0.25" data-track-index="40" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx41" data-start="9.497" data-duration="0.25" data-track-index="41" data-volume="0.16" src="assets/sfx/keypress-005.wav"></audio>
+  <audio id="fx42" data-start="9.592" data-duration="0.25" data-track-index="42" data-volume="0.16" src="assets/sfx/keypress-004.wav"></audio>
+  <audio id="fx43" data-start="9.687" data-duration="0.25" data-track-index="43" data-volume="0.16" src="assets/sfx/keypress-003.wav"></audio>
+  <audio id="fx44" data-start="10.183" data-duration="0.25" data-track-index="44" data-volume="0.16" src="assets/sfx/keypress-002.wav"></audio>
+  <audio id="fx45" data-start="10.283" data-duration="0.25" data-track-index="45" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx46" data-start="10.383" data-duration="0.25" data-track-index="46" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx47" data-start="10.483" data-duration="0.25" data-track-index="47" data-volume="0.16" src="assets/sfx/keypress-005.wav"></audio>
+  <audio id="fx48" data-start="10.583" data-duration="0.25" data-track-index="48" data-volume="0.16" src="assets/sfx/keypress-004.wav"></audio>
+  <audio id="fx49" data-start="10.683" data-duration="0.25" data-track-index="49" data-volume="0.16" src="assets/sfx/keypress-003.wav"></audio>
+  <audio id="fx50" data-start="10.783" data-duration="0.25" data-track-index="50" data-volume="0.16" src="assets/sfx/keypress-002.wav"></audio>
+  <audio id="fx51" data-start="10.883" data-duration="0.25" data-track-index="51" data-volume="0.16" src="assets/sfx/keypress-001.wav"></audio>
+  <audio id="fx52" data-start="10.983" data-duration="0.25" data-track-index="52" data-volume="0.16" src="assets/sfx/keypress-006.wav"></audio>
+  <audio id="fx53" data-start="12.620" data-duration="0.6" data-track-index="53" data-volume="0.45" src="assets/sfx/card-slide-1.ogg"></audio>
+  <audio id="fx54" data-start="13.680" data-duration="0.68" data-track-index="54" data-volume="0.4" src="assets/sfx/card-place-1.ogg"></audio>
+  <audio id="fx55" data-start="14.740" data-duration="0.68" data-track-index="55" data-volume="0.4" src="assets/sfx/card-place-1.ogg"></audio>
+  <audio id="fx56" data-start="17.080" data-duration="0.6" data-track-index="56" data-volume="0.4" src="assets/sfx/card-slide-1.ogg"></audio>
+  <audio id="fx57" data-start="21.550" data-duration="0.147" data-track-index="57" data-volume="0.5" src="assets/sfx/impactSoft_medium_004.ogg"></audio>
+  <audio id="fx58" data-start="21.720" data-duration="0.183" data-track-index="58" data-volume="0.32" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="fx59" data-start="21.860" data-duration="0.183" data-track-index="59" data-volume="0.32" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="fx60" data-start="22.000" data-duration="0.183" data-track-index="60" data-volume="0.32" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="fx61" data-start="22.140" data-duration="0.183" data-track-index="61" data-volume="0.32" src="assets/sfx/impactSoft_medium_001.ogg"></audio>
+  <audio id="fx62" data-start="22.620" data-duration="1.48" data-track-index="62" data-volume="0.5" src="assets/sfx/impactBell_heavy_000.ogg"></audio>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+
+// Audio-reactive: the warm glow follows the loudness of the music, 15 values a second.
+const RMS = [0.85,0.61,0.44,0.32,0.51,0.39,0.46,0.33,0.83,0.6,0.53,0.46,0.33,0.24,0.55,0.53,0.74,0.53,0.38,0.28,0.49,0.42,0.3,0.62,0.67,0.48,0.35,0.31,0.52,0.37,0.27,0.76,0.55,0.39,0.36,0.45,0.54,0.45,0.38,0.78,0.56,0.41,0.52,0.37,0.27,0.41,0.44,0.84,0.6,0.43,0.31,0.4,0.41,0.3,0.21,0.89,0.64,0.46,0.33,0.24,0.17,0.17,0.16,0.88,0.63,0.61,0.58,0.69,0.6,0.59,0.53,0.79,0.57,0.57,0.61,0.54,0.41,0.59,0.5,0.9,0.65,0.47,0.34,0.57,0.5,0.41,0.42,0.83,0.6,0.43,0.34,0.56,0.43,0.31,0.59,0.83,0.6,0.5,0.55,0.63,0.58,0.57,0.73,0.54,0.41,0.56,0.42,0.39,0.44,0.53,0.78,0.56,0.44,0.35,0.44,0.47,0.36,0.26,0.81,0.59,0.42,0.3,0.38,0.53,0.38,0.28,0.87,0.62,0.45,0.34,0.38,0.41,0.42,0.3,0.87,0.62,0.45,0.47,0.33,0.24,0.49,0.42,0.86,0.62,0.44,0.32,0.45,0.43,0.33,0.26,0.86,0.62,0.45,0.32,0.5,0.42,0.3,0.22,1.0,0.72,0.54,0.52,0.67,0.56,0.51,0.54,0.6,0.43,0.59,0.48,0.37,0.37,0.56,0.7,0.74,0.53,0.38,0.38,0.52,0.43,0.35,0.76,0.55,0.49,0.4,0.29,0.26,0.26,0.25,0.88,0.63,0.51,0.49,0.57,0.62,0.55,0.45,0.76,0.54,0.41,0.55,0.42,0.31,0.46,0.45,0.8,0.58,0.42,0.3,0.45,0.45,0.35,0.25,0.91,0.65,0.47,0.34,0.44,0.46,0.33,0.24,0.83,0.6,0.6,0.67,0.72,0.62,0.7,0.6,0.43,0.31,0.55,0.42,0.3,0.22,0.45,0.43,0.53,0.43,0.33,0.34,0.51,0.37,0.26,0.31,0.52,0.37,0.27,0.19,0.57,0.41,0.3,0.77,0.62,0.47,0.51,0.48,0.5,0.48,0.49,0.83,0.59,0.46,0.57,0.42,0.39,0.5,0.65,0.95,0.68,0.49,0.45,0.46,0.57,0.51,0.38,0.85,0.63,0.56,0.53,0.52,0.58,0.45,0.38,0.9,0.65,0.52,0.52,0.65,0.65,0.67,0.58,0.97,0.7,0.59,0.62,0.66,0.68,0.75,0.68,0.96,0.69,0.71,0.72,0.73,0.66,0.59,0.55,0.97,0.7,0.56,0.48,0.79,0.74,0.71,0.75,0.95,0.68,0.66,0.65,0.72,0.68,0.63,0.79,0.74,0.53,0.65,0.55,0.66,0.71,0.75,0.95,0.72,0.67,0.65,0.65,0.77,0.72,0.66,0.91,0.66,0.52,0.52,0.53,0.66,0.58,0.5,0.92,0.66,0.65,0.64,0.73,0.81,0.76,0.73,0.96,0.69,0.69,0.64,0.52,0.46,0.45,0.41,0.62,0.44,0.35,0.28,0.28,0.24,0.19,0.14,0.18,0.13,0.09,0.07];
+RMS.forEach((v, i) => tl.to("#glow", { opacity: 0.25 + v * 0.6, duration: 1 / 15, ease: "none" }, i / 15));
+
+// Scene 1: hook
+tl.from("#h1", { y: 60, opacity: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+tl.from("#h2", { y: 90, scale: 0.86, opacity: 0, duration: 0.4, ease: "back.out(1.6)" }, 2.02); // beat-grid 2.12
+
+// Scene 2: the handheld rises over the hook and lands. beat-locked: 4.23
+tl.from("#rig", { y: 1000, duration: 0.6, ease: "power4.out" }, 3.68);
+tl.to("#s1", { opacity: 0, duration: 0.12, ease: "none" }, 3.74);
+tl.from("#capA", { y: -40, opacity: 0, duration: 0.4, ease: "power2.out" }, 4.2);
+
+// Real frames. Every position is one frame saved from the app.
+const FRAMES = [[4.75,1],[5.01,2],[5.28,3],[5.54,4],[5.8,5],[6.34,6],[6.792,7],[6.834,8],[6.876,9],[6.918,10],[6.959,11],[7.001,12],[7.043,13],[7.085,14],[7.127,15],[7.169,16],[7.211,17],[7.253,18],[7.295,19],[7.336,20],[7.378,21],[7.42,22],[7.462,23],[7.504,24],[7.546,25],[7.588,26],[7.63,27],[7.672,28],[7.714,29],[7.755,30],[7.797,31],[7.839,32],[7.881,33],[7.923,34],[7.965,35],[8.007,36],[8.049,37],[8.091,38],[8.132,39],[8.174,40],[8.216,41],[8.258,42],[8.3,43],[8.75,44],[8.832,45],[8.863,46],[8.895,47],[8.927,48],[8.958,49],[8.99,50],[9.022,51],[9.053,52],[9.085,53],[9.117,54],[9.148,55],[9.18,56],[9.212,57],[9.243,58],[9.275,59],[9.307,60],[9.338,61],[9.37,62],[9.402,63],[9.433,64],[9.465,65],[9.497,66],[9.528,67],[9.56,68],[9.592,69],[9.623,70],[9.655,71],[9.687,72],[9.718,73],[9.75,74],[10.1,75],[10.183,76],[10.217,77],[10.25,78],[10.283,79],[10.317,80],[10.35,81],[10.383,82],[10.417,83],[10.45,84],[10.483,85],[10.517,86],[10.55,87],[10.583,88],[10.617,89],[10.65,90],[10.683,91],[10.717,92],[10.75,93],[10.783,94],[10.817,95],[10.85,96],[10.883,97],[10.917,98],[10.95,99],[10.983,100],[11.017,101],[11.05,102]];
+FRAMES.forEach(([t, f]) => tl.set("#screen", { backgroundPosition: `${-(f % 11) * 960}px ${-Math.floor(f / 11) * 544}px` }, t));
+const PRESSES = [[4.75,"dn"],[5.01,"dn"],[5.28,"dn"],[5.54,"dn"],[5.8,"dn"],[6.34,"xb"],[8.75,"xb"],[10.1,"xb"]];
+PRESSES.forEach(([t, b]) => { tl.set("#" + b, { fill: "#f2aa34" }, t - 0.03); tl.set("#" + b, { fill: "#0f0906" }, t + 0.14); });
+
+// Push in after X. beat-locked: 6.34
+tl.to("#capA", { opacity: 0, duration: 0.2, ease: "none" }, 6.4);
+tl.to("#rig", { scale: 1.5, duration: 0.7, ease: "power3.inOut" }, 6.42);
+tl.from("#capB", { y: -30, opacity: 0, duration: 0.4, ease: "power2.out" }, 7.0);
+tl.from("#src", { opacity: 0, duration: 0.4, ease: "none" }, 7.1);
+
+// Scene 3: the story screen shrinks into the first card. beat-locked: 12.65
+tl.to("#s2", { opacity: 0, duration: 0.18, ease: "none" }, 12.65);
+tl.from("#t1", { x: 590, y: -23, scale: 1440 / 540, transformOrigin: "270px 153px", duration: 0.7, ease: "power4.inOut" }, 12.65);
+tl.from("#t1l", { opacity: 0, y: 20, duration: 0.35, ease: "power2.out" }, 13.3);
+tl.from("#headA", { x: -60, opacity: 0, duration: 0.45, ease: "power3.out" }, 13.1);
+tl.from("#lineA", { scaleX: 0, duration: 0.9, ease: "power2.inOut" }, 13.1);
+tl.from("#t2", { y: 90, opacity: 0, duration: 0.4, ease: "back.out(1.4)" }, 13.62); // beat-grid 13.70
+tl.from("#t3", { y: 90, opacity: 0, duration: 0.4, ease: "back.out(1.4)" }, 14.68); // beat-grid 14.76
+
+// Scene 4: pan along the shelf to the planned items
+tl.to("#world", { x: -1920, duration: 0.8, ease: "power3.inOut" }, 17.0);
+["#n1", "#n2", "#n3", "#n4"].forEach((s, i) => tl.from(s, { x: 260 + i * 60, opacity: 0, duration: 0.55, ease: "power3.out" }, 17.38 + i * 0.13));
+
+// Scene 5: everything becomes the filling of one parcel, which folds
+tl.to("#headB, #lineB", { opacity: 0, duration: 0.3, ease: "none" }, 21.0);
+["#n1", "#n2", "#n3", "#n4"].forEach((s, i) => tl.to(s, { x: 960 - (100 + i * 440 + 200), y: 330 - 610, scale: 0.05, duration: 0.55, ease: "power3.in" }, 21.02 + i * 0.05));
+tl.to(".next .label", { opacity: 0, duration: 0.2, ease: "none" }, 21.0);
+tl.from("#wrap", { scale: 0, rotation: -40, duration: 0.45, ease: "back.out(1.5)" }, 21.1);
+[0, 1, 2, 3].forEach(i => tl.fromTo("#f" + i, { rotationX: 0, transformPerspective: 900 }, { rotationX: -180, backgroundColor: ["#efdcb6", "#e8d2a6", "#f3e3c2", "#e3cb9c"][i], duration: 0.36, ease: "power2.inOut" }, 21.72 + i * 0.14));
+tl.to("#wrap", { opacity: 0, scale: 0.9, duration: 0.12, ease: "none" }, 22.54);
+tl.from("#bun", { opacity: 0, duration: 0.1, ease: "none" }, 22.5);
+tl.from("#bun", { scale: 0.78, duration: 0.6, ease: "elastic.out(1, 0.5)", transformOrigin: "50% 50%" }, 22.5);
+tl.from("#name", { y: 70, opacity: 0, duration: 0.4, ease: "back.out(1.6)" }, 22.56); // beat-grid 22.64
+tl.from("#tag", { y: 30, opacity: 0, duration: 0.35, ease: "power3.out" }, 22.85);
+tl.from("#url", { opacity: 0, duration: 0.25, ease: "none" }, 22.72);
+
+window.__timelines["manti"] = tl;
+</script>
+</body>
+</html>
