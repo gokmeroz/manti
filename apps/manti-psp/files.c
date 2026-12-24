@@ -5,7 +5,7 @@
 #include <pspkernel.h>
 
 #define APP_DIR "ms0:/PSP/GAME/Manti/"
-enum { FP32_BYTES = 1040192, INT8_BYTES = 276256, VOCAB_BYTES = 6227 };
+enum { FP32_BYTES = 1040192, INT8_BYTES = 276256, INT4_BYTES = 168960, VOCAB_BYTES = 6227 };
 #define NOT_FOUND 0x80010002u  // The PSP error for an absent file or folder.
 
 /* The portable loaders pass this back to read_exact unchanged. */
@@ -51,10 +51,17 @@ static int read_exact(void *source, unsigned char *dst, size_t bytes)
  * concept to the pinned lengths. File identity is checked on the host. */
 static int load_one(MantiFiles *files, int is_vocab, MantiTrial *trial)
 {
-    // Never fall back to FP32 when the INT8 file is missing or malformed.
-    const char *path = is_vocab ? APP_DIR "tok512.bin" :
-        trial->int8 ? APP_DIR "stories260K-int8.manti" : APP_DIR "stories260K.manti";
-    unsigned expected = is_vocab ? VOCAB_BYTES : trial->int8 ? INT8_BYTES : FP32_BYTES;
+    // Pin each path to one size and profile. A missing file has no fallback.
+    static const char *const paths[] = {
+        [MANTI_FP32] = APP_DIR "stories260K.manti",
+        [MANTI_INT8] = APP_DIR "stories260K-int8.manti",
+        [MANTI_INT4] = APP_DIR "stories260K-int4.manti"
+    };
+    static const unsigned sizes[] = {FP32_BYTES, INT8_BYTES, INT4_BYTES};
+    if (trial->profile < MANTI_FP32 || trial->profile > MANTI_INT4)
+        return -1;
+    const char *path = is_vocab ? APP_DIR "tok512.bin" : paths[trial->profile];
+    unsigned expected = is_vocab ? VOCAB_BYTES : sizes[trial->profile];
     uint64_t *elapsed = is_vocab ? &trial->vocab_us : &trial->model_us;
     files->problem = FILES_OK;
     files->name = path + sizeof APP_DIR - 1;
@@ -121,7 +128,7 @@ void manti_files_free(MantiFiles *files)
 /* Stop at the first failure. Never expose a partially loaded pair. */
 int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial)
 {
-    if (load_one(files, 0, trial) || files->model.decoder.profile != trial->int8)
+    if (load_one(files, 0, trial) || files->model.decoder.profile != trial->profile)
         goto fail;
     manti_ram_sample(ram, "Model");
     if (load_one(files, 1, trial))

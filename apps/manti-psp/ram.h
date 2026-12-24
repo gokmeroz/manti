@@ -22,6 +22,8 @@ MantiBuffers *manti_buffers_create(const MantiDecoder *model);
 /* One zero-initialized record per run. The peak includes C library use. */
 typedef struct {
     size_t peak_used;
+    unsigned min_arena, min_free, min_largest;
+    int sampled;  // Zero free bytes is a valid observation.
 } MantiRam;
 
 /* Print one row of byte counts and update the peak. Return current heap use. */

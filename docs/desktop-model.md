@@ -158,7 +158,8 @@ Both builds produced a 224,112-byte package with SHA-256
 All three package checks passed. The stripped ELF and embedded DATA.PSP
 shared SHA-256 `baf74a3a60ec83c61fada2f604e178f0a1602d834b4d02c4cb2d883e8d87810a`.
 The SDK repeated its existing PSP_LARGE_MEMORY warning. The metadata test
-confirmed MEMSIZE=1. The PSP benchmark still selects only FP32 and INT8.
+confirmed MEMSIZE=1. The Step 27 build selected only FP32 and INT8 on PSP.
+[Step 28](step28.md) adds INT4 and measures desktop quality.
 
 ## Loader lifetime
 

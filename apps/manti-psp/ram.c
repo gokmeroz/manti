@@ -36,6 +36,15 @@ size_t manti_ram_sample(MantiRam *ram, const char *stage)
     struct mallinfo heap = mallinfo();
     unsigned available = sceKernelTotalFreeMemSize();
     unsigned largest = sceKernelMaxFreeMemSize();
+    // Track separate low-water marks. Arena and partition can overlap
+    // and may reach their minima at different stages of the same trial.
+    if (!ram->sampled || heap.fordblks < ram->min_arena)
+        ram->min_arena = heap.fordblks;
+    if (!ram->sampled || available < ram->min_free)
+        ram->min_free = available;
+    if (!ram->sampled || largest < ram->min_largest)
+        ram->min_largest = largest;
+    ram->sampled = 1;
     if (heap.uordblks > ram->peak_used)
         ram->peak_used = heap.uordblks;
 

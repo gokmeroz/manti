@@ -3,6 +3,13 @@
 #include <pspdebug.h>
 #include <string.h>
 
+/* Shared by the live trial banner and the photographable summary. */
+const char *manti_profile_name(int profile)
+{
+    static const char *const names[] = {"FP32", "INT8", "INT4"};
+    return profile >= MANTI_FP32 && profile <= MANTI_INT4 ? names[profile] : "unknown";
+}
+
 /* Sort a local copy. A fixed three-way comparison avoids summing durations
  * and leaves raw samples in their original order for the photograph. */
 static void summary(const char *label, double a, double b, double c)
@@ -19,7 +26,8 @@ static void summary(const char *label, double a, double b, double c)
 static int valid_trials(const MantiTrial *trials)
 {
     for (int t = 0; t < TRIALS; ++t) {
-        if (trials[t].int8 != trials[0].int8 || !trials[t].model_us || !trials[t].vocab_us)
+        if (trials[t].profile < MANTI_FP32 || trials[t].profile > MANTI_INT4 ||
+            trials[t].profile != trials[0].profile || !trials[t].model_us || !trials[t].vocab_us)
             return 0;
         for (int p = 0; p < PROMPTS; ++p) {
             const PromptTiming *s = &trials[t].prompts[p];
@@ -43,12 +51,16 @@ int manti_timing_report(const MantiTrial trials[TRIALS])
         pspDebugScreenPrintf("Invalid timing or different IDs. No summary.\n");
         return -1;
     }
-    pspDebugScreenPrintf("Step 26 | stories260K %s | IDs match across 3 trials\n",
-                         trials[0].int8 ? "INT8" : "FP32");
-    // Keep the cleanup history visible after the first two screens clear.
-    for (int t = 0; t < TRIALS; ++t)
-        pspDebugScreenPrintf("Run %d heap bytes start -> end: %u -> %u\n", t + 1,
-                             (unsigned)trials[t].heap_start, (unsigned)trials[t].heap_end);
+    pspDebugScreenPrintf("Step 28 | stories260K %s | IDs match across 3 trials\n",
+                         manti_profile_name(trials[0].profile));
+    // Retain the raw extrema after earlier trial screens have cleared.
+    pspDebugScreenPrintf("Run heap start/end  peak  min free: arena / partition / largest\n");
+    for (int t = 0; t < TRIALS; ++t) {
+        const MantiRam *m = &trials[t].memory;
+        pspDebugScreenPrintf("%d %u/%u  %u  %u / %u / %u\n", t + 1,
+                             (unsigned)trials[t].heap_start, (unsigned)trials[t].heap_end,
+                             (unsigned)m->peak_used, m->min_arena, m->min_free, m->min_largest);
+    }
     for (int t = 0; t < TRIALS; ++t)
         pspDebugScreenPrintf("Run %d CPU/bus MHz: %d/%d -> %d/%d\n", t + 1,
                              trials[t].cpu_start, trials[t].bus_start,
@@ -67,11 +79,20 @@ int manti_timing_report(const MantiTrial trials[TRIALS])
                 pspDebugScreenPrintf("n/a\n");
         }
     }
-    pspDebugScreenPrintf("\nMetric                  min       median          max\n");
+    pspDebugScreenPrintf("Metric                  min       median          max\n");
     summary("Model ms", trials[0].model_us / 1000.0, trials[1].model_us / 1000.0,
             trials[2].model_us / 1000.0);
     summary("Vocab ms", trials[0].vocab_us / 1000.0, trials[1].vocab_us / 1000.0,
             trials[2].vocab_us / 1000.0);
+    // Sum paired durations before sorting. The two medians need not add.
+    summary("Total load ms", (trials[0].model_us + (double)trials[0].vocab_us) / 1000,
+            (trials[1].model_us + (double)trials[1].vocab_us) / 1000,
+            (trials[2].model_us + (double)trials[2].vocab_us) / 1000);
+    const MantiRam *x = &trials[0].memory, *y = &trials[1].memory, *z = &trials[2].memory;
+    summary("Peak bytes", x->peak_used, y->peak_used, z->peak_used);
+    summary("Arena free", x->min_arena, y->min_arena, z->min_arena);
+    summary("Part free", x->min_free, y->min_free, z->min_free);
+    summary("Largest free", x->min_largest, y->min_largest, z->min_largest);
     for (int p = 0; p < PROMPTS; ++p) {
         const PromptTiming *a = &trials[0].prompts[p];
         const PromptTiming *b = &trials[1].prompts[p];
@@ -90,7 +111,5 @@ int manti_timing_report(const MantiTrial trials[TRIALS])
             pspDebugScreenPrintf("Decode tok/s   n/a (first ID was EOS)\n");
         }
     }
-    pspDebugScreenPrintf("\nTTFT includes prefill, excludes load and display.\n");
-    pspDebugScreenPrintf("Decode excludes first ID. Load once per trial.\n");
     return 0;
 }

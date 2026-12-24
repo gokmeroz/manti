@@ -1,3 +1,3 @@
 /* Placeholder readings for the host layout check only. */
-#define scePowerGetCpuClockFrequencyInt() 222
+int scePowerGetCpuClockFrequencyInt(void);
 #define scePowerGetBusClockFrequencyInt() 111
