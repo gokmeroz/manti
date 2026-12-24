@@ -63,11 +63,11 @@ void manti_check_parity(const MantiDecoder *model, MantiBuffers *b,
             pspDebugScreenPrintf("Step 26 FAIL: prefill error P%u\n", (unsigned)n);
             return;
         }
-        if (manti_check_prompt(model->int8, p, b->scratch, count, &trials[TRIALS-1].prompts[p]))
+        if (manti_check_prompt(model->profile, p, b->scratch, count, &trials[TRIALS-1].prompts[p]))
             ok = 0;
         for (int t = 0; t < TRIALS; ++t) {
             const PromptTiming *s = &trials[t].prompts[p];
-            if (trials[t].int8 != model->int8 || !matches_output(p, s))
+            if (trials[t].int8 != model->profile || !matches_output(p, s))
                 ok = 0;
         }
     }

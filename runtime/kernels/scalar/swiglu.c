@@ -47,8 +47,8 @@ int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer
     size_t intermediate = layer->intermediate;
     float *gate = scratch;
     float *up = scratch + intermediate;
-    if (manti_project(gate, layer->w_gate, input, intermediate, width, layer->int8) ||
-        manti_project(up, layer->w_up, input, intermediate, width, layer->int8))
+    if (manti_project(gate, layer->w_gate, input, intermediate, width, layer->profile) ||
+        manti_project(up, layer->w_up, input, intermediate, width, layer->profile))
         return -1;
 
     // Each activated gate scales its matching feature. Reuse the gate
@@ -58,5 +58,5 @@ int manti_swiglu_f32(float *output, const float *input, const MantiSwiGLU *layer
     }
 
     // Combine the gated features back into the decoder's hidden width.
-    return manti_project(output, layer->w_down, gate, width, intermediate, layer->int8);
+    return manti_project(output, layer->w_down, gate, width, intermediate, layer->profile);
 }

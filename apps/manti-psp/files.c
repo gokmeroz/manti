@@ -121,7 +121,7 @@ void manti_files_free(MantiFiles *files)
 /* Stop at the first failure. Never expose a partially loaded pair. */
 int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial)
 {
-    if (load_one(files, 0, trial) || files->model.decoder.int8 != trial->int8)
+    if (load_one(files, 0, trial) || files->model.decoder.profile != trial->int8)
         goto fail;
     manti_ram_sample(ram, "Model");
     if (load_one(files, 1, trial))

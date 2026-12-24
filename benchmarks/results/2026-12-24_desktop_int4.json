@@ -1,0 +1,126 @@
+{
+  "environment": "desktop",
+  "platform": "Darwin",
+  "machine": "arm64",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "python": "3.14.2",
+  "manifest": {
+    "source": "karpathy/tinyllamas/stories260K/stories260K.bin",
+    "revision": "0bd21da7698eaf29a0d7de3992de8a46ef624add",
+    "license": "MIT",
+    "source_sha256": "b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696",
+    "tokenizer": "tok512.bin",
+    "tokenizer_sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+    "architecture": "tied Llama GQA",
+    "precision": "INT4",
+    "parameters": 260032,
+    "dimensions": {
+      "width": 64,
+      "ffn": 172,
+      "layers": 5,
+      "heads": 8,
+      "kv_heads": 4,
+      "vocab": 512,
+      "context": 512
+    },
+    "format_version": 3,
+    "bytes": 168960,
+    "sha256": "3cf6c12c42324f27c3bb1c56827d72d8a4ce4409235031711daffdecd5c54c73",
+    "norms": "FP32",
+    "scales": "FP32 per row block",
+    "block_size": 32,
+    "code_range": [
+      -7,
+      7
+    ],
+    "nibble_order": "low first",
+    "padding": "zero to 32 per row",
+    "rounding": "nearest, ties to even"
+  },
+  "sanitizers": true,
+  "tolerance": "1e-5 * (1 + abs(reference))",
+  "eos": 2,
+  "max_new_tokens": 4,
+  "runs": [
+    {
+      "prompt": [
+        1
+      ],
+      "logits": 512,
+      "max_absolute_error": 4.77255205133531e-06,
+      "max_relative_error_nonzero": 7.78344563785474e-06,
+      "c_ids": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "python_ids": [
+        1,
+        403,
+        407,
+        261,
+        378
+      ],
+      "mean_absolute_error": 7.927304750340462e-07,
+      "vs_fp32": {
+        "ids": [
+          1,
+          403,
+          407,
+          261,
+          378
+        ],
+        "ids_match": true,
+        "mean_absolute_error": 0.8338246689304688,
+        "max_absolute_error": 1.928870978
+      }
+    },
+    {
+      "prompt": [
+        1,
+        4,
+        7
+      ],
+      "logits": 1536,
+      "max_absolute_error": 6.548696806163434e-06,
+      "max_relative_error_nonzero": 4.5423394799032525e-05,
+      "c_ids": [
+        1,
+        4,
+        7,
+        419,
+        432,
+        383,
+        286
+      ],
+      "python_ids": [
+        1,
+        4,
+        7,
+        419,
+        432,
+        383,
+        286
+      ],
+      "mean_absolute_error": 1.337883906200692e-06,
+      "vs_fp32": {
+        "ids": [
+          1,
+          4,
+          7,
+          419,
+          432,
+          383,
+          286
+        ],
+        "ids_match": true,
+        "mean_absolute_error": 0.7006156673852865,
+        "max_absolute_error": 3.721435249
+      }
+    }
+  ],
+  "fp32_sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+  "fp32_bytes": 1040192
+}

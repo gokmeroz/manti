@@ -12,7 +12,7 @@ class Layer(ctypes.Structure):
     _fields_ = [
         ("width", ctypes.c_size_t), ("intermediate", ctypes.c_size_t),
         ("w_gate", FLOAT_PTR), ("w_up", FLOAT_PTR), ("w_down", FLOAT_PTR),
-        ("int8", ctypes.c_int),  # Zero for these dense reference fixtures.
+        ("profile", ctypes.c_int),  # Zero for these dense reference fixtures.
     ]
 
 
