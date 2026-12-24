@@ -43,7 +43,7 @@ class PSPInterfaceTest(unittest.TestCase):
                 self.skipTest('Prepare the optional files in docs/desktop-model.md')
         else:
             model, vocab = self.folder / 'model', self.folder / 'vocab'
-            data = fixture(repeat_id, last_ids=(378,))  # Ends the first opening.
+            data = fixture(repeat_id, last_ids=(433,))  # Ends the first opening.
             model.write_bytes(data[0])
             vocab.write_bytes(data[1])
         args = [self.runner, model, vocab, script] + ([self.folder] if images else [])
@@ -87,9 +87,12 @@ class PSPInterfaceTest(unittest.TestCase):
     def test_sentence_pauses(self):
         """A model that writes only periods pauses at each part, then ends."""
         steps, _ = self.run_script('xwxwxwxw', repeat_id=3 + ord('.'))
+        # The opening's length decides how many parts fit before the story ends.
         start = steps[0]['ids']
-        self.assertEqual([(s['ids'], s['state']) for s in steps[1::2]],
-                         [(start + PART * i, PAUSED) for i in (1, 2, 3)] + [(CLOSE, FULL)])
+        expected = [(ids, PAUSED) for ids in range(start + PART, CLOSE, PART)] + [(CLOSE, FULL)]
+        self.assertGreaterEqual(len(expected), 3)
+        stops = [s for s in steps[1::2] if s['screen'] == STORY]
+        self.assertEqual([(s['ids'], s['state']) for s in stops], expected)
 
     def test_open_quote(self):
         """A period inside quotation marks is not a place to pause."""

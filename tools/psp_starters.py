@@ -11,14 +11,16 @@ import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-# Chosen by reading 160 greedy tokens of each candidate on the desktop.
-# Greedy output is deterministic, so each opening always gives one story.
+# Chosen from about 230 candidates by reading their greedy output. Greedy output
+# is deterministic, so each opening always gives one story. The model learned
+# from simple children's stories and does not know these characters. It often
+# renames them, so check the whole story before adding another opening.
 STARTERS = (
-    'Once upon a time',
-    'One day, a little girl named Lily',
-    'There was a big dog',
-    'Tom and his mom',
-    'One sunny day, a boy named Tim',
+    'Spider-Man lost his mask',
+    'Spidey met a big lizard',
+    'Harry Potter was brave',
+    'Harry rode a broom',
+    'Hagrid had a pet dragon',
 )
 
 
