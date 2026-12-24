@@ -73,9 +73,92 @@ compare the two C runs and quantify changes introduced by quantization.
 | `[1, 4, 7]` | 0.00001045 | 0.05383 | 0.22905 |
 
 Both four-token continuations matched FP32 for these prompts. The file
-shrank from 1,040,192 to 276,256 bytes (73.44%). Held-out quality and
-physical PSP speed and memory remain unmeasured for INT8. The PSP app
-still expects the Step 22 FP32 file.
+shrank from 1,040,192 to 276,256 bytes (73.44%). The subsequent
+[Step 26 run](../benchmarks/results/2026-12-23_psp3006_step26.json)
+measured FP32 and INT8 on the physical PSP.
+
+## Step 27 · Verify INT4 on desktop
+
+Prepare the v1 baseline first. Export the separate [v3 file](decisions/0003-int4-model-format.md)
+and JSON manifest from the original checkpoint. The second command verifies
+both against a fresh conversion. Run from the repository root.
+
+```sh
+python3 -B tools/stories260k.py --int4 --export models/stories260K
+python3 -B tools/stories260k.py --int4 models/stories260K
+make -C apps/manti-desktop
+apps/manti-desktop/manti-run models/stories260K/stories260K-int4.manti models/stories260K/tok512.bin
+MANTI_SANITIZE=1 python3 -B tests/test_int4.py -v
+MANTI_SANITIZE=1 python3 -B tests/test_model.py -v
+MANTI_SANITIZE=1 python3 -B tests/check_stories.py --int4 models/stories260K
+```
+
+[Kernel tests](../tests/test_int4.py) require exact reconstruction for 105
+weights and compare three dot products against Python with tolerance
+`36 × 2^-24 × sum(abs(weight × input))` for 35 columns. The
+[loader tests](../tests/test_model.py) exercise malformed payloads with
+recomputed checksums and compare two synthetic layers against Python.
+The [independent reference](../tests/test_decoder.py) quantizes the source
+matrices directly without reading the exported scales or codes.
+
+The [desktop run](../benchmarks/results/2026-12-24_desktop_int4.json)
+passed all 2,048 comparisons within `1e-5 × (1 + abs(Python INT4 logit))`.
+Both four-token continuations matched Python INT4 and C FP32 exactly.
+
+| Prompt | Maximum absolute error vs Python INT4 | Mean absolute difference vs C FP32 | Maximum absolute difference vs C FP32 |
+|---|---:|---:|---:|
+| `[1]` | 0.00000477 | 0.83382 | 1.92887 |
+| `[1, 4, 7]` | 0.00000655 | 0.70062 | 3.72144 |
+
+The file occupies 168,960 bytes. INT4 changed scores more than INT8 on
+both prompts. Held-out quality and physical INT4 performance remain open.
+
+### Step 27 regression checks
+
+On 2026-12-24, using `cb9e7b4` plus the local Step 27 changes, both
+host suites passed 126 tests without skips and the MantiBench helpers
+passed. The host suites saw the existing V0.3 package. The separate
+cross-build below checks the new package without replacing that copy.
+
+```sh
+python3 -B -m unittest discover -s tests
+MANTI_SANITIZE=1 python3 -B -m unittest discover -s tests
+make -C apps/mantibench/tests check
+```
+
+Run the isolated build from the repository root in a fresh shell with
+the pinned image already installed. The temporary directory holds the
+build outputs.
+
+```sh
+set -e
+OUT=$(mktemp -d /private/tmp/manti27.XXXXXXXX)
+echo "$OUT"
+mkdir -p "$OUT/apps"
+cp -R apps/manti-psp "$OUT/apps/"
+cp -R tests "$OUT/"
+docker run --rm --pull=never --network none --platform linux/amd64 \
+  -v "$PWD/runtime:/source/runtime:ro" \
+  -v "$OUT/apps/manti-psp:/source/apps/manti-psp" \
+  -w /source/apps/manti-psp \
+  pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945 \
+  sh -ec '
+    make -Bs
+    psp-strip manti.elf -o /tmp/payload.elf
+    sha256sum /tmp/payload.elf EBOOT.PBP
+    cp EBOOT.PBP /tmp/first.pbp
+    make -Bs
+    cmp /tmp/first.pbp EBOOT.PBP
+    sha256sum EBOOT.PBP'
+python3 -B "$OUT/tests/test_psp_package.py" -v
+```
+
+Both builds produced a 224,112-byte package with SHA-256
+`48f3aa68999977351009df241bf3fa88de5246fe4e70259396dbf59f6d77f1bf`.
+All three package checks passed. The stripped ELF and embedded DATA.PSP
+shared SHA-256 `baf74a3a60ec83c61fada2f604e178f0a1602d834b4d02c4cb2d883e8d87810a`.
+The SDK repeated its existing PSP_LARGE_MEMORY warning. The metadata test
+confirmed MEMSIZE=1. The PSP benchmark still selects only FP32 and INT8.
 
 ## Loader lifetime
 

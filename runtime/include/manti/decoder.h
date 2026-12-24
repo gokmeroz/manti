@@ -20,7 +20,7 @@ typedef struct {
     const float *embedding;  // vocab_size x width, row-major
     const float *final_norm; // width
     const MantiDecoderLayer *layers;
-    int int8;  // Embedding points to row scales followed by codes when set.
+    int profile;  // MANTI_FP32, MANTI_INT8 or MANTI_INT4 for the tied table.
 } MantiDecoder;
 
 /* Required scratch in floats, or zero for invalid configuration or length. */

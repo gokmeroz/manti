@@ -94,10 +94,10 @@ int manti_attention_f32(float *output, const float *input, size_t tokens,
         // available for later positions in the same forward pass.
         const float *row = input + pos * width;
         float *key = keys + pos * kv_width;
-        if (manti_project(query, layer->wq, row, width, width, layer->int8) ||
-            manti_project(key, layer->wk, row, kv_width, width, layer->int8) ||
+        if (manti_project(query, layer->wq, row, width, width, layer->profile) ||
+            manti_project(key, layer->wk, row, kv_width, width, layer->profile) ||
             manti_project(values + pos * kv_width, layer->wv, row,
-                          kv_width, width, layer->int8))
+                          kv_width, width, layer->profile))
             return -1;
         if (manti_rope_f32(query, width, dim, pos, layer->rope_base) ||
             manti_rope_f32(key, kv_width, dim, pos, layer->rope_base)) {
@@ -116,7 +116,7 @@ int manti_attention_f32(float *output, const float *input, size_t tokens,
 
         // Head outputs already occupy consecutive slices of combined.
         if (manti_project(output + pos * width, layer->wo, combined,
-                          width, width, layer->int8))
+                          width, width, layer->profile))
             return -1;
     }
     return 0;

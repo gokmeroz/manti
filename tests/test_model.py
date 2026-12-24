@@ -113,13 +113,19 @@ class ModelTest(unittest.TestCase):
                 self.assertEqual(ids, greedy.reference(model, prompt, 4, 15))
 
     def test_int8_parity(self):
+        self.check_quantized(False)
+
+    def test_int4_parity(self):
+        self.check_quantized(True)
+
+    def check_quantized(self, int4):
         """Exercise the exporter, loader and decoder without optional assets."""
         model, _ = decoder.fixture(2)
         model.context_limit = 8
         shape = (8, 16, 2, 2, 1, 16, 8)
-        payload = stories260k.quantize(serialize(model)[64:], shape)
-        self.path.write_bytes(stories260k.pack(payload, int8=True, shape=shape))
-        decoder.quantized_reference(model)
+        payload = stories260k.quantize(serialize(model)[64:], shape, int4=int4)
+        self.path.write_bytes(stories260k.pack(payload, int8=not int4, shape=shape, int4=int4))
+        decoder.quantized_reference(model, int4=int4)
         for prompt in greedy.PROMPTS:
             actual, ids = run_model(self.runner, self.path, prompt, 15)
             expected = decoder.reference(model, prompt)
@@ -151,6 +157,33 @@ class ModelTest(unittest.TestCase):
         for bits in (0, 0xbf800000, 0x7fc00000, 0x7f800000, 0x7f7fffff):
             self.reject(replace_word(data, 68, bits))
         self.reject(data[:-1])
+        self.reject(data[:-1], short=True)
+        self.reject(data + b'x')
+        self.reject(data[:60] + bytes([data[60] ^ 1]) + data[61:])
+
+    def test_int4_validation(self):
+        """Exercise both nibble positions and odd down rows with valid CRCs."""
+        shape = (2, 3, 1, 1, 1, 3, 8)
+        payload = stories260k.quantize(struct.pack('<46f', *([1.0] * 46)), shape, int4=True)
+        data = stories260k.pack(payload, shape=shape, int4=True)
+        self.path.write_bytes(data)
+        scores, ids = run_model(self.runner, self.path, [1], 2)
+        self.assertEqual(len(scores), 3)
+        self.assertEqual(ids, [1, 0, 0, 0, 0])
+
+        # Three embedding scales precede 48 bytes of codes. The down matrix
+        # starts at 360 and its first row ends halfway through byte 369.
+        self.assertEqual(data[368:370], bytes.fromhex('77 07'))
+        for offset, word in [(4, 2), (12, 1), (48, len(payload) - 1),
+                             (76, 0x78), (76, 0x87), (76, 0x177),
+                             (368, 0x1777), (380, 0x01000000),
+                             (len(data) - 4, 0x7fc00000)]:
+            with self.subTest(offset=offset, word=word):
+                self.reject(replace_word(data, offset, word))
+        for bits in (0, 0xbf800000, 0x7fc00000, 0x7f800000, 0x7f7fffff):
+            self.reject(replace_word(data, 72, bits))
+        for end in (67, 77, 369, -1):
+            self.reject(data[:end])
         self.reject(data[:-1], short=True)
         self.reject(data + b'x')
         self.reject(data[:60] + bytes([data[60] ^ 1]) + data[61:])

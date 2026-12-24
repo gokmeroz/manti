@@ -56,12 +56,28 @@ int manti_softmax_f32(float *output, const float *scores, size_t count);
 int manti_rope_f32(float *vectors, size_t count, size_t head_dim,
                    size_t position, float base);
 
-/* Matrix pointers address dense floats for FP32 or the leading row scales
- * for ADR 0002. In the latter case the signed codes follow rows scales.
- * Caller supplies validated storage and dimensions as for the scalar kernels.
- * Return -1 on invalid INT8 arguments, otherwise zero. */
+/* Runtime profiles retain zero for dense, zero-initialized model views. */
+enum { MANTI_FP32, MANTI_INT8, MANTI_INT4 };
+enum { MANTI_BLOCK = 32, MANTI_PACKED = MANTI_BLOCK / 2 };
+
+/* Decode one two's complement nibble without signed right shifts. */
+static inline int manti_code_i4(const unsigned char *codes, size_t index)
+{
+    int nibble = (codes[index / 2] >> (4 * (index % 2))) & 15;
+    return nibble < 8 ? nibble : nibble - 16;
+}
+
+/* Expand only one embedding from a validated ADR 0003 matrix. The caller
+ * supplies cols output floats disjoint from the matrix. Reject invalid
+ * dimensions, pointers and row indices before writing. */
+int manti_embedding_i4(float *output, const float *matrix, size_t rows,
+                       size_t cols, size_t id);
+
+/* Matrix points to dense weights or the leading FP32 scales in ADR 0002/0003.
+ * Caller supplies validated storage (including codes, padding and scales)
+ * and disjoint output. Return -1 for invalid dimensions or unknown profile. */
 int manti_project(float *output, const float *matrix, const float *input,
-                  size_t rows, size_t cols, int int8);
+                  size_t rows, size_t cols, int profile);
 
 /* One layer's row-major projections. D = width, K = kv_heads * (D/query_heads). */
 typedef struct {
@@ -71,7 +87,7 @@ typedef struct {
     const float *wk;  // K x D
     const float *wv;  // K x D
     const float *wo;  // D x D
-    int int8;  // All four projections use the same storage profile.
+    int profile;  // All four projections use the same storage profile.
 } MantiAttention;
 
 /* Required scratch capacity in floats, or zero for invalid shapes or overflow. */
@@ -94,7 +110,7 @@ typedef struct {
     const float *w_gate;  // intermediate x width
     const float *w_up;    // intermediate x width
     const float *w_down;  // width x intermediate
-    int int8;  // Applies to gate, up and down.
+    int profile;  // Applies to gate, up and down.
 } MantiSwiGLU;
 
 /* Return the required number of scratch floats, or zero for invalid dimensions. */

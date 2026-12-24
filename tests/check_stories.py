@@ -73,10 +73,11 @@ def compare(runner, path, model, prompt, baseline=None):
     return result
 
 
-def main(folder, int8=False):
+def main(folder, int8=False, int4=False):
     """Verify the inputs against the export manifest before running native code."""
     baseline = folder / 'stories260K.manti'
-    path = folder / 'stories260K-int8.manti' if int8 else baseline
+    suffix = '-int4' if int4 else '-int8' if int8 else ''
+    path = folder / f'stories260K{suffix}.manti'
     source = (folder / 'stories260K.bin').read_bytes()
     manifest = json.loads(path.with_suffix('.json').read_text())
     for data, key in [(source, 'source_sha256'), (path.read_bytes(), 'sha256'),
@@ -84,8 +85,8 @@ def main(folder, int8=False):
         if hashlib.sha256(data).hexdigest() != manifest[key]:
             raise ValueError(key)
     model = original(source)
-    if int8:
-        test_decoder.quantized_reference(model)
+    if int8 or int4:
+        test_decoder.quantized_reference(model, int4=int4)
         # Pin the FP32 baseline as well so the reported comparison is reproducible.
         record = test_model.ROOT / 'benchmarks/results/2026-12-19_desktop_stories260k.json'
         fp32 = json.loads(record.read_text())['manifest']
@@ -93,7 +94,7 @@ def main(folder, int8=False):
             raise ValueError('FP32 baseline mismatch')
     with tempfile.TemporaryDirectory() as temp:
         runner = test_model.build_runner(temp)
-        runs = [compare(runner, path, model, prompt, baseline if int8 else None)
+        runs = [compare(runner, path, model, prompt, baseline if int8 or int4 else None)
                 for prompt in ([1], [1, 4, 7])]
     # Record the actual compiler and host alongside the measured differences.
     cc = shlex.split(os.getenv('CC', 'cc'))
@@ -104,7 +105,7 @@ def main(folder, int8=False):
                           sanitizers=bool(os.getenv('MANTI_SANITIZE')),
                           tolerance='1e-5 * (1 + abs(reference))', eos=2,
                           max_new_tokens=4, runs=runs)
-    if int8:
+    if int8 or int4:
         report.update(fp32_sha256=fp32['sha256'], fp32_bytes=baseline.stat().st_size)
     print(json.dumps(report, indent=2))
 
@@ -112,6 +113,8 @@ def main(folder, int8=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
-    parser.add_argument('--int8', action='store_true')
+    precision = parser.add_mutually_exclusive_group()
+    precision.add_argument('--int4', action='store_true')
+    precision.add_argument('--int8', action='store_true')
     args = parser.parse_args()
-    main(args.folder, args.int8)
+    main(args.folder, args.int8, args.int4)
