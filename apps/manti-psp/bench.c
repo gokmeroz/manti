@@ -33,10 +33,11 @@ static int wait_for_cross(void)
     }
 }
 
-/* Release all inputs between trials. Keep the peak across all samples. */
-static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
+/* Release all inputs between trials. Start a fresh memory record for each reload. */
+static int run_trial(MantiTrial trials[TRIALS], int index)
 {
     MantiTrial *trial = &trials[index];
+    MantiRam *ram = &trial->memory;
     int result = -1;
     const float scores[] = {-2.0f, 3.0f, 3.0f, 0.0f};
     uint32_t token;
@@ -74,6 +75,13 @@ static int run_trial(MantiTrial trials[TRIALS], int index, MantiRam *ram)
                                  trial->cpu_end, trial->bus_end);
             if (result)
                 pspDebugScreenPrintf("Prompt check failed.\n");
+            // A different clock invalidates comparisons across reloads and
+            // precisions. Never adjust system settings to force a match.
+            if (trial->cpu_start != 222 || trial->cpu_end != 222 ||
+                trial->bus_start != 111 || trial->bus_end != 111) {
+                pspDebugScreenPrintf("Expected 222/111 MHz. Comparison stopped.\n");
+                result = -1;
+            }
             // Check scores only after collecting every timed sample.
             if (!result && index == TRIALS - 1)
                 manti_check_parity(model, buffers, trials);
@@ -98,16 +106,15 @@ void manti_bench_run(void)
 {
     pspDebugScreenInit();
     // Reload in sequence so only one model occupies the heap at a time.
-    for (int int8 = 0; int8 <= 1; ++int8) {
-        MantiRam ram = {0};
+    for (int profile = MANTI_FP32; profile <= MANTI_INT4; ++profile) {
         MantiTrial trials[TRIALS] = {0};
         for (int i = 0; i < TRIALS; ++i) {
-            if (i || int8)
+            if (i || profile)
                 pspDebugScreenClear();
-            trials[i].int8 = int8;
-            pspDebugScreenPrintf("Manti V0.3 | stories260K %s | Step 26 | trial %d/%d\n",
-                                 int8 ? "INT8" : "FP32", i + 1, TRIALS);
-            if (run_trial(trials, i, &ram)) {
+            trials[i].profile = profile;
+            pspDebugScreenPrintf("Manti V0.3 | stories260K %s | Step 28 | trial %d/%d\n",
+                                 manti_profile_name(profile), i + 1, TRIALS);
+            if (run_trial(trials, i)) {
                 pspDebugScreenPrintf("Trial failed. No timing summary.\n");
                 goto done;
             }
@@ -118,8 +125,9 @@ void manti_bench_run(void)
         pspDebugScreenClear();
         if (manti_timing_report(trials))
             goto done;
-        if (!int8) {
-            pspDebugScreenPrintf("Photograph timings. Press X for INT8.\n");
+        if (profile < MANTI_INT4) {
+            pspDebugScreenPrintf("Photograph timings. Press X for %s.\n",
+                                 manti_profile_name(profile + 1));
             if (wait_for_cross())
                 goto done;
         }

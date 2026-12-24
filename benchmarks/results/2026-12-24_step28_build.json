@@ -1,0 +1,70 @@
+{
+  "step": 28,
+  "environment": "Host simulation and offline PSP cross-build",
+  "physical_psp": "pending",
+  "base_revision": "d63f9f05c2695da26d7e2371ca9f3a2ef0ef8808",
+  "source": "uncommitted feature/step28-comparison, runtime unchanged from base",
+  "prompts": [
+    [
+      1
+    ],
+    [
+      1,
+      4,
+      7
+    ]
+  ],
+  "eos": 2,
+  "max_new_tokens": 4,
+  "trials_per_format": 3,
+  "required_cpu_bus_mhz": [
+    222,
+    111
+  ],
+  "files_sha256": {
+    "EBOOT.PBP": "b543da04507e4dcc11eeac4777178adbb43ba8b7670528dac772369a52272f56",
+    "stories260K.manti": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+    "stories260K-int8.manti": "0009f78e72b1befefa4f70f56e0ee8ee78642ec7526ef9fd300e5843f664c101",
+    "stories260K-int4.manti": "3cf6c12c42324f27c3bb1c56827d72d8a4ce4409235031711daffdecd5c54c73",
+    "tok512.bin": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+  },
+  "psp_sources_sha256": {
+    "Makefile": "2f74c0e0f05b90167ae681169117f9dc8319552e2ec47e5a65fb135cfcf85234",
+    "app.c": "41363dd0a54d286650d9fe60f04b8bf72f297c2351a0118c2773ccab367ff939",
+    "app.h": "619a12a106a68fae9a3c5668bcd3388a6d65b2f9d699afe88f034937c6e20462",
+    "bench.c": "70a6a3880a3fbf9e32c504c2c380c169883d49bf2bb78cf39a92eee66128d6bc",
+    "bench.h": "8ebbfadda2d3aa3b0a11c3b1564b690b28dd12e387557e4560633b6c92b6b831",
+    "canvas.c": "a85f802904cc12d2aa417734b2119b570db7db2ca87a746ec79c0e679339367a",
+    "canvas.h": "7f7366519209ed2620b16b9eb7ccc3e8c0df6ed0fd6f30125b257572b57851b0",
+    "files.c": "c56f3631033419464ac092f73ebfd73391b992387eacbbd83769d7edc22c3c8a",
+    "files.h": "148ed07c922d42a63e3fc2c3638d14cad4c2ecb2039b60dd53b49a45fd6745db",
+    "font.inc": "c8cd1b5e4551df1dd3883fc3d2fef8f06e1273b3d68e22fa5e10a42020f970dd",
+    "generate.c": "6068ae9be6d4cb8deff88af1b57dc13d5b8713d82a79b2a0fc5c3b3d261962fc",
+    "generate.h": "d95304186ab91089d66b7dc68756448ae41ba882d45dabdebaaf208e945fa98d",
+    "main.c": "a98d8f5b7403973a50ea29fff857e9bce111a48c7926ca040918baddacdfdca0",
+    "parity.c": "04826960d2146dd7bd8a80c25e6fdc6a46a1c4b22eda7a3c92ee90ca81bf32c1",
+    "parity.h": "3e6628477755f073a55a283f5a1df1fb9633e63af97133d45a50413fa0c30835",
+    "ram.c": "b602c639580f88cbb4c6f332fc803ef2b2f6ef338d89cd64b40e73bd46a0cc1d",
+    "ram.h": "b89b75730ca5a336b000a55711b3934403265c70a503a8fdc53c2ca10d0c4029",
+    "reference.inc": "e872b1623fa97a296c672d6145f6029068806ae32a37401de6bbd6d19bb772b6",
+    "starters.inc": "fb6c1b7da8da6ffccb20c28d328b271b2b288e43b19dda9aaeaab2fc84dc3f0d",
+    "story.c": "0eeac6c420d53d30f10d0af3f3dde9a479afd3be2d974ed9b8a23453d896de68",
+    "story.h": "bbbbd8230b569c5e1d7635f4556d6492f6b8ef1208892f0077478fab6901a4a0",
+    "timing.c": "2a30fbb3a1346b4907d13aeb7603e6bc31c1d87384d55efbf202d9224cf47296",
+    "timing.h": "ea2f8f8c4ceb7fc68d55d39c980e9b6ebd3a4539f9fa130e08de234b4fca85dc"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "identical_builds": 2,
+  "package_bytes": 234288,
+  "payload_sha256": "59d6866e225e09c4f2be3556cb4b79840892be05e4ddf67c29b165bf480fef04",
+  "sdk_warning": "PSP_LARGE_MEMORY flag is not necessary targeting firmware versions above 3.90",
+  "memsize": 1,
+  "isolated_package_tests_passed": 3,
+  "host_tests_passed": 131,
+  "sanitizer_suite_passed": 131,
+  "suite_package": "Pre-existing story build. The Step 28 package was tested separately.",
+  "mantibench_helpers": "pass",
+  "host_parity": "FP32, INT8 and INT4 each passed 2048 logits and 3 trials of IDs and decoded bytes",
+  "quality": "2026-12-24_desktop_quality.json",
+  "reproduce": "docs/step28.md"
+}

@@ -17,7 +17,14 @@
 
 static FILE *file;
 static int opened, closed;
-static const char *paths[3], *fault;
+static const char *paths[4], *fault;
+
+/* Inject a clock change after generation without touching hardware. */
+int scePowerGetCpuClockFrequencyInt(void)
+{
+    static int readings;
+    return !strcmp(fault, "clock") && readings++ ? 221 : 222;
+}
 
 /* Each trial measures two loads and four timestamps per prompt. Start
  * near the 32-bit boundary and vary durations out of order across trials. */
@@ -69,17 +76,19 @@ SceUID sceIoOpen(const char *path, int flags, int mode)
 {
     const char *expected[] = {"ms0:/PSP/GAME/Manti/stories260K.manti",
                               "ms0:/PSP/GAME/Manti/tok512.bin"};
-    // Enforce exactly three FP32 pairs before the first INT8 read.
-    int quant = opened >= 2 * TRIALS;
-    if (quant)
+    // Enforce three pairs per precision with no retries or fallback.
+    int quant = opened / (2 * TRIALS);
+    if (quant == 1)
         expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int8.manti";
-    assert(!file && opened < 4 * TRIALS && !strcmp(path, expected[opened % 2]));
+    if (quant == 2)
+        expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int4.manti";
+    assert(!file && opened < 6 * TRIALS && !strcmp(path, expected[opened % 2]));
     assert(flags == PSP_O_RDONLY && !mode);
     if (opened == 1 && !strcmp(fault, "open"))
         return -7;
     if (opened == 1 && !strcmp(fault, "missing"))
         return (int)0x80010002;
-    file = fopen(paths[opened % 2 ? 1 : quant ? 2 : 0], "rb");
+    file = fopen(paths[opened % 2 ? 1 : quant ? quant + 1 : 0], "rb");
     assert(file);
     return ++opened;
 }
@@ -193,19 +202,22 @@ static void check_buffers(MantiFiles *pair, MantiRam *ram)
 /* Exit 2 for an expected rejection. A crash or assertion is a test failure. */
 int main(int argc, char **argv)
 {
-    assert(argc == 4 || argc == 5);
-    paths[2] = argc == 5 ? argv[4] : NULL;
+    assert(argc == 4 || argc == 6);
+    paths[2] = argc == 6 ? argv[4] : NULL;
+    paths[3] = argc == 6 ? argv[5] : NULL;
     paths[0] = argv[1];
     paths[1] = argv[2];
     fault = argv[3];
     // Read native host floats and IDs from the independent Python fixture.
     // Keep the measured count so a truncated last row cannot pass.
-    if (!strcmp(fault, "scores") || !strcmp(fault, "scores8")) {
+    if (!strcmp(fault, "scores") || !strcmp(fault, "scores8") || !strcmp(fault, "scores4")) {
         float scores[1536];
         PromptTiming sample = {0};
         sample.generated = fread(sample.ids, sizeof(uint32_t), NEW_TOKENS, stdin);
         size_t count = fread(scores, sizeof(float), 1536, stdin);
-        return manti_check_prompt(!strcmp(fault, "scores8"), 1, scores, count, &sample) ? 2 : 0;
+        int profile = !strcmp(fault, "scores4") ? MANTI_INT4 :
+                      !strcmp(fault, "scores8") ? MANTI_INT8 : MANTI_FP32;
+        return manti_check_prompt(profile, 1, scores, count, &sample) ? 2 : 0;
     }
     // Disagree on just the last ID. A mixed result must have no rates.
     if (!strcmp(fault, "mismatch")) {
@@ -221,10 +233,12 @@ int main(int argc, char **argv)
     }
     // Run the complete application, including reloads, page changes and
     // cleanup. Faults must stop the benchmark before the second trial.
-    if (!strcmp(fault, "benchmark") || !strcmp(fault, "bad8") || strstr(fault, "timer")) {
+    if (!strcmp(fault, "benchmark") || !strcmp(fault, "bad8") || !strcmp(fault, "bad4") ||
+        !strcmp(fault, "clock") || strstr(fault, "timer")) {
         manti_bench_run();
         assert(!file && opened == closed);
-        assert(opened == (!strcmp(fault, "benchmark") ? 12 :
+        assert(opened == (!strcmp(fault, "benchmark") ? 18 :
+                          !strcmp(fault, "bad4") ? 13 :
                           !strcmp(fault, "bad8") ? 7 :
                           !strcmp(fault, "load_timer") ? 1 : 2));
         return 0;

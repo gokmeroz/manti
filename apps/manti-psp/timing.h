@@ -16,12 +16,16 @@ typedef struct {
 } PromptTiming;
 
 typedef struct {
-    int int8;  // Select one fixed model per group of three trials.
+    int profile;  // Select one fixed model per group of three trials.
+    MantiRam memory;  // Independent extrema for this reload.
     size_t heap_start, heap_end;
     int cpu_start, bus_start, cpu_end, bus_end;
     uint64_t model_us, vocab_us;
     PromptTiming prompts[PROMPTS];
 } MantiTrial;
+
+/* Return a display label for a validated runtime profile. */
+const char *manti_profile_name(int profile);
 
 /* Reject missing or inconsistent samples before printing aggregate rates. */
 int manti_timing_report(const MantiTrial trials[TRIALS]);

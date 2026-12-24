@@ -8,12 +8,15 @@
 
 /* The first prompt occupies one row. The second occupies three rows.
  * Count every discrepancy, even after a failure in an earlier row. */
-int manti_check_prompt(int int8, unsigned index, const float *scores, size_t count,
+int manti_check_prompt(int profile, unsigned index, const float *scores, size_t count,
                        const PromptTiming *actual)
 {
-    if (index >= PROMPTS || !scores || !actual || count != (index ? 1536u : 512u))
+    if (profile < MANTI_FP32 || profile > MANTI_INT4 ||
+        index >= PROMPTS || !scores || !actual || count != (index ? 1536u : 512u))
         return -1;
-    const float *ref = (int8 ? int8_logits : expected_logits) + (index ? 512 : 0);
+    // IDs coincide for these prompts, but scores are specific to each file.
+    static const float *const tables[] = {expected_logits, int8_logits, int4_logits};
+    const float *ref = tables[profile] + (index ? 512 : 0);
     double peak = 0;
     unsigned bad = 0, worst = 0;
     for (size_t i = 0; i < count; ++i) {
@@ -38,7 +41,7 @@ int manti_check_prompt(int int8, unsigned index, const float *scores, size_t cou
 }
 
 /* Compare raw bytes, including control characters, before display escapes.
- * Both precisions have identical IDs and text in the pinned desktop runs. */
+ * All three precisions have identical IDs and text in the pinned desktop runs. */
 static int matches_output(unsigned p, const PromptTiming *s)
 {
     return s->generated == NEW_TOKENS &&
@@ -60,17 +63,17 @@ void manti_check_parity(const MantiDecoder *model, MantiBuffers *b,
         if (model->vocab_size != 512 || b->count <= count ||
             manti_decoder_forward_f32(b->scratch, count, prompt, n, model,
                                       b->scratch + count, b->count - count)) {
-            pspDebugScreenPrintf("Step 26 FAIL: prefill error P%u\n", (unsigned)n);
+            pspDebugScreenPrintf("Step 28 FAIL: prefill error P%u\n", (unsigned)n);
             return;
         }
         if (manti_check_prompt(model->profile, p, b->scratch, count, &trials[TRIALS-1].prompts[p]))
             ok = 0;
         for (int t = 0; t < TRIALS; ++t) {
             const PromptTiming *s = &trials[t].prompts[p];
-            if (trials[t].int8 != model->profile || !matches_output(p, s))
+            if (trials[t].profile != model->profile || !matches_output(p, s))
                 ok = 0;
         }
     }
-    pspDebugScreenPrintf("Step 26: %s (2048 logits, IDs + text x3)\n",
+    pspDebugScreenPrintf("Step 28: %s (2048 logits, IDs + text x3)\n",
                          ok ? "PASS" : "FAIL");
 }
