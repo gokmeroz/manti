@@ -20,7 +20,7 @@ The writing is sped up and the handheld is a drawing, not footage of a real PSP.
 its training data and tokenizer are ready, but no model has been trained yet.
 
 | Part | State |
-|---|---|
+| --- | --- |
 | Hardware diagnostics (G0) | Passed on the PSP |
 | Desktop runtime matches Python (G1) | Passed. [Reproduce the checks](docs/desktop-model.md) |
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
@@ -36,7 +36,7 @@ Each opening always gives the same story, and writing slows down as the story gr
 Measured with stories260K on 2026-12-25 at the stock 222 MHz CPU / 111 MHz bus clock. Values are medians of three trials.
 
 | Measurement | FP32 | INT8 | INT4 |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Model file | 1,040,192 bytes | 276,256 bytes | 168,960 bytes |
 | Peak heap use (sampled) | 1,067,368 bytes | 303,640 bytes | 196,344 bytes |
 | Model and vocabulary load | 810 ms | 243 ms | 175 ms |
@@ -55,7 +55,7 @@ See the [PSP record](benchmarks/results/2026-12-25_psp3006_step28.json) and the 
 These were measured with MantiBench v0.2 on 2026-12-11 at the same clocks.
 
 | Measurement | Result |
-|---|---|
+| --- | --- |
 | Free user RAM / largest free block | 50.06 MiB / 49.81 MiB |
 | RAM touch test (49.75 MiB) | Pass: 12,736 pages, 0 errors |
 | Memory Stick sequential read (64 MiB, 256 KiB buffer) | 15.74 MiB/s median of 3 |
@@ -68,7 +68,7 @@ Full records with provenance are in [`benchmarks/results/`](benchmarks/results/)
 ### Toward Mantı's own model
 
 | Piece | State |
-|---|---|
+| --- | --- |
 | Training data | [SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories), MIT. 2,094,387 training, 21,281 validation and 21,371 evaluation stories after removing duplicates. See [ADR 0004](docs/decisions/0004-training-data.md) |
 | Tokenizer | Byte-level BPE with 4,096 pieces, trained on the training split only. 617,734,116 training tokens. See [ADR 0005](docs/decisions/0005-tokenizer.md) |
 | Model | Proposed: about 16.5M parameters. Not built yet |
@@ -84,7 +84,7 @@ Full records with provenance are in [`benchmarks/results/`](benchmarks/results/)
 ## Roadmap
 
 | Stage | Goal |
-|---|---|
+| --- | --- |
 | Phase 0 ✅ | Hardware diagnostics and a reproducible build |
 | v0.0 ✅ | Portable C runtime that matches a Python reference, running a known tiny model on the PSP |
 | v0.1 | First Mantı model (~16M parameters), trained from scratch. Data and tokenizer ready |
