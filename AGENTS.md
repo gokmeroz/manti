@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 28 verified on PSP, Step 29 next
+**Status:** G0–G3 passed / Step 29 data splits prepared on desktop, Step 30 next
 
 **Last updated:** 2026-12-25
 
@@ -143,6 +143,14 @@ formats. IDs and text matched in all nine trials. INT4 loaded fastest,
 used the least heap and decoded slowest. The 208-byte increase in FP32
 trial 3 persisted without further growth through six quantized trials.
 See the [physical record](benchmarks/results/2026-12-25_psp3006_step28.json).
+
+**2026-12-25 desktop Step 29 data:** The owner chose SimpleStories
+(MIT, written by gpt-4o-mini) in [ADR 0004](docs/decisions/0004-training-data.md).
+From the pinned revision, 28 duplicate copies were removed and no near
+copies were found. The splits hold 2,094,387 training, 21,281 validation
+and 21,371 evaluation stories. Raw and split text stay in ignored `data/`.
+See the [method](docs/step29.md) and [record](benchmarks/results/2026-12-25_step29_simplestories.json).
+No tokenizer or model has been trained.
 
 ## 3. Project phases and release boundaries
 

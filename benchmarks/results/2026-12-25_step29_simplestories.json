@@ -1,0 +1,73 @@
+{
+  "step": 29,
+  "issue": 43,
+  "source": {
+    "repository": "SimpleStories/SimpleStories",
+    "revision": "e63b8adc3b1a1bdc7cac5b500d150b71346b0628",
+    "license": "MIT",
+    "generator": "gpt-4o-mini-2024-07-18 (dataset `model` column)",
+    "column_used": "story",
+    "files_sha256": {
+      "test-00000-of-00001.parquet": "24a513732fd6c1158e33a6130e3977749ae13d583948e5a2198ed53235e29bec",
+      "train-00000-of-00007.parquet": "ca33531b99f3bebb4125e82f56017c223a4900331b55bcf7cde1b0f750d88fd4",
+      "train-00001-of-00007.parquet": "eac50d3053e1b68345061edbe5aebd90062b5ff4a77d7002ca4c5580360c7664",
+      "train-00002-of-00007.parquet": "71ada93c7f128743c4a94de81f55cc48319bde0636aeb35889aded5d52841427",
+      "train-00003-of-00007.parquet": "cb299fafbef9cb030eebdac229494b313757db746f238084b23131e39b77d71e",
+      "train-00004-of-00007.parquet": "6370179dae77b578e69f0e0882171b6e1586e84fe8e74ce71d8ab3e4246f96e1",
+      "train-00005-of-00007.parquet": "2ca55fb42b239ce8e649f297b11895bc6611af8e5017eb7c46e0ccc05e2a8220",
+      "train-00006-of-00007.parquet": "fe8aa328bfbcbf05f6953c6e9086635a840fe703bf36709a3a4d17806de89998"
+    }
+  },
+  "environment": {
+    "python": "3.14.2",
+    "pyarrow": "27.0.0"
+  },
+  "method": {
+    "normalization": "NFC, CRLF/CR to LF, trailing spaces removed per line, trimmed, 3+ newlines to 2",
+    "duplicate_key": "BLAKE2b-128 of lowercase [a-z0-9]+ words joined by spaces",
+    "priority": "evaluation first, then train files 0-6 in row order",
+    "validation": "SHA-256(salt + NUL + key) first 8 bytes mod 100 < 1, salt manti-step29-validation-v1",
+    "near_duplicate": "drop if >= 0.5 of a story's 13-word n-grams occur in held-out text",
+    "held_out_for_validation": "evaluation and fixture",
+    "held_out_for_train": "evaluation, validation and fixture",
+    "fixture": "benchmarks/fixtures/step28.txt",
+    "fixture_stories": 12
+  },
+  "counts": {
+    "evaluation_kept": 21371,
+    "evaluation_rows": 21371,
+    "train_kept": 2094387,
+    "train_sharing_any_ngram": 70896,
+    "train_source_duplicates": 28,
+    "train_source_rows": 2115696,
+    "validation_kept": 21281,
+    "validation_sharing_any_ngram": 444
+  },
+  "max_ngram_overlap": {
+    "validation": 0.09090909090909091,
+    "train": 0.20634920634920634
+  },
+  "outputs": {
+    "evaluation": {
+      "file": "evaluation.jsonl",
+      "stories": 21371,
+      "text_bytes": 26396193,
+      "file_bytes": 27387084,
+      "sha256": "b19f33061b558b0068862dbc37fdff3cf6208fe0283813c4025251c0a0a121ef"
+    },
+    "validation": {
+      "file": "validation.jsonl",
+      "stories": 21281,
+      "text_bytes": 26372990,
+      "file_bytes": 27449787,
+      "sha256": "2bed3487ac12708ca9d097450e781138c6255ce5bbc660ea93a218f0e78b95c1"
+    },
+    "train": {
+      "file": "train.jsonl",
+      "stories": 2094387,
+      "text_bytes": 2586961206,
+      "file_bytes": 2692920537,
+      "sha256": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44"
+    }
+  }
+}

@@ -22,3 +22,5 @@ __pycache__/
 SESSION.md  
 brag-output/work/
 /.claude/worktrees/
+/data/
+/.venv/
