@@ -8,19 +8,51 @@ Like Turkish mantı, it aims to pack a lot into a very small parcel.
 The first deployment target is deliberately hard: a **Sony PSP-3006** (333 MHz MIPS, 64 MiB RAM).
 Models are trained on a desktop or GPU. The trained file is then copied to the device and runs there with no network at all.
 
+[![Mantı home screen with five story openings](brag-output-2026-12-24-043501/brag.jpg)](brag-output-2026-12-24-043501/brag.mp4)
+
+[Watch the 25-second demo](brag-output-2026-12-24-043501/brag.mp4). The screens and story text come from the app code running on a Mac.
+The writing is sped up and the handheld is a drawing, not footage of a real PSP.
+
 ## Status
 
-**Hardware diagnostics (G0), desktop decoder checks (G1) and offline PSP generation (G2) have passed.**
-The portable C runtime loads an external FP32 TinyStories checkpoint and
-matches Python on fixed prompts. [Reproduce the desktop checks](docs/desktop-model.md).
-The [physical PSP generated text offline](docs/hardware.md) with the
-external model. All [2,048 prompt scores](benchmarks/results/2026-12-20_psp3006_step22.json)
-were within tolerance. Greedy token IDs matched the desktop in all three
-trials. Mantı has no independently trained checkpoint yet.
+**Mantı writes short stories offline on a real PSP.** The story model is still an external test model,
+[stories260K](https://huggingface.co/karpathy/tinyllamas) by Andrej Karpathy. Work on Mantı's own model has started:
+its training data and tokenizer are ready, but no model has been trained yet.
 
-### Measured on a physical PSP-3006
+| Part | State |
+|---|---|
+| Hardware diagnostics (G0) | Passed on the PSP |
+| Desktop runtime matches Python (G1) | Passed. [Reproduce the checks](docs/desktop-model.md) |
+| Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
+| Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
+| [Story app](apps/manti-psp/README.md) | The first version ran on the PSP on 2026-12-23. The current openings have not been confirmed on the PSP |
+| First Mantı model (G4) | In progress. [Training data](docs/step29.md) and [tokenizer](docs/step30.md) are ready. Model not built or trained |
 
-These were measured with MantiBench v0.2 on 2026-12-11 at the stock 222 MHz CPU / 111 MHz bus clock.
+In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
+Each opening always gives the same story, and writing slows down as the story grows.
+
+### Text generation on a physical PSP-3006
+
+Measured with stories260K on 2026-12-25 at the stock 222 MHz CPU / 111 MHz bus clock. Values are medians of three trials.
+
+| Measurement | FP32 | INT8 | INT4 |
+|---|---:|---:|---:|
+| Model file | 1,040,192 bytes | 276,256 bytes | 168,960 bytes |
+| Peak heap use (sampled) | 1,067,368 bytes | 303,640 bytes | 196,344 bytes |
+| Model and vocabulary load | 810 ms | 243 ms | 175 ms |
+| First token, 1-token prompt | 22.1 ms | 34.7 ms | 48.0 ms |
+| Generation, 1-token prompt | 15.0 tokens/s | 9.6 tokens/s | 6.9 tokens/s |
+| Generation, 3-token prompt | 8.9 tokens/s | 5.7 tokens/s | 4.1 tokens/s |
+| Perplexity on 12 held-out stories (desktop) | 10.09 | 10.10 | 12.16 |
+
+Smaller formats need less memory and load faster, but generate more slowly. INT4 also loses some quality.
+In every format all 2,048 prompt scores were within tolerance of the desktop reference, and the generated tokens and text matched it.
+Each trial generated four tokens per prompt, so these speeds do not describe a full story.
+See the [PSP record](benchmarks/results/2026-12-25_psp3006_step28.json) and the [quality method](docs/step28.md).
+
+### Hardware diagnostics on a physical PSP-3006
+
+These were measured with MantiBench v0.2 on 2026-12-11 at the same clocks.
 
 | Measurement | Result |
 |---|---|
@@ -32,6 +64,14 @@ These were measured with MantiBench v0.2 on 2026-12-11 at the stock 222 MHz CPU 
 
 The dot-product figures come from a hot-cache microbenchmark. They are **not** a prediction of language-model speed.
 Full records with provenance are in [`benchmarks/results/`](benchmarks/results/) and [`docs/hardware.md`](docs/hardware.md).
+
+### Toward Mantı's own model
+
+| Piece | State |
+|---|---|
+| Training data | [SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories), MIT. 2,094,387 training, 21,281 validation and 21,371 evaluation stories after removing duplicates. See [ADR 0004](docs/decisions/0004-training-data.md) |
+| Tokenizer | Byte-level BPE with 4,096 pieces, trained on the training split only. 617,734,116 training tokens. See [ADR 0005](docs/decisions/0005-tokenizer.md) |
+| Model | Proposed: about 16.5M parameters. Not built yet |
 
 ## Principles
 
@@ -46,26 +86,61 @@ Full records with provenance are in [`benchmarks/results/`](benchmarks/results/)
 | Stage | Goal |
 |---|---|
 | Phase 0 ✅ | Hardware diagnostics and a reproducible build |
-| v0.0 | Portable C runtime that matches a Python reference, running a known tiny model on the PSP |
-| v0.1 | First Mantı model (~16M parameters), trained from scratch |
-| v0.2 | INT8/INT4 quantization, KV cache, tokenizer, interactive input |
+| v0.0 ✅ | Portable C runtime that matches a Python reference, running a known tiny model on the PSP |
+| v0.1 | First Mantı model (~16M parameters), trained from scratch. Data and tokenizer ready |
+| v0.2 | INT8/INT4 quantization (passed with the test model), KV cache, tokenizer on the PSP, interactive input |
 | Text release | Scale toward ~64M parameters; publish open weights and the runtime |
 | Later candidates | Offline speech-to-text, text-to-speech, small pixel-art generation |
 
-Later stages are candidates, not commitments. A stage starts only after the one before it passes its gate with evidence.
+Later stages are candidates, not commitments. Quantization was moved ahead of v0.1 and tested with the external model.
+Each stage counts as done only when its gate passes with evidence.
 
 ## Repository layout
 
 ```text
+apps/manti-psp/       Story app and hardware check for the PSP
+apps/manti-desktop/   Command-line runner for fixed prompts
 apps/mantibench/      PSP hardware diagnostics (C, PSPSDK) with host unit tests
-benchmarks/results/   Machine-readable hardware results
-docs/                 Hardware evidence log and deployment guide
+runtime/              Portable C runtime: model loading, decoder, scalar kernels
+training/             Data preparation and tokenizer training (Python)
+tools/                Model export, quantization and generated PSP assets (Python)
+tests/                Host tests that compare the C runtime with Python
+benchmarks/results/   Machine-readable desktop and PSP results
+docs/                 Hardware evidence log, design decisions and guides
 AGENTS.md             Full technical specification
 ```
 
+## Run it on a desktop
+
+You need Python 3, Make and a C compiler. First download the test model and export it by following
+[`docs/desktop-model.md`](docs/desktop-model.md). Then run from the repository root:
+
+```bash
+make -C apps/manti-desktop
+apps/manti-desktop/manti-run models/stories260K/stories260K.manti models/stories260K/tok512.bin
+```
+
+Run the host tests. They need no extra Python packages. Tests that need the model or a built PSP package skip when those files are missing.
+
+```bash
+python3 -B -m unittest discover -s tests
+```
+
+## Build the PSP story app
+
+You need Docker. Apple Silicon works through amd64 emulation. Run from the repository root:
+
+```bash
+IMG=pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945
+docker run --rm --platform linux/amd64 -v "$PWD:/source" -w /source/apps/manti-psp "$IMG" make -B
+```
+
+This creates `apps/manti-psp/EBOOT.PBP`. The [application README](apps/manti-psp/README.md) covers the model files, installation and controls.
+Running homebrew requires custom firmware. The app never changes clocks or firmware.
+
 ## Build MantiBench
 
-You need Docker. Apple Silicon works through amd64 emulation.
+MantiBench uses the same Docker image.
 
 ```bash
 cd apps/mantibench
@@ -90,4 +165,8 @@ Not chosen yet. Until a license is added, no rights are granted to reuse the cod
 
 - [PSPSDK / pspdev](https://github.com/pspdev) toolchain
 - [llama2.c](https://github.com/karpathy/llama2.c) as a reference for minimal Transformer inference
+- [stories260K](https://huggingface.co/karpathy/tinyllamas) by Andrej Karpathy, the external test model (labelled MIT)
+- [SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories), the training data for Mantı's first model (MIT). Its stories were written by `gpt-4o-mini`
+- [Hugging Face Tokenizers](https://github.com/huggingface/tokenizers), used to train the tokenizer
+- [Nunito](https://github.com/googlefonts/nunito), the font in the PSP app, under the [SIL Open Font License](apps/manti-psp/FONT-LICENSE.txt)
 - [LLMPSP](https://github.com/thatblend/LLMPSP), an earlier LLM inference project on the PSP
