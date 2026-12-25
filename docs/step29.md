@@ -40,9 +40,11 @@ prepares data only. No tokenizer or model is trained.
 
 ## Results
 
-The full run on 2026-12-25 took 780 seconds and peaked at 1.16 GB of
-memory on an Apple Silicon Mac (Python 3.14.2, pyarrow 27.0.0). See the
-[record](../benchmarks/results/2026-12-25_step29_simplestories.json).
+Two full runs on 2026-12-25 produced byte-identical files. Each took
+about 13 minutes on an Apple Silicon Mac (Python 3.14.2, pyarrow 27.0.0)
+and peaked at 1.16–1.28 GB of memory. The second run wrote the
+[record](../benchmarks/results/2026-12-25_step29_simplestories.json),
+which lists counts that were zero.
 
 | Split | Stories | Text bytes | SHA-256 of JSONL |
 |---|---:|---:|---|
