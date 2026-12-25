@@ -1,0 +1,5 @@
+# Pinned packages for training/tokenizer/train.py (Step 30).
+# Install into the ignored .venv: .venv/bin/pip install -r training/requirements-tokenizer.txt
+# 0.23.3 is the last release with trainers; tokenizers 1.0 can only load and run tokenizers.
+# Recorded with Python 3.14.2 on macOS arm64. The host tests need none of this.
+tokenizers==0.23.3
