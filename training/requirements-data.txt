@@ -1,0 +1,4 @@
+# Pinned packages for training/data/simplestories.py (Step 29).
+# Install into the ignored .venv: python3 -m venv .venv && .venv/bin/pip install -r training/requirements-data.txt
+# Recorded with Python 3.14.2 on macOS arm64.
+pyarrow==27.0.0
