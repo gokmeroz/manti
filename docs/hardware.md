@@ -199,12 +199,21 @@ reference after trial 3. IDs and decoded bytes matched in every trial.
 INT8 reduced sampled peak heap by 71.6% and loaded faster. Decode throughput
 fell by about 36% on these prompts. First-token times exclude loading and
 display. The [protocol](../apps/manti-psp/README.md) measures three tokens
-after the first. Held-out quality and INT4 comparison remain open for G3.
+after the first. Step 28 adds held-out quality and INT4 measurements.
+
+## 2026-12-25 — Step 28 passed on PSP-3006
+
+All nine trials of external stories260K matched desktop IDs and text
+on 6.60 PRO-B9 at 222/111 MHz. Each format passed 2,048 logits on replay.
+INT4 reduced the maximum sampled heap to 196,344 bytes and loaded fastest.
+Median decode for the one-ID prompt fell from 15.019 tokens/s in FP32 to
+9.583 in INT8 and 6.930 in INT4. See the [comparison](step28.md) and
+[physical record](../benchmarks/results/2026-12-25_psp3006_step28.json).
 
 ## Open items
 
 - FP32 cleanup returned to 552 bytes twice, then rose to 760 bytes during
-  trial 3, which includes the score comparison. All three INT8 trials began
+  trial 3, which includes the score comparison. All six subsequent INT8 and INT4 trials began
   and ended at 760 bytes. The cause and longer-term behavior remain unknown.
 
 - Battery health is unmeasured.

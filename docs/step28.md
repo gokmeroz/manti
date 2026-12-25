@@ -1,9 +1,46 @@
 # Step 28 · Compare the three stories260K formats
 
-[Issue #42](https://github.com/gokmeroz/manti/issues/42) stays open until a
-physical PSP-3006 run supplies all nine trials. The desktop quality results
-and [PSP build record](../benchmarks/results/2026-12-24_step28_build.json)
-cover the preparation. No Step 26 readings are reused as Step 28 data.
+**G3 passed on 2026-12-25.** The [physical record](../benchmarks/results/2026-12-25_psp3006_step28.json)
+covers all nine trials for [issue #42](https://github.com/gokmeroz/manti/issues/42).
+The owner confirmed firmware 6.60 PRO-B9 on the PSP-3006. All start and
+end readings were 222/111 MHz. The five installed files matched the
+[build record](../benchmarks/results/2026-12-24_step28_build.json).
+
+## Physical comparison
+
+Each format passed all 2,048 prompt logits against its own desktop
+reference in a replay after trial 3. Greedy IDs and decoded bytes matched
+in all 18 generations. The largest absolute logit errors were 1.14440918e-5
+for FP32, 8.58306885e-6 for INT8 and 9.53674316e-6 for INT4. The per-score
+tolerance was `1e-5 * (1 + abs(reference))`.
+
+The table gives medians of three trials. Paired figures correspond to
+prompts `[1]` and `[1, 4, 7]` respectively. The physical record includes
+raw microseconds, minimum, median and maximum for each metric.
+
+| Measurement | FP32 | INT8 | INT4 |
+|---|---:|---:|---:|
+| Model load (ms) | 796.653 | 229.662 | 161.133 |
+| Vocabulary load (ms) | 13.568 | 12.876 | 13.795 |
+| Combined load (ms) | 810.221 | 242.538 | 174.864 |
+| First token (ms) | 22.122 / 66.553 | 34.724 / 104.349 | 48.045 / 144.195 |
+| Prefill (tokens/s) | 45.335 / 45.121 | 28.850 / 28.767 | 20.840 / 20.814 |
+| Decode (tokens/s) | 15.019 / 8.942 | 9.583 / 5.730 | 6.930 / 4.149 |
+| Sampled peak heap (bytes) | 1,067,368 | 303,640 | 196,344 |
+| Minimum free heap arena (bytes) | 1,640 | 767,720 | 875,016 |
+
+First-token latency includes prefill and excludes loading and display.
+Decode covers three more tokens with full-prefix recomputation. INT4
+loaded fastest and used the least heap. FP32 decoded fastest on both
+prompts. The order was always FP32, INT8, INT4. Cache state was uncontrolled.
+These short runs cannot predict long-story throughput or larger-model fit.
+
+Minimum free partition memory was 50,309,376 bytes and the smallest
+reported largest block was 50,051,328 bytes in every trial. Keep these
+separate from allocator space. The highest sampled FP32 heap use was
+1,067,576 bytes in trial 3. After cleanup the heap rose from 552 to 760
+bytes in that trial and stayed at 760 through all six quantized trials.
+The same 208-byte change appeared in Step 26. Its cause remains unknown.
 
 ## Quality on desktop
 
@@ -72,18 +109,12 @@ cross-build and on-device instructions. The isolated build procedure in
 [the desktop guide](desktop-model.md#step-27-regression-checks) also works
 with a fresh temporary directory for Step 28.
 
-## Physical evidence still needed
+## Repeat the physical check
 
-Use the Step 28 package and verify the five hashes in the build record.
-Keep firmware and clocks unchanged. Take two photos per format, one of
-trial 3 with the verdict and one of the timing page. Record failures too.
-A timing table alone cannot establish parity.
-
-Save the dated physical record under `benchmarks/results/`. Include device,
-firmware, source revision and any local changes, package and input hashes,
-clock readings, both prompts, EOS and budget. Preserve the raw times,
-heap start/end, peak, free-space minima, generated IDs, displayed text,
-per-prompt logit counts and maximum errors. Report minimum, median and
-maximum per format for memory, file loads, and each prompt's TTFT, prefill
-and decode rates. Compare the three formats before deciding G3. Keep the
-208-byte cleanup change from earlier tests visible if it recurs.
+Follow the [PSP guide](../apps/manti-psp/README.md) with the verified
+Step 28 package. Keep clocks unchanged and record firmware. For each
+format photograph the trial 3 verdict and timing page, including failures.
+A timing summary alone cannot establish parity. Preserve the raw readings
+and hashes in a new dated record. For each trial add model and vocabulary
+times before sorting. Divide prompt length by prefill seconds and three
+by decode seconds, then sort each metric separately.
