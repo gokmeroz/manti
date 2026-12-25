@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-25",
+  "step": 28,
+  "result": "PASS",
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": "6.60 PRO-B9 (owner confirmed for this run)",
+  "source_commit": "8cf9c844973d93c7170f3c08495e78109b8a2073",
+  "source": "Clean checkout at deployment. The 23 PSP source hashes match the pre-commit build record. Runtime unchanged from its base revision.",
+  "build": "2026-12-24_step28_build.json",
+  "compiler": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "cflags": "-std=gnu99 -O2 -G0 -Wall -Wextra -Werror -fno-fast-math -ffp-contract=off",
+  "files_sha256": {
+    "EBOOT.PBP": "b543da04507e4dcc11eeac4777178adbb43ba8b7670528dac772369a52272f56",
+    "stories260K.manti": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+    "stories260K-int8.manti": "0009f78e72b1befefa4f70f56e0ee8ee78642ec7526ef9fd300e5843f664c101",
+    "stories260K-int4.manti": "3cf6c12c42324f27c3bb1c56827d72d8a4ce4409235031711daffdecd5c54c73",
+    "tok512.bin": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312"
+  },
+  "deployment": "MantiTestUI trial executable and four Manti inputs verified after transfer. Step 26 executable preserved.",
+  "model": "external stories260K",
+  "quality": "2026-12-24_desktop_quality.json",
+  "photo_sha256": {
+    "IMG_9384.HEIC": "96dcc4a7b84be83f5d42040eddf34c4515261ac934d69359ac78c7b424f7e3f8",
+    "IMG_9385.HEIC": "b0e33069946a7535086e10dae83a893db2a2f31f3cc8d256d20e627ca57c9edc",
+    "IMG_9386.HEIC": "c9eccb340a2328efb4d4ddb67e27f06148e69e63fc60eaf84b794c26b24d886e",
+    "IMG_9387.HEIC": "40f6ca499c11055e641754abf34f7cb85aa700c6383df1ba866fd48c079d7a6f",
+    "IMG_9388.HEIC": "53ab71b717e001e0fcb3cf27675d0a3c0730545755d75afa12d53b14855cd96c",
+    "IMG_9389.HEIC": "d87b5ca9fbf1bae9ca37f37dccb094de9d43f6bc0ac2a42b1d215cd43e60280d",
+    "IMG_9390.HEIC": "0d8220279b42904539110c7a6364ec09acbec9b269f87c35b77ca891264b3a06",
+    "IMG_9391.HEIC": "df036299f80df72b5f0447406ee3a9fbf726e11380da7d0deca084ece37aa3e2",
+    "IMG_9392.HEIC": "114f62c4c073109c3db1186557690023575dd353a9ffa079c52f4996ec8c13a1",
+    "IMG_9393.HEIC": "b883f21d9eed64351023fe7819960848f622c98ea1b53d51e6344fa68e40fd99",
+    "IMG_9394.HEIC": "23ddc5216bd57aa6630981148e28f300f873bba3d0a5979f1e3af6a3560f10f5",
+    "IMG_9395.HEIC": "e2adbd0ea87165b8d7ec1337e4e9c350d0507371d0cd87475590caa146873545"
+  },
+  "evidence": "Manual transcription. IMG_9384 shows the check menu, 9385 through 9389 show FP32 progress and results. Each pair below gives the final verdict and timing page. Only aggregate logit errors were displayed.",
+  "cpu_bus_mhz_start_and_end_each_trial": [222, 111],
+  "eos": 2,
+  "max_new_tokens": 4,
+  "workspace_bytes": 19052,
+  "comparison": "One prompt replay per format after timed trial 3. Absolute error <= 1e-5 * (1 + abs(reference)). Zero-based row and token. IDs and decoded bytes checked for all three trials.",
+  "timing": "Microseconds in trial order. TTFT includes prefill and excludes loading and display. Decode covers the three subsequent IDs. Rates rounded to three decimals.",
+  "heap_note": "Heap after cleanup rose by 208 bytes during FP32 trial 3 and stayed at 760 through six further trials. Cause unknown.",
+  "trial_columns": [
+    "model_us",
+    "vocab_us",
+    "p1_prefill_us",
+    "p1_ttft_us",
+    "p1_decode_us",
+    "p3_prefill_us",
+    "p3_ttft_us",
+    "p3_decode_us",
+    "heap_start_bytes",
+    "heap_end_bytes",
+    "peak_heap_bytes",
+    "min_arena_free_bytes",
+    "min_partition_free_bytes",
+    "min_largest_block_bytes"
+  ],
+  "FP32": {
+    "photos": [
+      "IMG_9390.HEIC",
+      "IMG_9391.HEIC"
+    ],
+    "model_bytes": 1040192,
+    "reference": "2026-12-19_desktop_prompts.json",
+    "ids_and_text_match_all_three_trials": true,
+    "outputs": [
+      {
+        "prompt": [1],
+        "generated": [403, 407, 261, 378],
+        "display": "Once upon a time",
+        "logits_within_tolerance": 512,
+        "logits_checked": 512,
+        "max_abs_error": 4.76837158e-06,
+        "row": 0,
+        "token": 106
+      },
+      {
+        "prompt": [1, 4, 7],
+        "generated": [419, 432, 383, 286],
+        "display": "\\x01\\x04s, there was",
+        "logits_within_tolerance": 1536,
+        "logits_checked": 1536,
+        "max_abs_error": 1.14440918e-05,
+        "row": 1,
+        "token": 28
+      }
+    ],
+    "trials": [
+      [803606, 13636, 22058, 22122, 199743, 66488, 66553, 335520, 552, 552, 1067368, 1640, 50309376, 50051328],
+      [796653, 13568, 21907, 21971, 199742, 66494, 66558, 335496, 552, 552, 1067368, 1640, 50309376, 50051328],
+      [795006, 13521, 22059, 22122, 199733, 66479, 66544, 335473, 552, 760, 1067576, 1640, 50309376, 50051328]
+    ],
+    "min_median_max": {
+      "model_ms": [795.006, 796.653, 803.606],
+      "vocab_ms": [13.521, 13.568, 13.636],
+      "total_load_ms": [808.527, 810.221, 817.242],
+      "p1_ttft_ms": [21.971, 22.122, 22.122],
+      "p1_prefill_tok_s": [45.333, 45.335, 45.648],
+      "p1_decode_tok_s": [15.019, 15.019, 15.02],
+      "p3_ttft_ms": [66.544, 66.553, 66.558],
+      "p3_prefill_tok_s": [45.117, 45.121, 45.127],
+      "p3_decode_tok_s": [8.941, 8.942, 8.943],
+      "heap_start_bytes": [552, 552, 552],
+      "heap_end_bytes": [552, 552, 760],
+      "peak_heap_bytes": [1067368, 1067368, 1067576],
+      "min_arena_free_bytes": [1640, 1640, 1640],
+      "min_partition_free_bytes": [50309376, 50309376, 50309376],
+      "min_largest_block_bytes": [50051328, 50051328, 50051328]
+    }
+  },
+  "INT8": {
+    "photos": [
+      "IMG_9392.HEIC",
+      "IMG_9393.HEIC"
+    ],
+    "model_bytes": 276256,
+    "reference": "2026-12-23_desktop_int8_prompts.json",
+    "ids_and_text_match_all_three_trials": true,
+    "outputs": [
+      {
+        "prompt": [1],
+        "generated": [403, 407, 261, 378],
+        "display": "Once upon a time",
+        "logits_within_tolerance": 512,
+        "logits_checked": 512,
+        "max_abs_error": 3.81469727e-06,
+        "row": 0,
+        "token": 11
+      },
+      {
+        "prompt": [1, 4, 7],
+        "generated": [419, 432, 383, 286],
+        "display": "\\x01\\x04s, there was",
+        "logits_within_tolerance": 1536,
+        "logits_checked": 1536,
+        "max_abs_error": 8.58306885e-06,
+        "row": 1,
+        "token": 419
+      }
+    ],
+    "trials": [
+      [235848, 12949, 34662, 34724, 313040, 104376, 104438, 523566, 760, 760, 303640, 767720, 50309376, 50051328],
+      [229662, 12876, 34672, 34734, 313026, 104286, 104349, 523799, 760, 760, 303640, 767720, 50309376, 50051328],
+      [229660, 12822, 34652, 34715, 313107, 104181, 104243, 523559, 760, 760, 303640, 767720, 50309376, 50051328]
+    ],
+    "min_median_max": {
+      "model_ms": [229.66, 229.662, 235.848],
+      "vocab_ms": [12.822, 12.876, 12.949],
+      "total_load_ms": [242.482, 242.538, 248.797],
+      "p1_ttft_ms": [34.715, 34.724, 34.734],
+      "p1_prefill_tok_s": [28.842, 28.85, 28.858],
+      "p1_decode_tok_s": [9.581, 9.583, 9.584],
+      "p3_ttft_ms": [104.243, 104.349, 104.438],
+      "p3_prefill_tok_s": [28.742, 28.767, 28.796],
+      "p3_decode_tok_s": [5.727, 5.73, 5.73],
+      "heap_start_bytes": [760, 760, 760],
+      "heap_end_bytes": [760, 760, 760],
+      "peak_heap_bytes": [303640, 303640, 303640],
+      "min_arena_free_bytes": [767720, 767720, 767720],
+      "min_partition_free_bytes": [50309376, 50309376, 50309376],
+      "min_largest_block_bytes": [50051328, 50051328, 50051328]
+    }
+  },
+  "INT4": {
+    "photos": [
+      "IMG_9394.HEIC",
+      "IMG_9395.HEIC"
+    ],
+    "model_bytes": 168960,
+    "reference": "2026-12-24_desktop_int4_prompts.json",
+    "ids_and_text_match_all_three_trials": true,
+    "outputs": [
+      {
+        "prompt": [1],
+        "generated": [403, 407, 261, 378],
+        "display": "Once upon a time",
+        "logits_within_tolerance": 512,
+        "logits_checked": 512,
+        "max_abs_error": 3.81469727e-06,
+        "row": 0,
+        "token": 265
+      },
+      {
+        "prompt": [1, 4, 7],
+        "generated": [419, 432, 383, 286],
+        "display": "\\x01\\x04s, there was",
+        "logits_within_tolerance": 1536,
+        "logits_checked": 1536,
+        "max_abs_error": 9.53674316e-06,
+        "row": 1,
+        "token": 243
+      }
+    ],
+    "trials": [
+      [161175, 13838, 47981, 48041, 432964, 144148, 144209, 722931, 760, 760, 196344, 875016, 50309376, 50051328],
+      [160714, 13795, 47985, 48045, 432871, 144135, 144195, 722997, 760, 760, 196344, 875016, 50309376, 50051328],
+      [161133, 13731, 48030, 48089, 432885, 144132, 144192, 723237, 760, 760, 196344, 875016, 50309376, 50051328]
+    ],
+    "min_median_max": {
+      "model_ms": [160.714, 161.133, 161.175],
+      "vocab_ms": [13.731, 13.795, 13.838],
+      "total_load_ms": [174.509, 174.864, 175.013],
+      "p1_ttft_ms": [48.041, 48.045, 48.089],
+      "p1_prefill_tok_s": [20.82, 20.84, 20.842],
+      "p1_decode_tok_s": [6.929, 6.93, 6.93],
+      "p3_ttft_ms": [144.192, 144.195, 144.209],
+      "p3_prefill_tok_s": [20.812, 20.814, 20.814],
+      "p3_decode_tok_s": [4.148, 4.149, 4.15],
+      "heap_start_bytes": [760, 760, 760],
+      "heap_end_bytes": [760, 760, 760],
+      "peak_heap_bytes": [196344, 196344, 196344],
+      "min_arena_free_bytes": [875016, 875016, 875016],
+      "min_partition_free_bytes": [50309376, 50309376, 50309376],
+      "min_largest_block_bytes": [50051328, 50051328, 50051328]
+    }
+  }
+}

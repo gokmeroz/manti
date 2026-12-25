@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0, G1 and G2 passed / G3 in progress, Step 26 verified on PSP, Step 28 awaiting hardware
+**Status:** G0–G3 passed / Step 28 verified on PSP, Step 29 next
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -135,7 +135,14 @@ any gate. See the [application README](apps/manti-psp/README.md).
 next-token targets, external stories260K perplexity was 10.087 for FP32,
 10.099 for INT8 and 12.160 for INT4. Both fixed continuations still
 matched. See the [quality record](benchmarks/results/2026-12-24_desktop_quality.json)
-and [method](docs/step28.md). No physical Step 28 measurements yet.
+and [method](docs/step28.md).
+
+**2026-12-25 physical Step 28 check — G3 passed:** The PSP-3006 on
+6.60 PRO-B9 at 222/111 MHz passed all 6,144 prompt logits across three
+formats. IDs and text matched in all nine trials. INT4 loaded fastest,
+used the least heap and decoded slowest. The 208-byte increase in FP32
+trial 3 persisted without further growth through six quantized trials.
+See the [physical record](benchmarks/results/2026-12-25_psp3006_step28.json).
 
 ## 3. Project phases and release boundaries
 
