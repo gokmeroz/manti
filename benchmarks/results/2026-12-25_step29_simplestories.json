@@ -34,14 +34,25 @@
     "fixture_stories": 12
   },
   "counts": {
+    "evaluation_duplicates": 0,
+    "evaluation_empty": 0,
     "evaluation_kept": 21371,
+    "evaluation_non_ascii": 0,
     "evaluation_rows": 21371,
     "train_kept": 2094387,
+    "train_near_duplicates": 0,
     "train_sharing_any_ngram": 70896,
+    "train_sharing_fixture_ngram": 0,
     "train_source_duplicates": 28,
+    "train_source_empty": 0,
+    "train_source_non_ascii": 0,
     "train_source_rows": 2115696,
+    "train_too_short_to_check": 0,
     "validation_kept": 21281,
-    "validation_sharing_any_ngram": 444
+    "validation_near_duplicates": 0,
+    "validation_sharing_any_ngram": 444,
+    "validation_sharing_fixture_ngram": 0,
+    "validation_too_short_to_check": 0
   },
   "max_ngram_overlap": {
     "validation": 0.09090909090909091,
