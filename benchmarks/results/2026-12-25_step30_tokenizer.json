@@ -1,0 +1,165 @@
+{
+  "step": 30,
+  "issue": 44,
+  "tokenizer": {
+    "path": "training/tokenizer/manti-v0.1/tokenizer.json",
+    "sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+    "bytes": 267495,
+    "vocab_size": 4096,
+    "merges": 3838,
+    "special_tokens": {
+      "<|bos|>": 0,
+      "<|eos|>": 1
+    },
+    "byte_tokens": 256,
+    "repeat_training": {
+      "path": "data/tokenizer/bpe4096-repeat/tokenizer.json",
+      "sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+      "identical": true
+    }
+  },
+  "settings": {
+    "model": "BPE, no unk token, no dropout, no byte_fallback flag (the byte alphabet covers every byte)",
+    "pre_tokenizer": {
+      "split_pattern": "'(?:[sdmt]|ll|ve|re)| ?[A-Za-z]+| ?[0-9]+| ?[^\\x09\\x0A\\x0B\\x0C\\x0D\\x20A-Za-z0-9]+|[\\x09\\x0A\\x0B\\x0C\\x0D\\x20]+(?![^\\x09\\x0A\\x0B\\x0C\\x0D\\x20])|[\\x09\\x0A\\x0B\\x0C\\x0D\\x20]+",
+      "byte_level": "add_prefix_space=False, use_regex=False"
+    },
+    "normalizer": null,
+    "post_processor": null,
+    "trainer": {
+      "min_frequency": 0,
+      "initial_alphabet": "ByteLevel.alphabet() (256 bytes)",
+      "special_tokens": [
+        "<|bos|>",
+        "<|eos|>"
+      ]
+    },
+    "training_data": "Step 29 train split only",
+    "story_framing": "BOS + story + EOS; prompts start with BOS"
+  },
+  "environment": {
+    "python": "3.14.2",
+    "tokenizers": "0.23.3",
+    "machine": "Darwin arm64"
+  },
+  "splits": {
+    "train": {
+      "file": "train.jsonl",
+      "sha256": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44",
+      "stories": 2094387,
+      "text_bytes": 2586961206,
+      "tokens": 617734116,
+      "framed_tokens": 621922890,
+      "tokens_per_byte": 0.23879,
+      "distinct_byte_values": 84
+    },
+    "validation": {
+      "file": "validation.jsonl",
+      "sha256": "2bed3487ac12708ca9d097450e781138c6255ce5bbc660ea93a218f0e78b95c1",
+      "stories": 21281,
+      "text_bytes": 26372990,
+      "tokens": 6296307,
+      "framed_tokens": 6338869,
+      "tokens_per_byte": 0.23874,
+      "distinct_byte_values": 77
+    },
+    "evaluation": {
+      "file": "evaluation.jsonl",
+      "sha256": "b19f33061b558b0068862dbc37fdff3cf6208fe0283813c4025251c0a0a121ef",
+      "stories": 21371,
+      "text_bytes": 26396193,
+      "tokens": 6305217,
+      "framed_tokens": 6347959,
+      "tokens_per_byte": 0.23887,
+      "distinct_byte_values": 77
+    }
+  },
+  "parity": {
+    "fixture": "tests/fixtures/tokenizer_parity.json",
+    "cases": 33
+  },
+  "comparison": [
+    {
+      "path": "data/tokenizer/bpe4096/tokenizer.json",
+      "sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+      "vocab_size": 4096,
+      "merges": 3838,
+      "longest_token_bytes": 15,
+      "validation": {
+        "stories": 21281,
+        "text_bytes": 26372990,
+        "tokens": 6296307,
+        "tokens_per_byte": 0.23874,
+        "bytes_per_token": 4.1886,
+        "framed_story_tokens": {
+          "median": 277,
+          "p90": 500,
+          "p99": 636,
+          "max": 877,
+          "share_within_128": 0.0453,
+          "share_within_256": 0.4541,
+          "share_within_512": 0.9139
+        },
+        "words": 4799419,
+        "words_as_one_token": 0.9512,
+        "tokens_per_word": 1.0736,
+        "single_byte_token_share": 0.1704,
+        "single_letter_token_share": 0.01614,
+        "vocab_ids_used": 3871,
+        "vocab_ids_unused": 225,
+        "reference_mismatched_stories": 0
+      },
+      "step28_fixture": {
+        "bytes": 1052,
+        "tokens": 295,
+        "tokens_per_byte": 0.28042
+      },
+      "prototype_parameters": {
+        "embedding": 1572864,
+        "total": 16521600,
+        "embedding_share": 0.0952
+      }
+    },
+    {
+      "path": "data/tokenizer/bpe8192/tokenizer.json",
+      "sha256": "9d50886bf412de32ace52339d864bf6e7933da0e6555094782b9257ac9081009",
+      "vocab_size": 8192,
+      "merges": 7934,
+      "longest_token_bytes": 16,
+      "validation": {
+        "stories": 21281,
+        "text_bytes": 26372990,
+        "tokens": 6032085,
+        "tokens_per_byte": 0.22872,
+        "bytes_per_token": 4.3721,
+        "framed_story_tokens": {
+          "median": 265,
+          "p90": 481,
+          "p99": 607,
+          "max": 796,
+          "share_within_128": 0.0644,
+          "share_within_256": 0.4786,
+          "share_within_512": 0.9368
+        },
+        "words": 4799419,
+        "words_as_one_token": 0.9867,
+        "tokens_per_word": 1.0187,
+        "single_byte_token_share": 0.16668,
+        "single_letter_token_share": 0.00588,
+        "vocab_ids_used": 7746,
+        "vocab_ids_unused": 446,
+        "reference_mismatched_stories": 0
+      },
+      "step28_fixture": {
+        "bytes": 1052,
+        "tokens": 280,
+        "tokens_per_byte": 0.26616
+      },
+      "prototype_parameters": {
+        "embedding": 3145728,
+        "total": 18094464,
+        "embedding_share": 0.1739
+      }
+    }
+  ]
+}

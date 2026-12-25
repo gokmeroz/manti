@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 29 data splits prepared on desktop, Step 30 next
+**Status:** G0–G3 passed / Step 30 tokenizer frozen on desktop, Step 31 next
 
 **Last updated:** 2026-12-25
 
@@ -150,7 +150,16 @@ From the pinned revision, 28 duplicate copies were removed and no near
 copies were found. The splits hold 2,094,387 training, 21,281 validation
 and 21,371 evaluation stories. Raw and split text stay in ignored `data/`.
 See the [method](docs/step29.md) and [record](benchmarks/results/2026-12-25_step29_simplestories.json).
-No tokenizer or model has been trained.
+
+**2026-12-25 desktop Step 30 tokenizer:** The owner chose Hugging Face
+`tokenizers` (0.23.3) and 4,096 pieces in [ADR 0005](docs/decisions/0005-tokenizer.md).
+Byte-level BPE was trained on the training split only. An 8,192-piece
+candidate saved 4.2% of validation tokens and doubled the embedding table.
+The frozen file `training/tokenizer/manti-v0.1/tokenizer.json` gives
+617,734,116 training tokens. A standard-library reference matched
+Hugging Face on all 21,281 validation stories and 29 parity cases.
+See the [method](docs/step30.md) and [record](benchmarks/results/2026-12-25_step30_tokenizer.json).
+No model has been trained.
 
 ## 3. Project phases and release boundaries
 
