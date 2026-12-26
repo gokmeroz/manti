@@ -1,0 +1,62 @@
+{
+  "step": 36,
+  "issue": 50,
+  "date": "2026-12-26",
+  "base_commit": "7087f20dbfb030f41e120ffe2390307f733a9079",
+  "source_sha256": {
+    "apps/manti-check/Makefile": "23c968dafd94fd68c1ad4c90b95b0858577472adca91c8f458a3643c4c5008eb",
+    "apps/manti-check/check.c": "902c667934bdb14ba3becd039a82c4347705baec188e19edef8ed7bfac5a92f2",
+    "apps/manti-check/check.h": "915b18b47d333f506d1c13e733a8cf3875ef77c4b4b121fd757f5e1a082f1a30",
+    "apps/manti-check/main.c": "717c3dd26aa70d0842c486f6017e232124c2ba509ef1cb4304554a6497362ceb",
+    "apps/manti-check/offline.c": "c098a057d4185c08eacc8537769c45d68fd0d75eb7e58932a19fd3725f3772fd",
+    "apps/manti-check/reference.inc": "38d7865bb2f7d2b9770696372aebcfbdfd3a66d5418d67410b86df80bd936428",
+    "tools/check36_reference.py": "875017b32fd02359f840e3d81df21f4f117b3cd1ea4bfdf3a2155d3a05606bfa",
+    "tests/check36_runner.c": "140f3b3502250d74a91424f20a3e6d880f3e17376dc840f18794cae3d426f25b",
+    "tests/test_check36.py": "d9ed73d24867b1b3aece4619c7b1793711c446967e6be6fb44835351fd615c85"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "title": "Manti Check 36",
+  "identical_builds": 2,
+  "memsize": 1,
+  "heap_kib": 22528,
+  "sceNet_imports": false,
+  "host": {
+    "package_and_reference_tests": 3,
+    "sanitizers": [
+      "ASan",
+      "UBSan"
+    ],
+    "matched_logits_per_profile": 81920,
+    "profiles": [
+      "INT8",
+      "INT4"
+    ],
+    "ids_and_text_match": true,
+    "workspace_bytes": 245292
+  },
+  "deployment": {
+    "path": "ms0:/PSP/GAME/Manti36/",
+    "verified_files": {
+      "EBOOT.PBP": {
+        "bytes": 824900,
+        "sha256": "627296f8b371accf15a94f659b6e137e50c1a0dbb7603541691646b7e241b188"
+      },
+      "manti-int8.manti": {
+        "bytes": 16684608,
+        "sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b"
+      },
+      "manti-int4.manti": {
+        "bytes": 10348096,
+        "sha256": "2fdc1d1f34132fb949826646c3203cc68d55dc58808b75d8d13044b50fffb1ab"
+      },
+      "manti.pieces": {
+        "bytes": 25408,
+        "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+      }
+    },
+    "byte_comparison": true,
+    "appledouble_files_present": true,
+    "ejected": true
+  },
+  "physical_results": null
+}

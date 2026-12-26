@@ -210,6 +210,14 @@ Median decode for the one-ID prompt fell from 15.019 tokens/s in FP32 to
 9.583 in INT8 and 6.930 in INT4. See the [comparison](step28.md) and
 [physical record](../benchmarks/results/2026-12-25_psp3006_step28.json).
 
+## 2026-12-26 · First Mantı checkpoint on PSP-3006
+
+[Step 36](step36.md) passed all six fixed-prompt trials at 222/111 MHz
+on 6.60 PRO-B9. INT8 peaked at 16,964,776 sampled heap bytes and INT4
+at 10,628,264. The [record](../benchmarks/results/2026-12-26_psp3006_step36.json)
+includes all load and generation times. The first INT8 cleanup left
+208 extra bytes allocated. The next five cleanups showed no further growth.
+
 ## Open items
 
 - FP32 cleanup returned to 552 bytes twice, then rose to 760 bytes during

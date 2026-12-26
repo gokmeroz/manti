@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 35 desktop parity verified, Step 36 physical verification next
+**Status:** G0–G4 passed / Step 37 native encoding next
 
 **Last updated:** 2026-12-26
 
@@ -194,6 +194,13 @@ Step 34 sample was 50.386, 50.389 and 50.663 respectively. Native decoding
 passed all 33 fixtures. Native encoding remains Step 37. G4 awaits the
 physical test. See [Step 35](docs/step35.md) and the
 [record](benchmarks/results/2026-12-26_step35_desktop.json).
+
+**2026-12-26 physical Step 36 check — G4 passed:** The PSP-3006 on
+6.60 PRO-B9 at 222/111 MHz ran the first Mantı checkpoint offline.
+INT8 and INT4 matched desktop IDs and text in all six trials. All
+491,520 prompt logit comparisons passed. Heap use after cleanup rose
+208 bytes once and stayed flat. See [Step 36](docs/step36.md) and the
+[physical record](benchmarks/results/2026-12-26_psp3006_step36.json).
 
 ## 3. Project phases and release boundaries
 
