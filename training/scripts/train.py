@@ -4,8 +4,9 @@ import argparse
 from dataclasses import asdict
 import json
 import math
-from time import perf_counter
+import sys
 from pathlib import Path
+from time import perf_counter
 
 import torch
 from torch.nn import functional as F
@@ -87,11 +88,16 @@ def run(recipe, data, hashes, directory, *, resume=False, stop_after=None, obser
         del state
 
     def measure():
-        """Compare the retained training windows and the entire validation sample."""
-        retained = len(windows.order) * length
+        """Score a fixed training prefix and the entire validation sample."""
+        # Large runs bound the probe cost independently of training corpus size.
+        count = len(windows.order)
+        retained = min(count, cfg.get("train_probe_windows", count)) * length
         history.append(dict(step=step, tokens=step * (cfg["token_budget"] // steps),
                             train_loss=evaluate(model, data["train"][:retained + 1], length),
                             validation_loss=evaluate(model, data["validation"], length)))
+
+        if "train_probe_windows" in cfg:
+            print(json.dumps(history[-1], allow_nan=False), file=sys.stderr, flush=True)
 
     if not resume:
         measure()

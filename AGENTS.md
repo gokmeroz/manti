@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 33 local CPU pilot verified, Step 34 next
+**Status:** G0–G3 passed / Step 34 checkpoint evaluated on desktop, Step 35 next
 
 **Last updated:** 2026-12-26
 
@@ -179,6 +179,13 @@ fell from 8.419 to 6.289 nats per target. Checkpoint resume matched
 exactly. Greedy generation repeated a period 24 times. The full training
 budget remains undecided and G4 is open. See the [pilot](docs/step33.md)
 and [measurements](benchmarks/results/2026-12-26_step33_pilot.json).
+
+**2026-12-26 desktop Step 34 checkpoint:** The 16,521,600-parameter
+decoder trained from scratch for 1,048,576 targets on the local M1 CPU.
+Perplexity was 50.386 over 76,250 targets from the first 256 evaluation
+stories. Greedy outputs repeat phrases and change characters. The weights
+remain local. G4 is open pending export and verification. See the
+[method and examples](docs/step34.md) and [record](benchmarks/results/2026-12-26_step34_checkpoint.json).
 
 ## 3. Project phases and release boundaries
 

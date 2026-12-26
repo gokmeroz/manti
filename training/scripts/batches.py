@@ -1,5 +1,6 @@
 """Prepare bounded, independent SimpleStories streams for CPU training checks."""
 
+from array import array
 from dataclasses import replace
 import json
 import math
@@ -24,6 +25,10 @@ def settings(path=DEFAULT):
                 "accumulation", "token_budget", "validation_interval", "checkpoint_interval"):
         if type(cfg[key]) is not int or cfg[key] <= 0:
             raise ValueError(f"invalid {key}")
+    if "train_probe_windows" in cfg:
+        size = cfg["train_probe_windows"]
+        if type(size) is not int or size <= 0:
+            raise ValueError("invalid training probe size")
     if type(cfg["seed"]) is not int or not 0 <= cfg["seed"] < 2**63:
         raise ValueError("invalid seed")
     if not 0 <= cfg["min_lr"] <= cfg["learning_rate"] < math.inf or cfg["learning_rate"] == 0:
@@ -43,9 +48,11 @@ def settings(path=DEFAULT):
     return cfg, model, cfg["token_budget"] // tokens
 
 
-def packed(rows, tokenizer, count):
+def packed(rows, tokenizer, count, *, compact=False):
     """Concatenate framed stories in file order, rejecting a short input."""
-    ids = []
+    # The frozen 4K vocabulary fits in unsigned shorts. Keep only one
+    # decoded story at a time alongside the packed prefix.
+    ids = array("H") if compact else []
     for _ in range(count):
         line = next(rows, None)
         if line is None:
@@ -71,7 +78,8 @@ def streams(cfg, model):
         source = verify_split(split)
         hashes[split] = source["sha256"]
         with source["path"].open(encoding="utf-8") as rows:
-            data[split] = packed(rows, tokenizer, cfg[split + "_stories"])
+            data[split] = packed(rows, tokenizer, cfg[split + "_stories"],
+                                 compact="train_probe_windows" in cfg)
     return data, hashes
 
 
