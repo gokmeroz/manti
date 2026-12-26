@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 34 checkpoint evaluated on desktop, Step 35 next
+**Status:** G0–G3 passed / Step 35 desktop parity verified, Step 36 physical verification next
 
 **Last updated:** 2026-12-26
 
@@ -186,6 +186,14 @@ Perplexity was 50.386 over 76,250 targets from the first 256 evaluation
 stories. Greedy outputs repeat phrases and change characters. The weights
 remain local. G4 is open pending export and verification. See the
 [method and examples](docs/step34.md) and [record](benchmarks/results/2026-12-26_step34_checkpoint.json).
+
+**2026-12-26 desktop Step 35 export:** The native desktop app matched
+all 245,760 prompt logits within tolerance across FP32, INT8 and INT4.
+Greedy IDs and bytes matched each profile's reference. Perplexity on the
+Step 34 sample was 50.386, 50.389 and 50.663 respectively. Native decoding
+passed all 33 fixtures. Native encoding remains Step 37. G4 awaits the
+physical test. See [Step 35](docs/step35.md) and the
+[record](benchmarks/results/2026-12-26_step35_desktop.json).
 
 ## 3. Project phases and release boundaries
 

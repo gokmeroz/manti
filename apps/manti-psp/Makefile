@@ -30,5 +30,5 @@ bench.o files.o: files.h
 bench.o generate.o: generate.h
 bench.o files.o generate.o timing.o: timing.h
 bench.o files.o ram.o generate.o timing.o: ram.h
-$(OBJS): Makefile $(wildcard $(RUNTIME)/include/manti/*.h)
+$(OBJS): Makefile $(wildcard $(RUNTIME)/include/manti/*.h $(RUNTIME)/src/*.h)
 $(PSP_EBOOT_SFO): Makefile

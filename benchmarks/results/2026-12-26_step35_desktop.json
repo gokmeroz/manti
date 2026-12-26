@@ -1,0 +1,407 @@
+{
+  "step": 35,
+  "issue": 49,
+  "date": "2026-12-26",
+  "base_commit": "cf7d06a9d6b491dc90064c31e7edad661ec21422",
+  "source_sha256": {
+    "runtime/include/manti/pieces.h": "4b7b31626824c0e569ba2da954ab254ff2c50d2b17b755feeb4d181237f4853e",
+    "runtime/src/crc.h": "d9b7885fad8a372e400eed975e721523a80ac2cfdbcdcb5e92636aa4fbf2e77f",
+    "runtime/src/pieces.c": "4238f814bb59f66c0ba53c4e329370fe5780d9e31af281100e2825849765198f",
+    "tests/pieces_runner.c": "a1ca250432b284b649f58490a469f869afe3107d9c81d25c56734dff3c5bbff2",
+    "tests/test_export_manti.py": "8390f3c0d3fce8cd0ea29e583abf673ec95487181b0e410e22fd19e158320af6",
+    "tools/check_manti.py": "31624abc70070730a44ae444e5300a385b28df81d6d66a3bab84b5335a57596a",
+    "tools/export_manti.py": "f5a31f95472cc36f4d3ae078f39c3611dba793ee3a8b207cf857c45b196c473a",
+    "training/tokenizer/manti-v0.1/tokenizer_config.json": "aa453d26fcc83ca1a91fdb3a39fe4175a41e4a05f4fb51fa59520438df7968f5",
+    "apps/manti-desktop/Makefile": "f6d68a5b497a18246c5fb3095824f87b513ee74f0f7beffaedd94b757c64e44a",
+    "apps/manti-desktop/main.c": "8d8fe48a2f68761034f312c93a7eb92000212039bafa2231c8836896a48adfde",
+    "apps/manti-psp/Makefile": "697e46e344579d01e11ff2584be7314c305a1dd9abfa702f6850955d6ce66093",
+    "runtime/src/model.c": "76b4cc59081b0f1b940cdf77667a1ec5e749567dd285e19b954cace8afdd486f",
+    "tools/stories260k.py": "ced2a6362663bef5b7675f70cd1ba85882bf1bcc4432a2770533f5213159b8ee"
+  },
+  "environment": {
+    "cpu": "Apple M1",
+    "os": "macOS 26.2",
+    "python": "3.14.2",
+    "torch": "2.16.0",
+    "tokenizers": "0.23.3",
+    "compiler": "Apple clang 17.0.0 (clang-1700.6.3.2)",
+    "flags": "-O2 -std=c99 -Wall -Wextra -Werror -pedantic -ffp-contract=off"
+  },
+  "tokenizer": {
+    "fixtures_sha256": "d375a1931a3314e20bdf766476cf839aed2dac415e945743f391378241c99cde",
+    "hf_cases": 29,
+    "python_encode_cases": 33,
+    "native_decode_cases": 33,
+    "native_ordinary_pieces": 4094,
+    "native_encoding": false
+  },
+  "rebuild_identical": true,
+  "native_sanitized_json_identical": true,
+  "psp": {
+    "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+    "baseline_eboot_sha256": "b543da04507e4dcc11eeac4777178adbb43ba8b7670528dac772369a52272f56",
+    "pieces_object_compiled": true,
+    "hardware_test": null
+  },
+  "quality_method": "PyTorch FP32 over exact reconstructed weights, Step 34 evaluation prefix",
+  "atol": 1e-05,
+  "rtol": 1e-05,
+  "evaluation_sha256": "b19f33061b558b0068862dbc37fdff3cf6208fe0283813c4025251c0a0a121ef",
+  "stories": 256,
+  "targets": 76250,
+  "profiles": {
+    "fp32": {
+      "tensors_verified": 74,
+      "manifest": {
+        "schema_version": 1,
+        "format_version": 1,
+        "model": "manti-v0.1",
+        "source": "Step 34",
+        "source_revision": "62c60abf31986becf54e1ce16c6f7a543ee8f9b95fa6427eade3a9850b70871f",
+        "checkpoint_sha256": "d4afbbb4a6462f5abfda8d624c8d2529241b8300c90126d9b19865b325615bdb",
+        "weights_sha256": "f2c494ea2420b6d261cdb5db0dffa88002944618af6a35859f87e18346fa68f3",
+        "license": "NOASSERTION",
+        "distribution": "local only, owner review pending",
+        "dataset": "SimpleStories/SimpleStories",
+        "dataset_revision": "e63b8adc3b1a1bdc7cac5b500d150b71346b0628",
+        "dataset_license": "MIT",
+        "architecture": {
+          "vocab_size": 4096,
+          "bos_token_id": 0,
+          "eos_token_id": 1,
+          "hidden_size": 384,
+          "num_hidden_layers": 8,
+          "num_attention_heads": 6,
+          "num_key_value_heads": 2,
+          "intermediate_size": 1280,
+          "max_position_embeddings": 256,
+          "rms_norm_eps": 1e-05,
+          "rope_theta": 10000.0
+        },
+        "parameters": 16521600,
+        "tied_embeddings": true,
+        "matrices": "FP32",
+        "norms": "FP32",
+        "scales": null,
+        "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+        "pieces": {
+          "file": "manti.pieces",
+          "format": "MP01",
+          "bytes": 25408,
+          "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+        },
+        "file": "manti-fp32.manti",
+        "bytes": 66086464,
+        "sha256": "d77c0bdc4224d35250e62323071eb94f3d3cdec628e015c454cf9b6ac68de716"
+      },
+      "manifest_sha256": "a87405e67758a796d3e7c8fd404bc6ba62b20872cf06719c0bf533f3ee5d7994",
+      "runs": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "generated": [
+            301,
+            260,
+            561,
+            943
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206120736d616c6c2076696c6c616765",
+          "logits": 20480,
+          "max_abs_error": 1.0013580322265625e-05,
+          "text": "Once upon a time of a small village"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "generated": [
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e",
+          "logits": 32768,
+          "max_abs_error": 9.059906005859375e-06,
+          "text": "The little bird looked down and saw a small village."
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "generated": [
+            13,
+            260,
+            474,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c2061206769726c206e616d6564",
+          "logits": 28672,
+          "max_abs_error": 9.5367431640625e-06,
+          "text": "Lily opened the box. Inside, a girl named"
+        }
+      ],
+      "loss_nats": 3.919704429751537,
+      "perplexity": 50.38555010739897,
+      "delta_nats": 0.0,
+      "desktop_json_sha256": "ee89304757dfd9f88cbc8be54514d7dffad18246a4cedaf39090b2606053a2fe"
+    },
+    "int8": {
+      "tensors_verified": 74,
+      "manifest": {
+        "schema_version": 1,
+        "format_version": 2,
+        "model": "manti-v0.1",
+        "source": "Step 34",
+        "source_revision": "62c60abf31986becf54e1ce16c6f7a543ee8f9b95fa6427eade3a9850b70871f",
+        "checkpoint_sha256": "d4afbbb4a6462f5abfda8d624c8d2529241b8300c90126d9b19865b325615bdb",
+        "weights_sha256": "f2c494ea2420b6d261cdb5db0dffa88002944618af6a35859f87e18346fa68f3",
+        "license": "NOASSERTION",
+        "distribution": "local only, owner review pending",
+        "dataset": "SimpleStories/SimpleStories",
+        "dataset_revision": "e63b8adc3b1a1bdc7cac5b500d150b71346b0628",
+        "dataset_license": "MIT",
+        "architecture": {
+          "vocab_size": 4096,
+          "bos_token_id": 0,
+          "eos_token_id": 1,
+          "hidden_size": 384,
+          "num_hidden_layers": 8,
+          "num_attention_heads": 6,
+          "num_key_value_heads": 2,
+          "intermediate_size": 1280,
+          "max_position_embeddings": 256,
+          "rms_norm_eps": 1e-05,
+          "rope_theta": 10000.0
+        },
+        "parameters": 16521600,
+        "tied_embeddings": true,
+        "matrices": "INT8",
+        "norms": "FP32",
+        "scales": "FP32 per row",
+        "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+        "pieces": {
+          "file": "manti.pieces",
+          "format": "MP01",
+          "bytes": 25408,
+          "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+        },
+        "file": "manti-int8.manti",
+        "bytes": 16684608,
+        "sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b"
+      },
+      "manifest_sha256": "f2e5a92718ac059e5c7b2bea9cd03f76dbfb1c22ccabb35748af0fa4e22d8eb3",
+      "runs": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "generated": [
+            301,
+            260,
+            561,
+            943
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206120736d616c6c2076696c6c616765",
+          "logits": 20480,
+          "max_abs_error": 9.5367431640625e-06,
+          "text": "Once upon a time of a small village"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "generated": [
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e",
+          "logits": 32768,
+          "max_abs_error": 8.58306884765625e-06,
+          "text": "The little bird looked down and saw a small village."
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "generated": [
+            13,
+            260,
+            474,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c2061206769726c206e616d6564",
+          "logits": 28672,
+          "max_abs_error": 1.049041748046875e-05,
+          "text": "Lily opened the box. Inside, a girl named"
+        }
+      ],
+      "loss_nats": 3.919769578477203,
+      "perplexity": 50.388832768709904,
+      "delta_nats": 6.514872566620866e-05,
+      "desktop_json_sha256": "1b2e86a6b4cce744a2f2a56fb789c304dc2774afb084de37bea81d2df2b79162"
+    },
+    "int4": {
+      "tensors_verified": 74,
+      "manifest": {
+        "schema_version": 1,
+        "format_version": 3,
+        "model": "manti-v0.1",
+        "source": "Step 34",
+        "source_revision": "62c60abf31986becf54e1ce16c6f7a543ee8f9b95fa6427eade3a9850b70871f",
+        "checkpoint_sha256": "d4afbbb4a6462f5abfda8d624c8d2529241b8300c90126d9b19865b325615bdb",
+        "weights_sha256": "f2c494ea2420b6d261cdb5db0dffa88002944618af6a35859f87e18346fa68f3",
+        "license": "NOASSERTION",
+        "distribution": "local only, owner review pending",
+        "dataset": "SimpleStories/SimpleStories",
+        "dataset_revision": "e63b8adc3b1a1bdc7cac5b500d150b71346b0628",
+        "dataset_license": "MIT",
+        "architecture": {
+          "vocab_size": 4096,
+          "bos_token_id": 0,
+          "eos_token_id": 1,
+          "hidden_size": 384,
+          "num_hidden_layers": 8,
+          "num_attention_heads": 6,
+          "num_key_value_heads": 2,
+          "intermediate_size": 1280,
+          "max_position_embeddings": 256,
+          "rms_norm_eps": 1e-05,
+          "rope_theta": 10000.0
+        },
+        "parameters": 16521600,
+        "tied_embeddings": true,
+        "matrices": "INT4",
+        "norms": "FP32",
+        "scales": "FP32 per 32 row weights",
+        "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+        "pieces": {
+          "file": "manti.pieces",
+          "format": "MP01",
+          "bytes": 25408,
+          "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+        },
+        "file": "manti-int4.manti",
+        "bytes": 10348096,
+        "sha256": "2fdc1d1f34132fb949826646c3203cc68d55dc58808b75d8d13044b50fffb1ab"
+      },
+      "manifest_sha256": "ae00c12a471c9322d99f3e5e968f44e2aee52edc057a8432631de81dd176d26b",
+      "runs": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "generated": [
+            301,
+            522,
+            13,
+            260
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206c696768742c2061",
+          "logits": 20480,
+          "max_abs_error": 7.152557373046875e-06,
+          "text": "Once upon a time of light, a"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "generated": [
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e",
+          "logits": 32768,
+          "max_abs_error": 1.1444091796875e-05,
+          "text": "The little bird looked down and saw a small village."
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "generated": [
+            13,
+            260,
+            509,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c206120626f79206e616d6564",
+          "logits": 28672,
+          "max_abs_error": 1.049041748046875e-05,
+          "text": "Lily opened the box. Inside, a boy named"
+        }
+      ],
+      "loss_nats": 3.9252041295786375,
+      "perplexity": 50.66341890571993,
+      "delta_nats": 0.005499699827100635,
+      "desktop_json_sha256": "56804e95431d86b261b766423f0502088b16dcfb16898dc2a5a6ab43a99c296d"
+    }
+  },
+  "local_tests": {
+    "step35_passed": 7,
+    "host_passed": 197,
+    "sanitized_runners_suite_passed": 197,
+    "skipped_with_torch_and_tokenizers": 0,
+    "mantibench_helpers": "passed",
+    "step35_without_optional_packages": {
+      "passed": 5,
+      "skipped": 2
+    }
+  }
+}

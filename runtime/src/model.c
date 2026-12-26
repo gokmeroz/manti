@@ -1,5 +1,6 @@
 /* Parse ADRs 0001–0003 from a sequential reader without buffering a second model. */
 #include "manti/model.h"
+#include "crc.h"
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
@@ -10,17 +11,6 @@ static uint32_t word(const unsigned char *p)
 {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 |
            (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-/* Reflected CRC-32. Carry the uncomplemented state between reads. */
-static uint32_t update_crc(uint32_t crc, const unsigned char *p, size_t n)
-{
-    while (n--) {
-        crc ^= *p++;
-        for (int bit = 0; bit < 8; ++bit)
-            crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320u : 0);
-    }
-    return crc;
 }
 
 /* Reset pointers as well as dimensions so cleanup is idempotent. */
@@ -47,6 +37,10 @@ typedef struct {
  * product well within uint64_t. Narrow only after checking the payload cap. */
 static size_t layout(TensorGroup *groups, int profile)
 {
+    // The 16.52M FP32 payload needs 63.03 MiB. Preserve the 32 MiB
+    // limit on every 32-bit target and for both quantized formats.
+    const uint64_t cap = (SIZE_MAX > UINT32_MAX && profile == MANTI_FP32
+                          ? 64u : 32u) * 1024 * 1024;
     uint64_t total = 0;
     for (size_t i = 0; i < GROUPS; ++i) {
         TensorGroup *g = groups + i;
@@ -58,7 +52,7 @@ static size_t layout(TensorGroup *groups, int profile)
         else if (profile == MANTI_INT8 && g->cols)
             bytes = 4 * rows + ((count + 3) / 4) * 4;
         uint64_t end = total + bytes * g->copies;
-        if (end > 32u * 1024 * 1024 || end > SIZE_MAX)
+        if (end > cap || end > SIZE_MAX)
             return 0;
         g->offset = (size_t)total;
         g->stride = (size_t)bytes;

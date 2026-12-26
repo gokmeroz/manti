@@ -26,7 +26,7 @@ the [first Mantı checkpoint](docs/step34.md) generates short sentences on deskt
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
 | Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
 | [Story app](apps/manti-psp/README.md) | The first version ran on the PSP on 2026-12-23. The current openings have not been confirmed on the PSP |
-| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. [First checkpoint](docs/step34.md) trained and evaluated on CPU. Export and PSP testing pending |
+| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. [First checkpoint](docs/step34.md) trained and evaluated on CPU. [Three exports verified on desktop](docs/step35.md). PSP testing pending |
 
 In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
 Each opening always gives the same story, and writing slows down as the story grows.
@@ -87,7 +87,7 @@ Full records with provenance are in [`benchmarks/results/`](benchmarks/results/)
 | --- | --- |
 | Phase 0 ✅ | Hardware diagnostics and a reproducible build |
 | v0.0 ✅ | Portable C runtime that matches a Python reference, running a known tiny model on the PSP |
-| v0.1 | First Mantı model (~16M parameters), trained from scratch. Desktop evaluation complete |
+| v0.1 | First Mantı model (~16M parameters), trained from scratch. Desktop export verified |
 | v0.2 | INT8/INT4 quantization (passed with the test model), KV cache, tokenizer on the PSP, interactive input |
 | Text release | Scale toward ~64M parameters; publish open weights and the runtime |
 | Later candidates | Offline speech-to-text, text-to-speech, small pixel-art generation |
@@ -111,6 +111,10 @@ AGENTS.md             Full technical specification
 ```
 
 ## Run it on a desktop
+
+The [Mantı desktop checks](docs/step35.md) use local FP32, INT8 and
+INT4 exports of the first checkpoint. Those weights have not been
+published. The quickstart below uses the external stories260K model.
 
 You need Python 3, Make and a C compiler. First download the test model and export it by following
 [`docs/desktop-model.md`](docs/desktop-model.md). Then run from the repository root:
