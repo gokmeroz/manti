@@ -7,7 +7,11 @@ from pathlib import Path
 import struct
 import zlib
 
-import int8_reference as i8
+# Support both the legacy script entry point and the Mantı package exporter.
+if __package__:
+    from . import int8_reference as i8
+else:
+    import int8_reference as i8
 
 # Only accept the reviewed legacy binary and its corresponding vocabulary.
 REVISION = '0bd21da7698eaf29a0d7de3992de8a46ef624add'
