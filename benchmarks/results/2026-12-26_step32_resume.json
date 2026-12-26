@@ -1,0 +1,137 @@
+{
+  "step": 32,
+  "issue": 46,
+  "date": "2026-12-26",
+  "base_commit": "401b76f57f67e096728cede74f6aa0b9c42edd30",
+  "source_sha256": {
+    "training/configs/step32.json": "cca4c662bee51e0d42510a37138a3a820d4976aae84cab0a2fbbcce2db3e23d0",
+    "training/configs/manti-v0.1.json": "c1a8e5793add1cac6e6c5a0b244aa57cf62f5b9e29e81200af38e439d0910404",
+    "training/scripts/train.py": "74c669a7d8479eddd754a544adf3ab362d2ed7b939d5ebe079290d3d89fa0390",
+    "training/scripts/batches.py": "4356f37f9f7cdf3ae0672783892d2c1558e5d4ffa1233a3632f5d63d7472545d",
+    "training/scripts/check_resume.py": "1d26c4dda2987443bc9d1708c19764cb1fd3cea27a2a05d3b6fd9dc04da87096",
+    "training/model/decoder.py": "3b0a504d3ba183918ddcc0c77b95fb92a942a7995a40b00c115243b06596ce8a",
+    "tests/test_training.py": "72dc20b42f24ec7ab47d54a8c67c2a50bce29a91013487694f788b5e9d54f537"
+  },
+  "environment": {
+    "machine": "Darwin arm64",
+    "python": "3.14.2",
+    "torch": "2.16.0",
+    "threads": 1,
+    "deterministic_algorithms": true
+  },
+  "recipe": {
+    "version": 1,
+    "model_overrides": {
+      "hidden_size": 32,
+      "num_hidden_layers": 1,
+      "num_attention_heads": 4,
+      "num_key_value_heads": 2,
+      "intermediate_size": 64,
+      "max_position_embeddings": 16
+    },
+    "seed": 32,
+    "device": "cpu",
+    "precision": "float32",
+    "train_stories": 1,
+    "validation_stories": 1,
+    "sequence_length": 16,
+    "batch_size": 2,
+    "accumulation": 2,
+    "optimizer": "AdamW",
+    "learning_rate": 0.01,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "epsilon": 1e-08,
+    "weight_decay": 0.01,
+    "schedule": "cosine",
+    "min_lr": 0.001,
+    "token_budget": 6400,
+    "validation_interval": 20,
+    "checkpoint_interval": 25
+  },
+  "inputs_sha256": {
+    "tokenizer": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+    "train": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44",
+    "validation": "2bed3487ac12708ca9d097450e781138c6255ce5bbc660ea93a218f0e78b95c1"
+  },
+  "framed_ids": {
+    "train": 119,
+    "validation": 150
+  },
+  "evaluation_split_used": false,
+  "loss_unit": "nats per target",
+  "uninterrupted": {
+    "step": 100,
+    "parameters": 140384,
+    "train_targets": 112,
+    "dropped_train_targets": 6,
+    "validation_targets": 149,
+    "history": [
+      {
+        "step": 0,
+        "tokens": 0,
+        "train_loss": 8.321371487208776,
+        "validation_loss": 8.325189731265075
+      },
+      {
+        "step": 20,
+        "tokens": 1280,
+        "train_loss": 3.8971800122942244,
+        "validation_loss": 8.018435638222918
+      },
+      {
+        "step": 40,
+        "tokens": 2560,
+        "train_loss": 2.521312407084874,
+        "validation_loss": 8.147285512629772
+      },
+      {
+        "step": 60,
+        "tokens": 3840,
+        "train_loss": 1.2380414179393224,
+        "validation_loss": 9.072538542267461
+      },
+      {
+        "step": 80,
+        "tokens": 5120,
+        "train_loss": 0.661003759929112,
+        "validation_loss": 9.483543114374148
+      },
+      {
+        "step": 100,
+        "tokens": 6400,
+        "train_loss": 0.461590792451586,
+        "validation_loss": 9.701120901427814
+      }
+    ]
+  },
+  "resumed": {
+    "paused_after_update": 37,
+    "final_update": 100,
+    "separate_process": true,
+    "exact_match": true,
+    "compared_fields": [
+      "cpu_rng",
+      "history",
+      "identity",
+      "model",
+      "optimizer",
+      "schedule",
+      "step",
+      "windows"
+    ]
+  },
+  "local_tests": {
+    "step32_passed": 8,
+    "host_passed": 178,
+    "sanitized_runners_suite_passed": 178,
+    "skipped_with_torch": 0,
+    "mantibench_helpers": "passed",
+    "step32_without_torch": {
+      "passed": 4,
+      "skipped": 4
+    }
+  }
+}

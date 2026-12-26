@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 31 decoder verified locally, Step 32 next
+**Status:** G0–G3 passed / Step 32 CPU training and resume verified locally, Step 33 next
 
 **Last updated:** 2026-12-26
 
@@ -166,6 +166,12 @@ No model has been trained.
 and repeatable gradient tests passed. See [ADR 0006](docs/decisions/0006-decoder.md)
 and the [record](benchmarks/results/2026-12-26_step31_decoder.json).
 No weights were trained. G4 remains open.
+
+**2026-12-26 desktop Step 32 training and resume:** A 140,384-parameter
+test model overfit one training story. After a pause at update 37, all
+checkpoint fields at update 100 matched the uninterrupted CPU run exactly.
+The 16.52M prototype remains untrained and G4 is open. See the
+[method](docs/step32.md) and [record](benchmarks/results/2026-12-26_step32_resume.json).
 
 ## 3. Project phases and release boundaries
 

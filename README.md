@@ -17,7 +17,7 @@ The writing is sped up and the handheld is a drawing, not footage of a real PSP.
 
 **Mantı writes short stories offline on a real PSP.** The story model is still an external test model,
 [stories260K](https://huggingface.co/karpathy/tinyllamas) by Andrej Karpathy. Work on Mantı's own model has started:
-its training data and tokenizer are ready, but no model has been trained yet.
+a [tiny CPU run](docs/step32.md) verified training and resume. The 16.52M model remains untrained.
 
 | Part | State |
 | --- | --- |
@@ -26,7 +26,7 @@ its training data and tokenizer are ready, but no model has been trained yet.
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
 | Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
 | [Story app](apps/manti-psp/README.md) | The first version ran on the PSP on 2026-12-23. The current openings have not been confirmed on the PSP |
-| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. No trained checkpoint |
+| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. [Training and resume](docs/step32.md) verified on a tiny model |
 
 In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
 Each opening always gives the same story, and writing slows down as the story grows.
@@ -102,7 +102,7 @@ apps/manti-psp/       Story app and hardware check for the PSP
 apps/manti-desktop/   Command-line runner for fixed prompts
 apps/mantibench/      PSP hardware diagnostics (C, PSPSDK) with host unit tests
 runtime/              Portable C runtime: model loading, decoder, scalar kernels
-training/             Data preparation, tokenizer and PyTorch decoder
+training/             Data preparation, tokenizer, PyTorch decoder and training
 tools/                Model export, quantization and generated PSP assets (Python)
 tests/                Host tests that compare the C runtime with Python
 benchmarks/results/   Machine-readable desktop and PSP results
@@ -120,7 +120,7 @@ make -C apps/manti-desktop
 apps/manti-desktop/manti-run models/stories260K/stories260K.manti models/stories260K/tok512.bin
 ```
 
-Run the host tests. The [decoder tests](docs/step31.md) skip PyTorch checks when PyTorch is absent. Tests that need the model or a built PSP package skip when those files are missing.
+Run the host tests. The [decoder](docs/step31.md) and [training](docs/step32.md) suites skip PyTorch checks when PyTorch is absent. Tests that need the model or a built PSP package skip when those files are missing.
 
 ```bash
 python3 -B -m unittest discover -s tests
