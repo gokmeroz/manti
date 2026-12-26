@@ -1,0 +1,2 @@
+# CPU reference decoder and gradient checks for Step 31.
+torch==2.16.0

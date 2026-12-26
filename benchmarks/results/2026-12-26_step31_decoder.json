@@ -1,0 +1,69 @@
+{
+  "step": 31,
+  "issue": 45,
+  "date": "2026-12-26",
+  "base_commit": "3ed4d1b1c1716fb88159cd92890393aed3cadbf4",
+  "source_sha256": {
+    "training/configs/manti-v0.1.json": "c1a8e5793add1cac6e6c5a0b244aa57cf62f5b9e29e81200af38e439d0910404",
+    "training/model/config.py": "ddd59a89aec3d5fde7e5ef09ffd4b024d364b4e13b3e72f15e9c838c716a9d56",
+    "training/model/decoder.py": "3b0a504d3ba183918ddcc0c77b95fb92a942a7995a40b00c115243b06596ce8a",
+    "tests/test_pytorch_decoder.py": "8b17116b030e3ecab0c7d4547fe576b88611bb6811e6d16b9df0ba136f15bffe"
+  },
+  "environment": {
+    "machine": "Darwin arm64",
+    "device": "cpu",
+    "python": "3.14.2",
+    "torch": "2.16.0",
+    "dtype": "float32"
+  },
+  "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+  "seed": 31,
+  "prototype": {
+    "formula_parameters": 16521600,
+    "unique_parameters": 16521600,
+    "unique_tensors": 74,
+    "shared_embedding": true,
+    "logits_shape": [
+      1,
+      256,
+      4096
+    ],
+    "all_finite": true
+  },
+  "tiny": {
+    "width": 16,
+    "layers": 2,
+    "query_heads": 4,
+    "kv_heads": 2,
+    "ffn_width": 24,
+    "vocabulary": 16,
+    "context": 4,
+    "reference": "tests/test_decoder.py reference",
+    "prompt": [
+      0,
+      4,
+      7,
+      15
+    ],
+    "atol": 1e-05,
+    "rtol": 1e-05,
+    "logits_within_tolerance": 64,
+    "causal_prefix_unchanged": true,
+    "forward_backward_runs": 2,
+    "identical_logits_loss_and_gradients": true,
+    "finite_nonzero_gradient_per_tensor": true
+  },
+  "optimizer_steps": 0,
+  "hardware_test": null,
+  "local_tests": {
+    "step31_passed": 8,
+    "host_passed": 170,
+    "sanitized_runners_suite_passed": 170,
+    "skipped_with_torch": 0,
+    "mantibench_helpers": "passed",
+    "step31_without_torch": {
+      "passed": 3,
+      "skipped": 5
+    }
+  }
+}
