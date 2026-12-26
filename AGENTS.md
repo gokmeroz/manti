@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 30 tokenizer frozen on desktop, Step 31 next
+**Status:** G0–G3 passed / Step 31 decoder verified locally, Step 32 next
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-26
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -160,6 +160,12 @@ The frozen file `training/tokenizer/manti-v0.1/tokenizer.json` gives
 Hugging Face on all 21,281 validation stories and 29 parity cases.
 See the [method](docs/step30.md) and [record](benchmarks/results/2026-12-25_step30_tokenizer.json).
 No model has been trained.
+
+**2026-12-26 desktop Step 31 decoder:** The PyTorch prototype has
+16,521,600 unique parameters. CPU shape, tying, causality, scalar parity
+and repeatable gradient tests passed. See [ADR 0006](docs/decisions/0006-decoder.md)
+and the [record](benchmarks/results/2026-12-26_step31_decoder.json).
+No weights were trained. G4 remains open.
 
 ## 3. Project phases and release boundaries
 
@@ -340,9 +346,9 @@ A desktop reference must work before PSP-specific optimization. Test with a tiny
 
 ### 6.2 Proposed architecture
 
-Use a conventional LLaMA-style decoder-only Transformer with causal attention, RoPE, RMSNorm, SwiGLU, grouped-query attention (GQA), bias-free projections and tied input/output embeddings. Prefer standard architectures supported by Hugging Face Transformers so desktop users do not need arbitrary remote code. This is an initial proposal, not an already-trained or measured architecture. Validate tensor shapes and parameter counts against actual framework instantiation.
+Use a conventional LLaMA-style decoder-only Transformer with causal attention, RoPE, RMSNorm, SwiGLU, grouped-query attention (GQA), bias-free projections and tied input/output embeddings. Prefer standard architectures supported by Hugging Face Transformers so desktop users do not need arbitrary remote code. Step 31 verified the small architecture on CPU with untrained weights. The base candidate remains a proposal. Validate tensor shapes and parameter counts against actual framework instantiation.
 
-| Hyperparameter | Small prototype (proposal) | Base candidate (proposal) |
+| Hyperparameter | Small prototype (Step 31 CPU) | Base candidate (proposal) |
 |---|---:|---:|
 | Hidden width | 384 | 768 |
 | Layers | 8 | 10 |
@@ -351,7 +357,7 @@ Use a conventional LLaMA-style decoder-only Transformer with causal attention, R
 | Head dimension | 64 | 64 |
 | SwiGLU intermediate width | 1,280 | 1,792 |
 | Vocabulary | 4,096 | 8,192 |
-| Context target | 128–256 initially | 256 initially; 512 stretch |
+| Context target | 256 | 256 initially; 512 stretch |
 | Embedding/output tying | Yes | Yes |
 | Biases | No | No |
 | Approximate parameter count | 16.52M | 63.32M |
