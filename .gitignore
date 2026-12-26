@@ -28,3 +28,10 @@ brag-output/work/
 # Local PyTorch training state and in-progress saves.
 latest.pt
 latest.tmp
+
+# Step 36 diagnostic reference tables and local cross-build.
+/apps/manti-check/reference.inc
+/apps/manti-check/*.o
+/apps/manti-check/*.elf
+/apps/manti-check/PARAM.SFO
+/apps/manti-check/EBOOT.PBP

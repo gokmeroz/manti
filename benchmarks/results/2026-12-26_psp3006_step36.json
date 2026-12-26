@@ -1,0 +1,296 @@
+{
+  "step": 36,
+  "issue": 50,
+  "date": "2026-12-26",
+  "device": "PSP-3006",
+  "firmware": "6.60 PRO-B9",
+  "environment": "physical",
+  "evidence": "Owner confirmed device and firmware. Manual transcription of six result photos in execution order. Shared observations apply to every trial of the indicated profile.",
+  "build": "2026-12-26_step36_build.json",
+  "desktop": "2026-12-26_step35_desktop.json",
+  "all_trials": {
+    "cpu_mhz_before_after": [
+      222,
+      222
+    ],
+    "bus_mhz_before_after": [
+      111,
+      111
+    ],
+    "workspace_bytes": 245292,
+    "min_free_partition_bytes": 29276672,
+    "min_largest_block_bytes": 29018624
+  },
+  "observations": {
+    "int8": [
+      {
+        "passed_logits": 20480,
+        "total_logits": 20480,
+        "max_abs_error": 5.7220459e-06,
+        "generated": [
+          301,
+          260,
+          561,
+          943
+        ],
+        "text": "Once upon a time of a small village",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 32768,
+        "total_logits": 32768,
+        "max_abs_error": 7.1525574e-06,
+        "generated": [
+          260,
+          561,
+          943,
+          15
+        ],
+        "text": "The little bird looked down and saw a small village.",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 28672,
+        "total_logits": 28672,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          13,
+          260,
+          474,
+          600
+        ],
+        "text": "Lily opened the box. Inside, a girl named",
+        "ids_ok": true,
+        "text_ok": true
+      }
+    ],
+    "int4": [
+      {
+        "passed_logits": 20480,
+        "total_logits": 20480,
+        "max_abs_error": 4.7683716e-06,
+        "generated": [
+          301,
+          522,
+          13,
+          260
+        ],
+        "text": "Once upon a time of light, a",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 32768,
+        "total_logits": 32768,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          260,
+          561,
+          943,
+          15
+        ],
+        "text": "The little bird looked down and saw a small village.",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 28672,
+        "total_logits": 28672,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          13,
+          260,
+          509,
+          600
+        ],
+        "text": "Lily opened the box. Inside, a boy named",
+        "ids_ok": true,
+        "text_ok": true
+      }
+    ]
+  },
+  "trials": [
+    {
+      "profile": "int8",
+      "trial": 1,
+      "photo": "IMG_9404.HEIC",
+      "sha256": "74161f5aadf758c76e8f1d61797fc07bcf0e83da5052ed812bb84903046ba6da",
+      "status": "PASS",
+      "model_us": 13243345,
+      "pieces_us": 25095,
+      "heap_start_bytes": 552,
+      "heap_peak_bytes": 16964776,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 2008,
+      "prompts": [
+        {
+          "prefill_us": 10298147,
+          "first_us": 10298632,
+          "decode_us": 43269241
+        },
+        {
+          "prefill_us": 16485731,
+          "first_us": 16486217,
+          "decode_us": 61843927
+        },
+        {
+          "prefill_us": 14422147,
+          "first_us": 14422633,
+          "decode_us": 55650555
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 1,
+      "photo": "IMG_9405.HEIC",
+      "sha256": "173a343869b2cb1c8e9a0ea4f6d6c470f50ecea2418f3ecbd1847bf454aa4e86",
+      "status": "PASS",
+      "model_us": 9167855,
+      "pieces_us": 25142,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 10628264,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6344024,
+      "prompts": [
+        {
+          "prefill_us": 14625317,
+          "first_us": 14625804,
+          "decode_us": 61436945
+        },
+        {
+          "prefill_us": 23405812,
+          "first_us": 23406297,
+          "decode_us": 87797182
+        },
+        {
+          "prefill_us": 20479598,
+          "first_us": 20480084,
+          "decode_us": 79009632
+        }
+      ]
+    },
+    {
+      "profile": "int8",
+      "trial": 2,
+      "photo": "IMG_9406.HEIC",
+      "sha256": "8de41435c19fdc5f0e028076714733e2176a2ec9567f73924acc4d270e9a7cef",
+      "status": "PASS",
+      "model_us": 13127451,
+      "pieces_us": 25155,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 16964776,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 7512,
+      "prompts": [
+        {
+          "prefill_us": 10298069,
+          "first_us": 10298554,
+          "decode_us": 43269246
+        },
+        {
+          "prefill_us": 16485625,
+          "first_us": 16486111,
+          "decode_us": 61843917
+        },
+        {
+          "prefill_us": 14422161,
+          "first_us": 14422646,
+          "decode_us": 55650508
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 2,
+      "photo": "IMG_9407.HEIC",
+      "sha256": "6b3306d5366cf630c3a55059832dae22ebb7eb1115054fac9e798cbfe9c7bbf3",
+      "status": "PASS",
+      "model_us": 9155695,
+      "pieces_us": 25114,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 10628264,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6344024,
+      "prompts": [
+        {
+          "prefill_us": 14625383,
+          "first_us": 14625869,
+          "decode_us": 61436881
+        },
+        {
+          "prefill_us": 23405840,
+          "first_us": 23406327,
+          "decode_us": 87797248
+        },
+        {
+          "prefill_us": 20479556,
+          "first_us": 20480041,
+          "decode_us": 79009592
+        }
+      ]
+    },
+    {
+      "profile": "int8",
+      "trial": 3,
+      "photo": "IMG_9408.HEIC",
+      "sha256": "e73761e3e7fcab5edf624ed9ad398a02dac798aaa84a82a996fa6982c957fdeb",
+      "status": "PASS",
+      "model_us": 13141716,
+      "pieces_us": 24867,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 16964776,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 7512,
+      "prompts": [
+        {
+          "prefill_us": 10298166,
+          "first_us": 10298690,
+          "decode_us": 43269094
+        },
+        {
+          "prefill_us": 16485635,
+          "first_us": 16486186,
+          "decode_us": 61843514
+        },
+        {
+          "prefill_us": 14422281,
+          "first_us": 14422767,
+          "decode_us": 55650473
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 3,
+      "photo": "IMG_9409.HEIC",
+      "sha256": "48e3c086cae8eb4c1a90e6b9aff52b4f854fa295288da93650364deb178961cd",
+      "status": "PASS",
+      "model_us": 9154482,
+      "pieces_us": 25224,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 10628264,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6344024,
+      "prompts": [
+        {
+          "prefill_us": 14625406,
+          "first_us": 14625893,
+          "decode_us": 61436892
+        },
+        {
+          "prefill_us": 23405908,
+          "first_us": 23406395,
+          "decode_us": 87797592
+        },
+        {
+          "prefill_us": 20479511,
+          "first_us": 20479997,
+          "decode_us": 79009422
+        }
+      ]
+    }
+  ]
+}
