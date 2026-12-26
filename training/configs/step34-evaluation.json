@@ -1,0 +1,9 @@
+{
+  "evaluation_stories": 256,
+  "prompts": [
+    "Once upon a time",
+    "The little bird looked down and saw",
+    "Lily opened the box. Inside"
+  ],
+  "max_new_tokens": 48
+}
