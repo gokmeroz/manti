@@ -24,3 +24,7 @@ brag-output/work/
 /.claude/worktrees/
 /data/
 /.venv/
+
+# Local PyTorch training state and in-progress saves.
+latest.pt
+latest.tmp
