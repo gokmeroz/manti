@@ -17,7 +17,7 @@ The writing is sped up and the handheld is a drawing, not footage of a real PSP.
 
 **Mantı writes short stories offline on a real PSP.** The story model is still an external test model,
 [stories260K](https://huggingface.co/karpathy/tinyllamas) by Andrej Karpathy. Work on Mantı's own model has started:
-a [tiny CPU run](docs/step32.md) verified training and resume. The 16.52M model remains untrained.
+the [16.52M training pilot](docs/step33.md) reduced validation loss, but its test continuation repeated a single punctuation mark.
 
 | Part | State |
 | --- | --- |
@@ -26,7 +26,7 @@ a [tiny CPU run](docs/step32.md) verified training and resume. The 16.52M model 
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
 | Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
 | [Story app](apps/manti-psp/README.md) | The first version ran on the PSP on 2026-12-23. The current openings have not been confirmed on the PSP |
-| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. [Training and resume](docs/step32.md) verified on a tiny model |
+| First Mantı model (G4) | In progress. [Training data](docs/step29.md), [tokenizer](docs/step30.md) and [PyTorch decoder](docs/step31.md) are ready. [CPU pilot](docs/step33.md) completed |
 
 In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
 Each opening always gives the same story, and writing slows down as the story grows.
@@ -71,7 +71,7 @@ Full records with provenance are in [`benchmarks/results/`](benchmarks/results/)
 | --- | --- |
 | Training data | [SimpleStories](https://huggingface.co/datasets/SimpleStories/SimpleStories), MIT. 2,094,387 training, 21,281 validation and 21,371 evaluation stories after removing duplicates. See [ADR 0004](docs/decisions/0004-training-data.md) |
 | Tokenizer | Byte-level BPE with 4,096 pieces, trained on the training split only. 617,734,116 training tokens. See [ADR 0005](docs/decisions/0005-tokenizer.md) |
-| Model | [16,521,600 parameters](docs/step31.md), verified on CPU with untrained weights |
+| Model | [16,521,600 parameters](docs/step31.md), [32 pilot updates](docs/step33.md) on CPU. Full training pending |
 
 ## Principles
 
@@ -120,7 +120,7 @@ make -C apps/manti-desktop
 apps/manti-desktop/manti-run models/stories260K/stories260K.manti models/stories260K/tok512.bin
 ```
 
-Run the host tests. The [decoder](docs/step31.md) and [training](docs/step32.md) suites skip PyTorch checks when PyTorch is absent. Tests that need the model or a built PSP package skip when those files are missing.
+Run the host tests. The [decoder](docs/step31.md), [training](docs/step32.md) and [pilot](docs/step33.md) suites skip PyTorch checks when PyTorch is absent. Tests that need the model or a built PSP package skip when those files are missing.
 
 ```bash
 python3 -B -m unittest discover -s tests

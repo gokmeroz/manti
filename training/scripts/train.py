@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict
 import json
 import math
+from time import perf_counter
 from pathlib import Path
 
 import torch
@@ -43,7 +44,7 @@ def save(path, state):
     temporary.replace(path)
 
 
-def run(recipe, data, hashes, directory, *, resume=False, stop_after=None):
+def run(recipe, data, hashes, directory, *, resume=False, stop_after=None, observations=None):
     """Train to an absolute update boundary. Early stops keep the original LR horizon."""
     cfg, architecture, steps = recipe
     end = steps if stop_after is None else stop_after
@@ -82,6 +83,8 @@ def run(recipe, data, hashes, directory, *, resume=False, stop_after=None):
         windows.restore(state["windows"])
         torch.set_rng_state(state["cpu_rng"])
         history = state["history"]
+        # Release the deserialized weight copy before the next forward pass.
+        del state
 
     def measure():
         """Compare the retained training windows and the entire validation sample."""
@@ -95,18 +98,35 @@ def run(recipe, data, hashes, directory, *, resume=False, stop_after=None):
     while step < end:
         # All microbatches have the same target count. Their mean gradients
         # therefore give the mean over one complete optimizer update.
+        # Time only update work. Keep measurements out of deterministic state.
+        if observations is not None:
+            started = perf_counter()
+            batch_loss = 0.0
+            lr = optimizer.param_groups[0]["lr"]
         optimizer.zero_grad(set_to_none=True)
         for _ in range(cfg["accumulation"]):
             rows = torch.tensor(windows.take(cfg["batch_size"]))
             objective = loss(model, rows) / cfg["accumulation"]
             if not torch.isfinite(objective):
                 raise FloatingPointError("non-finite training loss")
+            if observations is not None:
+                batch_loss += objective.item()
             objective.backward()
         if any(p.grad is None or not torch.isfinite(p.grad).all() for p in model.parameters()):
             raise FloatingPointError("missing or non-finite gradient")
+        if observations is not None:
+            # Global L2 of the accumulated gradient before AdamW. No clipping.
+            norm = torch.linalg.vector_norm(torch.stack([
+                torch.linalg.vector_norm(p.grad) for p in model.parameters()
+            ])).item()
+            if not math.isfinite(norm):
+                raise FloatingPointError("non-finite gradient norm")
         optimizer.step()
         schedule.step()
         step += 1
+        if observations is not None:
+            observations.append(dict(step=step, seconds=perf_counter() - started,
+                                     loss=batch_loss, gradient_l2=norm, lr=lr))
 
         # Save after the update and any scheduled validation. A manual pause
         # never inserts an extra validation point into the resumed history.

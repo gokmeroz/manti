@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G3 passed / Step 32 CPU training and resume verified locally, Step 33 next
+**Status:** G0–G3 passed / Step 33 local CPU pilot verified, Step 34 next
 
 **Last updated:** 2026-12-26
 
@@ -172,6 +172,13 @@ test model overfit one training story. After a pause at update 37, all
 checkpoint fields at update 100 matched the uninterrupted CPU run exactly.
 The 16.52M prototype remains untrained and G4 is open. See the
 [method](docs/step32.md) and [record](benchmarks/results/2026-12-26_step32_resume.json).
+
+**2026-12-26 desktop Step 33 pilot:** The 16,521,600-parameter decoder
+trained for 32 updates on the M1 CPU. Validation loss on eight stories
+fell from 8.419 to 6.289 nats per target. Checkpoint resume matched
+exactly. Greedy generation repeated a period 24 times. The full training
+budget remains undecided and G4 is open. See the [pilot](docs/step33.md)
+and [measurements](benchmarks/results/2026-12-26_step33_pilot.json).
 
 ## 3. Project phases and release boundaries
 
