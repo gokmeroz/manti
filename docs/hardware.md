@@ -218,6 +218,16 @@ at 10,628,264. The [record](../benchmarks/results/2026-12-26_psp3006_step36.json
 includes all load and generation times. The first INT8 cleanup left
 208 extra bytes allocated. The next five cleanups showed no further growth.
 
+## 2026-12-28 · KV cache on PSP-3006 (measured)
+
+[Step 39](step39.md) passed six trials on 6.60 PRO-B9 at 222/111 MHz.
+All 491,520 prompt logits passed and each 256-position sweep matched
+the host ID fingerprint. INT8 produced about 0.484 tokens/s on short
+prompts and INT4 about 0.341. Sampled peak heap reached 18,847,912 and
+12,511,400 bytes respectively. The first cleanup left 208 extra bytes
+and the next five showed no further growth. See the
+[physical record](../benchmarks/results/2026-12-28_psp3006_step39.json).
+
 ## Open items
 
 - FP32 cleanup returned to 552 bytes twice, then rose to 760 bytes during

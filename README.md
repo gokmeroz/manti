@@ -16,8 +16,10 @@ The writing is sped up and the handheld is a drawing, not footage of a real PSP.
 ## Status
 
 **Mantı’s own 16.52M model generated text offline on a physical PSP-3006.**
-In a [separate diagnostic](docs/step36.md), INT8 and INT4 matched desktop
+In the [KV cache diagnostic](docs/step39.md), INT8 and INT4 matched desktop
 results on three fixed prompts. The first token took 10–23 seconds after loading.
+The next three tokens averaged about 2.06 seconds each with INT8 and 2.93
+seconds each with INT4. Both formats reached the 256-position context limit.
 The [story app](apps/manti-psp/README.md) still uses Andrej Karpathy’s
 [stories260K](https://huggingface.co/karpathy/tinyllamas).
 
