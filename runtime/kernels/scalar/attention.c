@@ -1,5 +1,5 @@
 /* Portable causal grouped-query attention for one normalized sequence. */
-#include "manti/scalar.h"
+#include "../../src/attention_row.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -66,6 +66,50 @@ static int attend_head(float *result, const float *query, const float *keys,
     return 0;
 }
 
+/* Project one normalized row at its absolute position. Both paths use the
+ * same arithmetic and apply RoPE exactly once to each stored key. */
+int manti_attention_row(float *output, const float *row, size_t pos,
+                        const MantiAttention *layer, float *keys, float *values,
+                        float *work)
+{
+    size_t width = layer->width;
+    size_t dim = width / layer->query_heads;
+    size_t kv_width = layer->kv_heads * dim;
+    size_t group_size = layer->query_heads / layer->kv_heads;
+    float *query = work;
+    float *combined = query + width;
+    float *scores = combined + width;
+
+    // Project this token once. Keep its rotated key and unrotated value
+    // available for later positions in the same forward pass.
+    float *key = keys + pos * kv_width;
+    if (manti_project(query, layer->wq, row, width, width, layer->profile) ||
+        manti_project(key, layer->wk, row, kv_width, width, layer->profile) ||
+        manti_project(values + pos * kv_width, layer->wv, row,
+                      kv_width, width, layer->profile))
+        return -1;
+    if (manti_rope_f32(query, width, dim, pos, layer->rope_base) ||
+        manti_rope_f32(key, kv_width, dim, pos, layer->rope_base)) {
+        return -1;
+    }
+
+    // Consecutive query heads share a KV head but compute separate scores.
+    // Passing pos + 1 includes the current token and excludes future tokens.
+    for (size_t h = 0; h < layer->query_heads; ++h) {
+        size_t offset = (h / group_size) * dim;
+        if (attend_head(combined + h * dim, query + h * dim, keys + offset,
+                        values + offset, pos + 1, kv_width, dim, scores)) {
+            return -1;
+        }
+    }
+
+    // Head outputs already occupy consecutive slices of combined.
+    if (manti_project(output, layer->wo, combined,
+                      width, width, layer->profile))
+        return -1;
+    return 0;
+}
+
 /* Process tokens in order so each row sees only its prefix. The caller owns
  * the workspace, allowing the decoder to reuse it across layers. */
 int manti_attention_f32(float *output, const float *input, size_t tokens,
@@ -78,45 +122,14 @@ int manti_attention_f32(float *output, const float *input, size_t tokens,
         return -1;
     }
 
-    // Partition a single scratch buffer. Only keys and values span the prefix.
+    // Full recomputation uses temporary KV planes after the row workspace.
     size_t width = layer->width;
-    size_t dim = width / layer->query_heads;
-    size_t kv_width = layer->kv_heads * dim;
-    size_t group_size = layer->query_heads / layer->kv_heads;
-    float *query = scratch;
-    float *combined = query + width;
-    float *keys = combined + width;
+    size_t kv_width = layer->kv_heads * (width / layer->query_heads);
+    float *keys = scratch + 2 * width + tokens;
     float *values = keys + tokens * kv_width;
-    float *scores = values + tokens * kv_width;
-
     for (size_t pos = 0; pos < tokens; ++pos) {
-        // Project this token once. Keep its rotated key and unrotated value
-        // available for later positions in the same forward pass.
-        const float *row = input + pos * width;
-        float *key = keys + pos * kv_width;
-        if (manti_project(query, layer->wq, row, width, width, layer->profile) ||
-            manti_project(key, layer->wk, row, kv_width, width, layer->profile) ||
-            manti_project(values + pos * kv_width, layer->wv, row,
-                          kv_width, width, layer->profile))
-            return -1;
-        if (manti_rope_f32(query, width, dim, pos, layer->rope_base) ||
-            manti_rope_f32(key, kv_width, dim, pos, layer->rope_base)) {
-            return -1;
-        }
-
-        // Consecutive query heads share a KV head but compute separate scores.
-        // Passing pos + 1 includes the current token and excludes future tokens.
-        for (size_t h = 0; h < layer->query_heads; ++h) {
-            size_t offset = (h / group_size) * dim;
-            if (attend_head(combined + h * dim, query + h * dim, keys + offset,
-                            values + offset, pos + 1, kv_width, dim, scores)) {
-                return -1;
-            }
-        }
-
-        // Head outputs already occupy consecutive slices of combined.
-        if (manti_project(output + pos * width, layer->wo, combined,
-                          width, width, layer->profile))
+        if (manti_attention_row(output + pos * width, input + pos * width, pos,
+                                layer, keys, values, scratch))
             return -1;
     }
     return 0;

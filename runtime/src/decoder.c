@@ -1,7 +1,9 @@
 /* Assemble the scalar kernels into a pre-normalized causal decoder. */
 #include "manti/decoder.h"
 
+#include "attention_row.h"
 #include <math.h>
+#include <stdlib.h>
 
 /* Check all products against the byte limit before forming offsets on PSP. */
 size_t manti_decoder_scratch_f32(const MantiDecoder *model, size_t tokens)
@@ -43,18 +45,92 @@ size_t manti_decoder_scratch_f32(const MantiDecoder *model, size_t tokens)
     return workspace > limit - buffers ? 0 : buffers + workspace;
 }
 
-/* Run a whole prompt without allocating memory or retaining state across calls. */
-int manti_decoder_forward_f32(float *logits, size_t logits_count,
-                              const uint32_t *ids, size_t tokens,
-                              const MantiDecoder *model, float *scratch,
-                              size_t scratch_count)
-{
-    size_t required = manti_decoder_scratch_f32(model, tokens);
-    if (!required || !ids || !logits || !scratch || scratch_count < required ||
-        logits_count < tokens * model->vocab_size) {
-        return -1;
-    }
+/* The flexible array holds all layer KV planes, then one reusable row workspace. */
+struct MantiCache {
+    const MantiDecoder *model;
+    size_t length, kv_count, work_count;
+    float data[];
+};
 
+/* The model has already passed attention shape checks. Each KV head stores
+ * one vector, independent of the number of query heads sharing it. */
+static size_t kv_width(const MantiAttention *a)
+{
+    return a->kv_heads * (a->width / a->query_heads);
+}
+
+/* Validate the model once, then check the combined allocation in floats
+ * before converting to bytes. Layers may have different KV widths. */
+MantiCache *manti_cache_create(const MantiDecoder *model)
+{
+    if (!manti_decoder_scratch_f32(model, 1))
+        return NULL;
+    size_t limit = (SIZE_MAX - sizeof(MantiCache)) / sizeof(float);
+    size_t width = model->width, context = model->context_limit;
+    if (context > limit - 2 * width)
+        return NULL;
+
+    // One query, combined output and score per visible position. SwiGLU
+    // reuses that space after attention, as in the full-prefix decoder.
+    size_t work = 2 * width + context;
+    size_t kv = 0;
+    for (size_t i = 0; i < model->layer_count; ++i) {
+        const MantiDecoderLayer *layer = &model->layers[i];
+        size_t stride = 2 * kv_width(&layer->attention);
+        if (context > (limit - kv) / stride)
+            return NULL;
+        kv += context * stride;
+        size_t ffn = manti_swiglu_scratch_f32(&layer->ffn);
+        if (ffn > work)
+            work = ffn;
+    }
+    // Include hidden, normalized and update vectors outside kernel space.
+    if (work > limit - kv || 3 * width > limit - kv - work)
+        return NULL;
+    work += 3 * width;
+    MantiCache *cache = malloc(sizeof *cache + (kv + work) * sizeof(float));
+    if (cache) {
+        cache->model = model;
+        cache->length = 0;
+        cache->kv_count = kv;
+        cache->work_count = work;
+    }
+    return cache;
+}
+
+/* Report persistent keys and values separately from the decoder workspace. */
+size_t manti_cache_bytes(const MantiCache *cache)
+{
+    return cache ? cache->kv_count * sizeof(float) : 0;
+}
+
+/* Only fully processed positions count toward the prefix. */
+size_t manti_cache_length(const MantiCache *cache)
+{
+    return cache ? cache->length : 0;
+}
+
+/* Every new row overwrites both planes before reading its visible prefix. */
+void manti_cache_reset(MantiCache *cache)
+{
+    if (cache)
+        cache->length = 0;
+}
+
+/* The model remains owned by the caller. */
+void manti_cache_free(MantiCache *cache)
+{
+    free(cache);
+}
+
+/* Share embedding, normalization, residuals, FFN and scoring. The cached
+ * path processes exactly one row, with the absolute position supplied by
+ * the cache. Both callers validate the layout and capacities first. */
+static int forward(float *logits, const uint32_t *ids, size_t tokens,
+                   const MantiDecoder *model, float *scratch, size_t required,
+                   MantiCache *cache)
+{
+    float *keys = cache ? cache->data : NULL;
     // Split the caller's scratch into three sequence buffers and kernel space.
     const size_t width = model->width;
     const size_t span = tokens * width;
@@ -92,8 +168,15 @@ int manti_decoder_forward_f32(float *logits, size_t logits_count,
             manti_rmsnorm_f32(normalized + p, layer->attention_norm,
                               hidden + p, width, model->epsilon);
         }
-        if (manti_attention_f32(update, normalized, tokens, &layer->attention,
-                                work, available) != 0) {
+        if (cache) {
+            // Each layer owns two contiguous [context, kv_width] planes.
+            size_t plane = model->context_limit * kv_width(&layer->attention);
+            if (manti_attention_row(update, normalized, cache->length,
+                                    &layer->attention, keys, keys + plane, work))
+                return -1;
+            keys += 2 * plane;
+        } else if (manti_attention_f32(update, normalized, tokens, &layer->attention,
+                                       work, available) != 0) {
             return -1;
         }
 
@@ -120,5 +203,34 @@ int manti_decoder_forward_f32(float *logits, size_t logits_count,
                           normalized, model->vocab_size, width, model->profile))
             return -1;
     }
+    return 0;
+}
+
+/* Run a whole prompt without allocating memory or retaining state across calls. */
+int manti_decoder_forward_f32(float *logits, size_t logits_count,
+                              const uint32_t *ids, size_t tokens,
+                              const MantiDecoder *model, float *scratch,
+                              size_t scratch_count)
+{
+    size_t required = manti_decoder_scratch_f32(model, tokens);
+    if (!required || !ids || !logits || !scratch || scratch_count < required ||
+        logits_count < tokens * model->vocab_size) {
+        return -1;
+    }
+
+    return forward(logits, ids, tokens, model, scratch, required, NULL);
+}
+
+/* Commit only after the final projection. On failure a retry will overwrite
+ * every partially written row at this position before it can be observed. */
+int manti_cache_step(MantiCache *cache, uint32_t id, float *logits, size_t logits_count)
+{
+    if (!cache || !logits || logits_count < cache->model->vocab_size ||
+        id >= cache->model->vocab_size || cache->length >= cache->model->context_limit)
+        return -1;
+    if (forward(logits, &id, 1, cache->model, cache->data + cache->kv_count,
+                cache->work_count, cache))
+        return -1;
+    ++cache->length;
     return 0;
 }

@@ -1,4 +1,4 @@
-/* Portable full-prefix decoder with FP32 activations interface for offline inference. */
+/* Portable full-prefix and incremental decoding with FP32 activations. */
 #ifndef MANTI_DECODER_H
 #define MANTI_DECODER_H
 
@@ -38,5 +38,25 @@ int manti_decoder_forward_f32(float *logits, size_t logits_count,
                               const uint32_t *ids, size_t tokens,
                               const MantiDecoder *model, float *scratch,
                               size_t scratch_count);
+
+/* One independent sequence per cache. The borrowed model and its weights
+ * must remain alive and unchanged until free. Creation allocates the KV
+ * planes and reusable workspace once. NULL indicates invalid size or OOM. */
+typedef struct MantiCache MantiCache;
+MantiCache *manti_cache_create(const MantiDecoder *model);
+void manti_cache_free(MantiCache *cache);
+
+/* Payload bytes exclude scratch and metadata. Return zero for NULL. */
+size_t manti_cache_bytes(const MantiCache *cache);
+size_t manti_cache_length(const MantiCache *cache);
+
+/* Start a new prompt at position zero. Old storage is reused, not erased. */
+void manti_cache_reset(MantiCache *cache);
+
+/* Consume one ID and return one row of vocab_size logits in disjoint caller
+ * storage. Return 0 on success or -1 on invalid arguments, kernel failure or
+ * full context. On failure ignore logits. The committed prefix is unchanged.
+ * At context_limit stop or explicitly reset. No eviction or wraparound. */
+int manti_cache_step(MantiCache *cache, uint32_t id, float *logits, size_t logits_count);
 
 #endif

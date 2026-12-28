@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 38 KV cache next
+**Status:** G0–G4 passed / Step 39 physical cache check next
 
 **Last updated:** 2026-12-28
 
@@ -207,6 +207,13 @@ fixtures and 6,296,307 IDs across 21,281 validation stories. The MB01
 table is 23,544 bytes. The encoder cross-compiled for PSP. Physical input
 remains Step 42. See [Step 37](docs/step37.md) and the
 [desktop record](benchmarks/results/2026-12-28_step37_encoder.json).
+
+**2026-12-28 desktop Step 38 KV cache:** Incremental decoding matched all
+371,712 fixed-run logits and all 15 greedy ID sequences and decoded byte
+strings across Mantı and stories260K in FP32, INT8 and INT4. Mantı uses
+2,097,152 KV bytes at 256 positions. Both apps cross-built. Physical cache
+verification remains Step 39. See [Step 38](docs/step38.md) and the
+[desktop record](benchmarks/results/2026-12-28_step38_cache.json).
 
 ## 3. Project phases and release boundaries
 
