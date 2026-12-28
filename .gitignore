@@ -35,3 +35,9 @@ latest.tmp
 /apps/manti-check/*.elf
 /apps/manti-check/PARAM.SFO
 /apps/manti-check/EBOOT.PBP
+
+# Local Step 39 PSP diagnostic package and intermediate objects.
+/apps/manti-cache/*.o
+/apps/manti-cache/*.elf
+/apps/manti-cache/EBOOT.PBP
+/apps/manti-cache/PARAM.SFO

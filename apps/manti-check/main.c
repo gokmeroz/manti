@@ -10,12 +10,17 @@
 #include "check.h"
 #include "manti/model.h"
 
-PSP_MODULE_INFO("MantiCheck36", PSP_MODULE_USER, 1, 0);
+#ifdef CHECK39
+#define STEP "39"
+#else
+#define STEP "36"
+#endif
+PSP_MODULE_INFO("MantiCheck" STEP, PSP_MODULE_USER, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-/* Largest model is 16,684,608 bytes. Reserve space for pieces and scratch. */
+/* The 22 MiB heap covers INT8, pieces, a 2 MiB cache and scratch. */
 PSP_HEAP_SIZE_KB(22528);
 
-#define DIR "ms0:/PSP/GAME/Manti36/"
+#define DIR "ms0:/PSP/GAME/Manti" STEP "/"
 #define print pspDebugScreenPrintf
 
 /* HOME must work even during a long Allegrex forward pass. */
@@ -26,6 +31,7 @@ static int quit(int a, int b, void *ctx)
     return 0;
 }
 
+/* Register HOME independently of token generation. */
 static int exit_thread(SceSize size, void *arg)
 {
     (void)size; (void)arg;
@@ -56,6 +62,7 @@ static int advance(void)
     }
 }
 
+/* Monotonic microseconds for load and inference intervals. */
 static uint64_t now(void)
 {
     return sceKernelGetSystemTimeWide();
@@ -69,6 +76,18 @@ static int progress(unsigned token)
     print(" %u", token + 1);
     return sceCtrlPeekBufferPositive(&pad, 1) > 0 && (pad.Buttons & PSP_CTRL_CIRCLE);
 }
+
+#ifdef CHECK39
+/* Update one line without scrolling away the short-prompt results. */
+static int sweep_progress(unsigned token)
+{
+    SceCtrlData pad;
+    scePowerTick(0);
+    pspDebugScreenSetXY(0, 10);
+    print("Growing P1: position %3u/256   Hold O to stop", token + 1);
+    return sceCtrlPeekBufferPositive(&pad, 1) > 0 && (pad.Buttons & PSP_CTRL_CIRCLE);
+}
+#endif
 
 /* Collect partial reads and reject early EOF. The loader checks content CRC. */
 static int read_exact(void *source, unsigned char *dst, size_t bytes)
@@ -145,11 +164,15 @@ static int trial(int profile, unsigned number)
     Memory mem = {0, UINT32_MAX, UINT32_MAX, UINT32_MAX};
     Result rows[PROMPTS];
     float *work = NULL;
+#ifdef CHECK39
+    MantiCache *cache = NULL;
+    Sweep sweep;
+#endif
     uint64_t model_us, pieces_us;
     int eight = profile == MANTI_INT8, status = -1;
     const char *name = eight ? "INT8" : "INT4";
     pspDebugScreenClear();
-    print("Manti Check 36   %s   trial %u/3    HOME: quit\n", name, number);
+    print("Manti Check " STEP "   %s   trial %u/3    HOME: quit\n", name, number);
     print("Hold O to stop after a token. Each token may take time.\n");
     int cpu = scePowerGetCpuClockFrequencyInt(), bus = scePowerGetBusClockFrequencyInt();
     unsigned start = sample(&mem);
@@ -169,7 +192,17 @@ static int trial(int profile, unsigned number)
     }
     if (load(DIR "manti.pieces", 25408, &m, &pieces, &pieces_us))
         goto cleanup;
+#ifdef CHECK39
+    // Reserve one logit row. The cache owns its own single-token workspace.
+    cache = manti_cache_create(&m.decoder);
+    if (!cache || manti_cache_bytes(cache) != 2097152) {
+        print("Cache allocation or size failed.\n");
+        goto cleanup;
+    }
+    size_t count = m.decoder.vocab_size;
+#else
     size_t count = manti_greedy_scratch_f32(&m.decoder, MAX_PREFIX);
+#endif
     if (!count || count > SIZE_MAX / sizeof(float) || !(work = calloc(count, sizeof(float)))) {
         print("Workspace allocation failed.\n");
         goto cleanup;
@@ -178,7 +211,11 @@ static int trial(int profile, unsigned number)
     int failed = 0;
     for (unsigned i = 0; i < PROMPTS; ++i) {
         print("Prompt %u/3   token", i + 1);
-        int rc = check_prompt(&m.decoder, pieces, i, work, count, rows + i, now, progress);
+        int rc = check_prompt(&m.decoder, pieces, i,
+#ifdef CHECK39
+                              cache,
+#endif
+                              work, count, rows + i, now, progress);
         if (rc < 0) {
             print(rc == -2 ? "\nStopped.\n" : "\nDecoder or timer failed.\n");
             goto cleanup;
@@ -187,14 +224,30 @@ static int trial(int profile, unsigned number)
         print("   %s\n", rc ? "Mismatch" : "OK");
         sample(&mem);
     }
+#ifdef CHECK39
+    // Avoid a long run when the fixed references already disagree.
+    if (!failed) {
+        int rc = check_sweep(&m.decoder, cache, work, &sweep, now, sweep_progress);
+        if (rc) {
+            print(rc == -2 ? "\nStopped.\n" : rc == -3 ? "\nEarly EOS.\n" :
+                  "\nCache, limit or timer failure.\n");
+            goto cleanup;
+        }
+        sample(&mem);
+        // Host fingerprints cover the 256 consumed IDs, not the unused prediction.
+        failed = sweep.fingerprint != (eight ? 0xA01A6997u : 0xA6917169u);
+    } else {
+        sweep = (Sweep){0};
+    }
+#endif
     int end_cpu = scePowerGetCpuClockFrequencyInt(), end_bus = scePowerGetBusClockFrequencyInt();
     status = failed || cpu != end_cpu || bus != end_bus;
 
     // Fit a complete trial on a single 68-column debug screen.
     pspDebugScreenClear();
-    print("Manti Check 36  %s  %u/3  %s   MHz %d/%d -> %d/%d\n",
+    print("Manti Check " STEP "  %s  %u/3  %s   MHz %d/%d -> %d/%d\n",
           name, number, status ? "FAIL" : "PASS", cpu, bus, end_cpu, end_bus);
-    print("Load us: model %llu   pieces %llu   work %u B\n",
+    print("Load us: model %llu   pieces %llu   buffer %u B\n",
           (unsigned long long)model_us, (unsigned long long)pieces_us,
           (unsigned)(count * sizeof(float)));
     print("Times in us: prefill / first token / next 3 total\n");
@@ -213,8 +266,22 @@ static int trial(int profile, unsigned number)
         else
             print("   Unexpected bytes (%u)\n", (unsigned)r->bytes);
     }
+#ifdef CHECK39
+    print("KV %u B   P1 ID check %08X   expected %08X\n",
+          (unsigned)manti_cache_bytes(cache), (unsigned)sweep.fingerprint,
+          eight ? 0xA01A6997u : 0xA6917169u);
+    print("N: forward sum / plus final pick / last 3 steps (us)\n");
+    for (unsigned i = 0; i < 3; ++i)
+        print("%3u: %llu / %llu / %llu\n", i == 0 ? 32u : i == 1 ? 128u : 256u,
+              (unsigned long long)sweep.forward_us[i],
+              (unsigned long long)sweep.first_us[i],
+              (unsigned long long)sweep.last_three_us[i]);
+#endif
 cleanup:
     sample(&mem);
+#ifdef CHECK39
+    manti_cache_free(cache);
+#endif
     free(work);
     manti_pieces_free(pieces);
     manti_model_free(&m);
@@ -237,8 +304,11 @@ int main(void)
         print("Exit thread failed. O: quit\n");
         advance();
     } else {
-        print("Manti Check 36  /  Offline 16.52M model\n\n");
+        print("Manti Check " STEP "  /  Offline 16.52M model\n\n");
         print("INT8 then INT4, repeated three times.\n");
+#ifdef CHECK39
+        print("Long test: 256 positions per trial. Use AC power.\n");
+#endif
         print("Photograph each result before continuing.\n");
         print("X: start INT8    O / HOME: quit\n");
         for (unsigned i = 0; i < 6 && advance(); ++i) {
