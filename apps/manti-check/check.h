@@ -1,4 +1,4 @@
-/* Portable Step 36 prompt verification. Caller owns weights, pieces and scratch. */
+/* Portable Step 36 and 39 prompt verification. Caller owns weights, pieces and scratch. */
 #ifndef MANTI_CHECK36_H
 #define MANTI_CHECK36_H
 
@@ -16,10 +16,27 @@ typedef struct {
     int ids_ok, text_ok;
 } Result;
 
+#ifdef CHECK39
+/* At each checkpoint keep cumulative forward time, time including the
+ * final selection, and the last three forward-plus-selection intervals. */
+typedef struct {
+    uint64_t forward_us[3], first_us[3], last_three_us[3];
+    uint32_t fingerprint;
+} Sweep;
+
+/* Consume P1 and greedy outputs through position 256. Reject early EOS. */
+int check_sweep(const MantiDecoder *model, MantiCache *cache, float *row,
+                Sweep *result, uint64_t (*now)(void), int (*progress)(unsigned));
+#endif
+
 /* The progress callback runs outside the timer and can stop at token boundaries.
  * Return 0 for a match, 1 for a mismatch, -1 for failure and -2 for cancellation. */
 int check_prompt(const MantiDecoder *model, const MantiPieces *pieces,
-                 unsigned index, float *scratch, size_t count, Result *result,
+                 unsigned index,
+#ifdef CHECK39
+                 MantiCache *cache,
+#endif
+                 float *scratch, size_t count, Result *result,
                  uint64_t (*now)(void), int (*progress)(unsigned));
 
 #endif

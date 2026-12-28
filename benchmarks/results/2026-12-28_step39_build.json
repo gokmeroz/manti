@@ -1,0 +1,68 @@
+{
+  "step": 39,
+  "issue": 82,
+  "date": "2026-12-28",
+  "base_commit": "7dd3a1c44363eae996c57a5b57c8f9f00390eaf1",
+  "source_sha256": {
+    "apps/manti-cache/Makefile": "2f30e5b1ab8b21db4e06bd195539be7e4fdb5ece500940da4801cb9119ce6fa2",
+    "tests/check39_runner.c": "c825297366f8dd8221c1ae4861f6a9ba0fe49db1f2ebed9577a449a466ac28bc",
+    "tests/test_check39.py": "a4969f1e0d2ba681abb57f6e376388047473c136b8bf2299974f59b5b34ae708",
+    "tools/check36_reference.py": "875017b32fd02359f840e3d81df21f4f117b3cd1ea4bfdf3a2155d3a05606bfa",
+    "apps/manti-check/main.c": "2cdbc6c0f3e34181bfd8f188f1742d704be2e1c58b3b1dbbb436a5f6a7085e14",
+    "apps/manti-check/offline.c": "c098a057d4185c08eacc8537769c45d68fd0d75eb7e58932a19fd3725f3772fd",
+    "apps/manti-check/check.h": "4b8f4e2f2799e93bb376b697a962f2ed45b8d059244d3959781bca844ba5bb38",
+    "apps/manti-check/check.c": "b5b80a6418c3edf61f71b279cc14b7015d7176cfd1a29f4866eda1332e7cf1e5",
+    "apps/manti-check/reference.inc": "38d7865bb2f7d2b9770696372aebcfbdfd3a66d5418d67410b86df80bd936428"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "title": "Manti Check 39",
+  "identical_builds": 2,
+  "memsize": 1,
+  "heap_kib": 22528,
+  "sceNet_imports": false,
+  "host": {
+    "sanitizers": [
+      "ASan",
+      "UBSan"
+    ],
+    "matched_logits_per_profile": 81920,
+    "ids_and_text_match": true,
+    "kv_bytes": 2097152,
+    "positions": 256,
+    "id_fingerprints": {
+      "int8": "A01A6997",
+      "int4": "A6917169"
+    },
+    "tests": 211,
+    "sanitized_suite_tests": 211,
+    "skips_per_suite": 0,
+    "mantibench_helpers": "passed",
+    "step36_sanitized_regression": "passed"
+  },
+  "deployment": {
+    "directory": "ms0:/PSP/GAME/Manti39/",
+    "verified_files": {
+      "EBOOT.PBP": {
+        "bytes": 828292,
+        "sha256": "5beadcfcafeeaddc295b6a8a93579965787459bfae1c3c407d67a92d1b4cf54c"
+      },
+      "manti-int8.manti": {
+        "bytes": 16684608,
+        "sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b"
+      },
+      "manti-int4.manti": {
+        "bytes": 10348096,
+        "sha256": "2fdc1d1f34132fb949826646c3203cc68d55dc58808b75d8d13044b50fffb1ab"
+      },
+      "manti.pieces": {
+        "bytes": 25408,
+        "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+      }
+    },
+    "appledouble_files": 4,
+    "ejection": "Owner reported forced eject after Spotlight blocked normal ejection. Volume no longer mounted.",
+    "verified_before_eject": true,
+    "verified_after_eject": false
+  },
+  "physical_results": null
+}
