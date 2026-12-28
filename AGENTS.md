@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 39 physical cache check next
+**Status:** G0–G4 passed / Step 40 story app migration next
 
 **Last updated:** 2026-12-28
 
@@ -214,6 +214,13 @@ strings across Mantı and stories260K in FP32, INT8 and INT4. Mantı uses
 2,097,152 KV bytes at 256 positions. Both apps cross-built. Physical cache
 verification remains Step 39. See [Step 38](docs/step38.md) and the
 [desktop record](benchmarks/results/2026-12-28_step38_cache.json).
+
+**2026-12-28 physical Step 39 cache check:** All six trials on the PSP-3006
+with 6.60 PRO-B9 at 222/111 MHz passed the fixed prompts and the 256-position
+fingerprint and capacity checks. Decode rates after the first token improved
+6.99–9.99× over Step 36 on the three short prompts. Heap after cleanup
+rose 208 bytes once and remained flat. See [Step 39](docs/step39.md) and
+the [physical record](benchmarks/results/2026-12-28_psp3006_step39.json).
 
 ## 3. Project phases and release boundaries
 

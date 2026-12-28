@@ -1,0 +1,454 @@
+{
+  "step": 39,
+  "issue": 82,
+  "date": "2026-12-28",
+  "device": "PSP-3006",
+  "firmware": "6.60 PRO-B9",
+  "environment": "physical",
+  "evidence": "Owner confirmed device and firmware. Six manually transcribed result photos in execution order. Shared observations apply to all three trials of each profile. Progress photos excluded.",
+  "source_commit": "db747426d2a28842e6694b3d6d748931534d0a0b",
+  "build": "2026-12-28_step39_build.json",
+  "desktop": "2026-12-26_step35_desktop.json",
+  "baseline": "2026-12-26_psp3006_step36.json",
+  "all_trials": {
+    "cpu_mhz_before_after": [
+      222,
+      222
+    ],
+    "bus_mhz_before_after": [
+      111,
+      111
+    ],
+    "kv_bytes": 2097152,
+    "logit_buffer_bytes": 16384,
+    "min_free_partition_bytes": 29273344,
+    "min_largest_block_bytes": 29015296
+  },
+  "prompts": [
+    [
+      0,
+      2033,
+      1681,
+      260,
+      640
+    ],
+    [
+      0,
+      286,
+      859,
+      1102,
+      536,
+      748,
+      282,
+      569
+    ],
+    [
+      0,
+      2578,
+      910,
+      263,
+      1199,
+      15,
+      1247
+    ]
+  ],
+  "sweep_method": "P1 plus 251 greedy IDs. At N consumed positions, report summed forward time, that sum plus final argmax, and last three forward-plus-argmax intervals. Discard prediction at 256 and check rejection of position 257.",
+  "observations": {
+    "int8": [
+      {
+        "passed_logits": 20480,
+        "total_logits": 20480,
+        "max_abs_error": 5.7220459e-06,
+        "generated": [
+          301,
+          260,
+          561,
+          943
+        ],
+        "text": "Once upon a time of a small village",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 32768,
+        "total_logits": 32768,
+        "max_abs_error": 7.1525574e-06,
+        "generated": [
+          260,
+          561,
+          943,
+          15
+        ],
+        "text": "The little bird looked down and saw a small village.",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 28672,
+        "total_logits": 28672,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          13,
+          260,
+          474,
+          600
+        ],
+        "text": "Lily opened the box. Inside, a girl named",
+        "ids_ok": true,
+        "text_ok": true
+      }
+    ],
+    "int4": [
+      {
+        "passed_logits": 20480,
+        "total_logits": 20480,
+        "max_abs_error": 4.7683716e-06,
+        "generated": [
+          301,
+          522,
+          13,
+          260
+        ],
+        "text": "Once upon a time of light, a",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 32768,
+        "total_logits": 32768,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          260,
+          561,
+          943,
+          15
+        ],
+        "text": "The little bird looked down and saw a small village.",
+        "ids_ok": true,
+        "text_ok": true
+      },
+      {
+        "passed_logits": 28672,
+        "total_logits": 28672,
+        "max_abs_error": 7.6293945e-06,
+        "generated": [
+          13,
+          260,
+          509,
+          600
+        ],
+        "text": "Lily opened the box. Inside, a boy named",
+        "ids_ok": true,
+        "text_ok": true
+      }
+    ]
+  },
+  "trials": [
+    {
+      "profile": "int8",
+      "trial": 1,
+      "photo": "IMG_9413.HEIC",
+      "sha256": "2d4aec34005fdeb9b2a5256f97d5f7cd6897eeb5fe9fddb516698ab28e150fdd",
+      "status": "PASS",
+      "model_us": 13200919,
+      "pieces_us": 26717,
+      "heap_start_bytes": 552,
+      "heap_peak_bytes": 18847912,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 2776,
+      "prompts": [
+        {
+          "prefill_us": 10299313,
+          "first_us": 10299803,
+          "decode_us": 6188941
+        },
+        {
+          "prefill_us": 16486530,
+          "first_us": 16487016,
+          "decode_us": 6195038
+        },
+        {
+          "prefill_us": 14423558,
+          "first_us": 14424045,
+          "decode_us": 6193090
+        }
+      ],
+      "id_fingerprint": "A01A6997",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 66216902,
+          "plus_final_pick_us": 66217386,
+          "last_three_us": 6240928
+        },
+        {
+          "positions": 128,
+          "forward_us": 269179414,
+          "plus_final_pick_us": 269179898,
+          "last_three_us": 6440552
+        },
+        {
+          "positions": 256,
+          "forward_us": 549752375,
+          "plus_final_pick_us": 549752859,
+          "last_three_us": 6707799
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 1,
+      "photo": "IMG_9419.HEIC",
+      "sha256": "d7cc94da78901a224842ff7138f0e08e6e14a40aaa8e71a8c027f7b3af640893",
+      "status": "PASS",
+      "model_us": 9199019,
+      "pieces_us": 25223,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 12511400,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6349912,
+      "prompts": [
+        {
+          "prefill_us": 14625389,
+          "first_us": 14625876,
+          "decode_us": 8785050
+        },
+        {
+          "prefill_us": 23408746,
+          "first_us": 23409233,
+          "decode_us": 8790876
+        },
+        {
+          "prefill_us": 20480345,
+          "first_us": 20480833,
+          "decode_us": 8788830
+        }
+      ],
+      "id_fingerprint": "A6917169",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 93903535,
+          "plus_final_pick_us": 93904019,
+          "last_three_us": 8836571
+        },
+        {
+          "positions": 128,
+          "forward_us": 379927496,
+          "plus_final_pick_us": 379927981,
+          "last_three_us": 9036444
+        },
+        {
+          "positions": 256,
+          "forward_us": 771249169,
+          "plus_final_pick_us": 771249653,
+          "last_three_us": 9303955
+        }
+      ]
+    },
+    {
+      "profile": "int8",
+      "trial": 2,
+      "photo": "IMG_9422.HEIC",
+      "sha256": "ac291113305d36451d5ef5b99da8819c988ae48a7d284c8416a167ded28955d4",
+      "status": "PASS",
+      "model_us": 13111413,
+      "pieces_us": 25222,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 18847912,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 13400,
+      "prompts": [
+        {
+          "prefill_us": 10299164,
+          "first_us": 10299651,
+          "decode_us": 6188997
+        },
+        {
+          "prefill_us": 16486464,
+          "first_us": 16486950,
+          "decode_us": 6194987
+        },
+        {
+          "prefill_us": 14423608,
+          "first_us": 14424095,
+          "decode_us": 6193100
+        }
+      ],
+      "id_fingerprint": "A01A6997",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 66216278,
+          "plus_final_pick_us": 66216763,
+          "last_three_us": 6240984
+        },
+        {
+          "positions": 128,
+          "forward_us": 269178995,
+          "plus_final_pick_us": 269179480,
+          "last_three_us": 6440542
+        },
+        {
+          "positions": 256,
+          "forward_us": 549751626,
+          "plus_final_pick_us": 549752111,
+          "last_three_us": 6707828
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 2,
+      "photo": "IMG_9423.HEIC",
+      "sha256": "ac17958793dd1d696f24a35197db615e4c540d79b5f9a40b48434548e222fa59",
+      "status": "PASS",
+      "model_us": 9197126,
+      "pieces_us": 25038,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 12511400,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6349912,
+      "prompts": [
+        {
+          "prefill_us": 14625721,
+          "first_us": 14626210,
+          "decode_us": 8784926
+        },
+        {
+          "prefill_us": 23408683,
+          "first_us": 23409210,
+          "decode_us": 8790822
+        },
+        {
+          "prefill_us": 20480509,
+          "first_us": 20480996,
+          "decode_us": 8788836
+        }
+      ],
+      "id_fingerprint": "A6917169",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 93903702,
+          "plus_final_pick_us": 93904187,
+          "last_three_us": 8836538
+        },
+        {
+          "positions": 128,
+          "forward_us": 379928127,
+          "plus_final_pick_us": 379928612,
+          "last_three_us": 9036478
+        },
+        {
+          "positions": 256,
+          "forward_us": 771250947,
+          "plus_final_pick_us": 771251433,
+          "last_three_us": 9304071
+        }
+      ]
+    },
+    {
+      "profile": "int8",
+      "trial": 3,
+      "photo": "IMG_9424.HEIC",
+      "sha256": "2067034b039a1d397343c395fc28777d9e5b8a015dc54ca324586caf4e444b69",
+      "status": "PASS",
+      "model_us": 13111458,
+      "pieces_us": 25009,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 18847912,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 13400,
+      "prompts": [
+        {
+          "prefill_us": 10299380,
+          "first_us": 10299870,
+          "decode_us": 6188947
+        },
+        {
+          "prefill_us": 16486533,
+          "first_us": 16487019,
+          "decode_us": 6195161
+        },
+        {
+          "prefill_us": 14423512,
+          "first_us": 14423999,
+          "decode_us": 6193086
+        }
+      ],
+      "id_fingerprint": "A01A6997",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 66216280,
+          "plus_final_pick_us": 66216765,
+          "last_three_us": 6240980
+        },
+        {
+          "positions": 128,
+          "forward_us": 269178995,
+          "plus_final_pick_us": 269179480,
+          "last_three_us": 6440589
+        },
+        {
+          "positions": 256,
+          "forward_us": 549751619,
+          "plus_final_pick_us": 549752103,
+          "last_three_us": 6707809
+        }
+      ]
+    },
+    {
+      "profile": "int4",
+      "trial": 3,
+      "photo": "IMG_9425.HEIC",
+      "sha256": "bf6725e012f592060c22d2c4763fcf9f1cddc2eb644321244db5a0a2c367c60e",
+      "status": "PASS",
+      "model_us": 9199804,
+      "pieces_us": 25103,
+      "heap_start_bytes": 760,
+      "heap_peak_bytes": 12511400,
+      "heap_end_bytes": 760,
+      "min_free_arena_bytes": 6349912,
+      "prompts": [
+        {
+          "prefill_us": 14625540,
+          "first_us": 14626027,
+          "decode_us": 8784968
+        },
+        {
+          "prefill_us": 23408575,
+          "first_us": 23409061,
+          "decode_us": 8790749
+        },
+        {
+          "prefill_us": 20480459,
+          "first_us": 20480945,
+          "decode_us": 8788830
+        }
+      ],
+      "id_fingerprint": "A6917169",
+      "sweep": [
+        {
+          "positions": 32,
+          "forward_us": 93904490,
+          "plus_final_pick_us": 93904976,
+          "last_three_us": 8836701
+        },
+        {
+          "positions": 128,
+          "forward_us": 379928345,
+          "plus_final_pick_us": 379928830,
+          "last_three_us": 9036642
+        },
+        {
+          "positions": 256,
+          "forward_us": 771251027,
+          "plus_final_pick_us": 771251575,
+          "last_three_us": 9304063
+        }
+      ]
+    }
+  ]
+}
