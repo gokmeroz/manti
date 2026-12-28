@@ -21,8 +21,9 @@ results on three fixed prompts. The first token took 10–23 seconds after loadi
 The next three tokens averaged about 2.06 seconds each with INT8 and 2.93
 seconds each with INT4. Both formats reached the 256-position context limit.
 The [V0.4 story app](apps/manti-psp/README.md) now runs the Mantı INT8
-checkpoint with the same cache. The [Step 40 trial](docs/step40.md) awaits
-physical verification. The separate hardware check still uses Andrej
+checkpoint with the same cache. In its [first PSP run](docs/step40.md) the
+first word took 23 seconds, then writing ran at 0.474 tokens per second.
+The text matched the desktop. The separate hardware check still uses Andrej
 Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 
 | Part | State |
@@ -31,7 +32,7 @@ Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 | Desktop runtime matches Python (G1) | Passed. [Reproduce the checks](docs/desktop-model.md) |
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
 | Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
-| [Story app](apps/manti-psp/README.md) | All five openings ran on the host with Mantı INT8. V0.4 awaits a PSP trial |
+| [Story app](apps/manti-psp/README.md) | V0.4 [ran on the PSP](docs/step40.md) with Mantı INT8 for one opening. All five ran on the host |
 | First Mantı model (G4) | Passed. [Training and evaluation](docs/step34.md), [desktop exports](docs/step35.md) and [physical results](docs/step36.md) |
 
 In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
