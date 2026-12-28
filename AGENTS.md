@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 37 native encoding next
+**Status:** G0–G4 passed / Step 38 KV cache next
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-28
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -201,6 +201,12 @@ INT8 and INT4 matched desktop IDs and text in all six trials. All
 491,520 prompt logit comparisons passed. Heap use after cleanup rose
 208 bytes once and stayed flat. See [Step 36](docs/step36.md) and the
 [physical record](benchmarks/results/2026-12-26_psp3006_step36.json).
+
+**2026-12-28 desktop Step 37 encoding:** Portable C matched all 33
+fixtures and 6,296,307 IDs across 21,281 validation stories. The MB01
+table is 23,544 bytes. The encoder cross-compiled for PSP. Physical input
+remains Step 42. See [Step 37](docs/step37.md) and the
+[desktop record](benchmarks/results/2026-12-28_step37_encoder.json).
 
 ## 3. Project phases and release boundaries
 

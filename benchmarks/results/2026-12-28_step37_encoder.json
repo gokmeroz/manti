@@ -1,0 +1,51 @@
+{
+  "step": 37,
+  "issue": 80,
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.2",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "optimization": "-O2",
+  "sanitized": false,
+  "source_sha256": {
+    "runtime/include/manti/encoder.h": "29b57cffcb2ec64a8370ece5b552896c0f319f49f55d81227e3d4c30e1110fe2",
+    "runtime/src/encoder.c": "eb457da20e9059bd6169238fbb0de8f31215e356d9e931dc52126ef27cbf1900",
+    "runtime/src/crc.h": "d9b7885fad8a372e400eed975e721523a80ac2cfdbcdcb5e92636aa4fbf2e77f",
+    "tools/export_merges.py": "3ef7bc876a55aa4fd982c8ba37a0c6c488b90d3317adac4ccadb4e32a87aab23",
+    "tests/check_encoder.py": "ff4479e1879b47d749e45b4a21bf04441d0ee34721e37e00b9d612a0c60c5bc2",
+    "tests/encoder_runner.c": "53368845d868fa1a11fa0f20919221155b876d022deb6bb9b44a824784bce028",
+    "training/tokenizer/bpe.py": "800a3ffa7f090aaef35a01e04fca7734cda3a5adf9574ec470aa742c168e2f54",
+    "tests/test_encoder.py": "6c2518e942479bcadb74a5c1c30b93de53e0006e0aad3924db33e0462413cd1d"
+  },
+  "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+  "validation_sha256": "2bed3487ac12708ca9d097450e781138c6255ce5bbc660ea93a218f0e78b95c1",
+  "table_sha256": "5f35acac99307f70f3618ded1b6d04eb178dfd7a65973f58f0af2d6ee12c3920",
+  "table_bytes": 23544,
+  "stories_matched": 21281,
+  "ids_matched": 6296307,
+  "stories_over_256_ids": 11542,
+  "load_ns": [
+    235000,
+    226000,
+    232000,
+    662000,
+    311000
+  ],
+  "median_load_ns": 235000,
+  "peak_rss_bytes": 1851392,
+  "longest_input_bytes": 3481,
+  "peak_scratch_bytes": 6962,
+  "date": "2026-12-28",
+  "base_commit": "905965aae6ef7067694c0accecf68803e12a0c28",
+  "fixtures_matched": 33,
+  "step35_prompts_matched": 3,
+  "peak_table_and_scratch_bytes": 30506,
+  "verification": {
+    "sanitized_validation_ids_matched": 6296307,
+    "host_tests": 206,
+    "sanitized_suite_tests": 206,
+    "skips_per_suite": 0,
+    "mantibench_helpers": "passed",
+    "psp_object": "compiled",
+    "physical_test": null
+  }
+}
