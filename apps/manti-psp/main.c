@@ -1,6 +1,6 @@
 /* PSP entry point: display, buttons, HOME and the lifetime of the model.
  * Screens live in app.c and the hardware check in bench.c. The application
- * reads three local files. It writes nothing and changes no clocks. */
+ * reads only local files. It writes nothing and changes no clocks. */
 #include <pspkernel.h>
 #include <pspctrl.h>
 #include <pspdisplay.h>
@@ -13,9 +13,10 @@
 
 PSP_MODULE_INFO("Manti", PSP_MODULE_USER, 0, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER);
-/* 2 MiB holds the 1,040,128 weight bytes, layer views, vocabulary and the
- * story workspace of about 392,000 bytes. The canvas is static, outside it. */
-PSP_HEAP_SIZE_KB(2048);
+/* Step 39 INT8 peaked at 18,847,912 bytes. Retain its 22 MiB heap for the
+ * weights, pieces, cache, story and libc. The canvas lives outside the heap. */
+PSP_HEAP_SIZE_KB(22528);
+static MantiApp app;
 
 /* The display needs rows of 512 pixels. The debug screen owns page 0 of
  * video memory, so the interface alternates between pages 1 and 2. */
@@ -82,36 +83,46 @@ static void present(const MantiApp *app)
 /* The story borrows the model, so release it first. */
 static void unload(MantiApp *app, MantiFiles *files)
 {
-    free(app->story);
+    manti_story_free(app->story);
     app->story = NULL;
     manti_files_free(files);
 }
 
-/* Load FP32, the faster of the two tested formats on this device. Show the
- * home screen on success or the cause of the failure. */
-static void load(MantiApp *app, MantiFiles *files)
+/* The PSP runs a single foreground load. Only repaint at read milestones. */
+static void progress(unsigned done, unsigned total)
 {
-    app->screen = SCREEN_LOADING;
-    present(app);
-    MantiRam ram = {0};
-    MantiTrial unused = {0};
+    app.load_percent = (unsigned)((uint64_t)done * 100 / total);
+    present(&app);
+}
+
+/* Include validation, pieces and cache construction in startup time. */
+static void load(MantiFiles *files)
+{
+    app.screen = SCREEN_LOADING;
+    app.load_percent = 0;
+    app.ram = (MantiRam){0};
+    present(&app);
+    uint64_t start = sceKernelGetSystemTimeWide();
     memset(files, 0, sizeof *files);
-    if (manti_files_load(files, &ram, &unused)) {
-        app->screen = SCREEN_PROBLEM;
-    } else if (!(app->story = manti_story_create(&files->model.decoder, files->vocab))) {
-        unload(app, files);
+    if (manti_story_load(files, &app.ram, progress)) {
+        app.screen = SCREEN_PROBLEM;
+    } else if (!(app.story = manti_story_create(&files->model.decoder, files->pieces))) {
+        unload(&app, files);
         files->problem = FILES_MEMORY;
-        app->screen = SCREEN_PROBLEM;
+        app.screen = SCREEN_PROBLEM;
     } else {
-        app->screen = SCREEN_HOME;
+        app.screen = SCREEN_HOME;
+        manti_ram_sample(&app.ram, NULL);
+        app.load_us = sceKernelGetSystemTimeWide() - start;
     }
     read_presses();  // Ignore presses made while loading.
 }
 
+/* HOME has its own callback. Measure only active intervals, through display
+ * of each new frame, so leaving a story paused never lowers its rate. */
 int main(void)
 {
     static MantiFiles files;
-    MantiApp app = {0};
     app.files = &files;
 
     SceUID thread = sceKernelCreateThread("MantiExit", exit_thread, 0x11, 4096,
@@ -123,10 +134,13 @@ int main(void)
     sceDisplaySetMode(PSP_DISPLAY_MODE_LCD, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     // HOME ends the process, so this loop has no exit of its own.
-    load(&app, &files);
+    load(&files);
     present(&app);
+    SceInt64 last_frame = 0;
     for (;;) {
-        MantiAction action = manti_app_update(&app, read_presses());
+        unsigned pressed = read_presses();
+        SceInt64 start = last_frame ? last_frame : sceKernelGetSystemTimeWide();
+        MantiAction action = manti_app_update(&app, pressed);
         if (action == APP_IDLE) {
             sceDisplayWaitVblankStart();
             continue;
@@ -137,10 +151,20 @@ int main(void)
             manti_bench_run();
         }
         if (action == APP_CHECK || action == APP_LOAD)
-            load(&app, &files);
+            load(&files);
         // Keep the screen on while a story is written without button presses.
-        if (app.screen == SCREEN_STORY && app.story->state == STORY_WRITING)
+        int writing = app.screen == SCREEN_STORY && app.story->state == STORY_WRITING;
+        if (writing)
             scePowerTick(PSP_POWER_TICK_ALL);
         present(&app);
+        if (last_frame || writing) {
+            SceInt64 now = sceKernelGetSystemTimeWide();
+            if (now > start)
+                manti_app_presented(&app, (uint64_t)(now - start));
+            manti_ram_sample(&app.ram, NULL);
+            app.cpu = scePowerGetCpuClockFrequencyInt();
+            app.bus = scePowerGetBusClockFrequencyInt();
+            last_frame = writing ? now : 0;
+        }
     }
 }

@@ -112,7 +112,7 @@ void manti_bench_run(void)
             if (i || profile)
                 pspDebugScreenClear();
             trials[i].profile = profile;
-            pspDebugScreenPrintf("Manti V0.3 | stories260K %s | Step 28 | trial %d/%d\n",
+            pspDebugScreenPrintf("Manti V0.4 | stories260K %s | Step 28 | trial %d/%d\n",
                                  manti_profile_name(profile), i + 1, TRIALS);
             if (run_trial(trials, i)) {
                 pspDebugScreenPrintf("Trial failed. No timing summary.\n");

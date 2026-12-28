@@ -88,6 +88,23 @@ class PSPFilesTest(unittest.TestCase):
             self.assertIn('Loaded 6227 bytes', result.stdout)
         return result.stdout
 
+    def test_story_rejects_old_assets(self):
+        """The original deployment cannot silently substitute for Mantı."""
+        self.check_load('story', 'Problem 2 manti-int8.manti')
+
+    def test_story_assets(self):
+        """Exercise short reads, progress and MP01 failure after model allocation."""
+        folder = ROOT / 'models/manti-v0.1'
+        self.model = folder / 'manti-int8.manti'
+        table = folder / 'manti.pieces'
+        if not self.model.exists() or not table.exists():
+            self.skipTest('Prepare the optional files in docs/step35.md')
+        result = subprocess.run([self.runner, self.model, table, 'story'], capture_output=True)
+        self.assertEqual((result.returncode, result.stderr), (0, b''), result.stdout)
+        self.check_load('story', 'Problem 2 manti.pieces')
+        self.vocab.write_bytes(bytes(25408))
+        self.check_load('story', 'Problem 4 manti.pieces')
+
     def test_reference_source(self):
         """The compiled comparison table must reproduce the pinned desktop file."""
         generated = subprocess.check_output([sys.executable, '-B', ROOT / 'tools/psp_reference.py'])

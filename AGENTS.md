@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 40 story app migration next
+**Status:** G0–G4 passed / Step 40 story app awaiting hardware verification
 
 **Last updated:** 2026-12-28
 
@@ -238,7 +238,7 @@ the [physical record](benchmarks/results/2026-12-28_psp3006_step39.json).
 
 Versions after text are roadmap candidates, not parallel development commitments. The order of speech and pixel generation can be revisited with owner approval. A text release is valuable without any future modality.
 
-The PSP menu title `Manti V0.3` is a label chosen by the owner for the application. It does not mean that phases v0.1 or v0.2 are complete. Use the gates to describe progress.
+The PSP menu title `Manti V0.4` is a label chosen by the owner for the application. It does not mean that phases v0.1 or v0.2 are complete. Use the gates to describe progress.
 
 ## 4. Repository layout (proposed)
 
@@ -586,7 +586,7 @@ The PSP application is a story app for ordinary users. Development output belong
 **What the user sees**
 
 - Write short, plain sentences. Keep token IDs, logits, byte counts and step numbers out of the home and story screens.
-- Every screen lists its available buttons in the footer. X confirms or continues. O stops or goes back. Triangle opens the hardware check. HOME always quits, even during generation.
+- Every screen lists its available buttons in the footer. X confirms or continues. O stops or goes back. Triangle opens the hardware check from the home screen and Story stats from a paused or finished story. HOME always quits, even during generation.
 - Show progress for anything slow. Display text as it is generated, and let the user stop it.
 - An error names the problem, the file involved and what to do next. Keep the raw code in small text for bug reports.
 - Never show simulated output. Name the external test model on screen until Mantı's own checkpoint replaces it.
@@ -609,12 +609,12 @@ The PSP application is a story app for ordinary users. Development output belong
 OUT=$(mktemp -d)
 cc -std=c99 -O2 -Iruntime/include -Iapps/manti-psp tests/psp_ui_runner.c \
   apps/manti-psp/{app,canvas,story}.c runtime/src/*.c runtime/kernels/scalar/*.c -lm -o "$OUT/ui"
-"$OUT/ui" models/stories260K/stories260K.manti models/stories260K/tok512.bin sxws1s "$OUT"
+"$OUT/ui" models/manti-v0.1/manti-int8.manti models/manti-v0.1/manti.pieces sxws1s "$OUT"
 for f in "$OUT"/*.ppm; do sips -s format png "$f" --out "${f%.ppm}.png"; done
 ```
 
 - Host images do not show device colors, speed or button response. Ask the owner to try the build on the PSP before committing an interface change.
-- Copy a trial build only when the owner asks. Put it in its own folder under `ms0:/PSP/GAME/`, currently `MantiTestUI`, so the last verified app stays installed. The app reads its models from `ms0:/PSP/GAME/Manti/` wherever its own folder is, so keep that folder. Compare SHA-256 hashes after copying and eject the card.
+- Copy a trial build only when the owner asks. Put it in its own folder under `ms0:/PSP/GAME/`, currently `MantiTestUI`, so the last verified app stays installed. V0.4 reads Mantı INT8 and MP01 from `MantiTestUI`. Keep the original `ms0:/PSP/GAME/Manti/` assets for the separate hardware check. Compare SHA-256 hashes after copying and eject the card.
 - The menu title is set in `apps/manti-psp/Makefile` and also appears in `bench.c`, the application README and `tests/test_psp_package.py`. Change all four together.
 
 ### Required code comments

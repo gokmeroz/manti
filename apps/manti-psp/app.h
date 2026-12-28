@@ -13,11 +13,17 @@ enum {
 };
 
 typedef enum {
-    SCREEN_LOADING, SCREEN_HOME, SCREEN_STORY, SCREEN_CHECK, SCREEN_PROBLEM
+    SCREEN_LOADING, SCREEN_HOME, SCREEN_STORY, SCREEN_CHECK, SCREEN_PROBLEM, SCREEN_STATS
 } MantiScreen;
 
 /* What main.c must do after an update. LOAD and CHECK need the platform. */
 typedef enum { APP_IDLE, APP_REDRAW, APP_LOAD, APP_CHECK } MantiAction;
+
+/* Times are microseconds of active writing. Zero denotes an absent reading. */
+typedef struct {
+    uint64_t active_us, first_word_us, first_token_us, last_token_us;
+    unsigned tokens;
+} StoryTimes;
 
 /* Zero-initialize. Story is borrowed and must be set on the home and story
  * screens. Files is read on the problem screen only. */
@@ -27,11 +33,19 @@ typedef struct {
     size_t scroll;         // Lines above the end of the story.
     MantiStory *story;
     const MantiFiles *files;
+    unsigned load_percent;
+    uint64_t load_us;
+    int cpu, bus;
+    MantiRam ram;
+    StoryTimes times;
 } MantiApp;
 
-/* Apply one set of presses. While a story is being written, also generate
- * its next token, so this call can take seconds late in a story. */
+/* Apply one set of presses. While a story is being written, also process
+ * one ID, so this call can take about two seconds at any story length. */
 MantiAction manti_app_update(MantiApp *app, unsigned pressed);
+
+/* Record the interval through the frame swap, excluding time spent paused. */
+void manti_app_presented(MantiApp *app, uint64_t elapsed_us);
 
 /* Paint the complete current screen. */
 void manti_app_draw(const MantiApp *app, MantiCanvas *canvas);

@@ -1,4 +1,4 @@
-/* Convert a complete stories260K token sequence to a UTF-8 byte span. */
+/* Validate UTF-8 spans and decode stories260K tokens. */
 #ifndef MANTI_DETOKENIZE_H
 #define MANTI_DETOKENIZE_H
 
@@ -10,6 +10,9 @@ typedef enum {
     MANTI_TEXT_UTF8 = 2,
     MANTI_TEXT_SPACE = 3
 } MantiTextStatus;
+
+/* Return one for a complete sequence of Unicode scalar values. */
+int manti_utf8_valid(const unsigned char *text, size_t bytes);
 
 /* Optional initial BOS strips one space from the following ordinary piece.
  * Stop at the first EOS. Preserve <unk> and literal fallback bytes, even NUL.

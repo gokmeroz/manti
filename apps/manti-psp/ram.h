@@ -26,7 +26,7 @@ typedef struct {
     int sampled;  // Zero free bytes is a valid observation.
 } MantiRam;
 
-/* Print one row of byte counts and update the peak. Return current heap use. */
+/* Print a row if stage is non-NULL and update the peak. Return current heap use. */
 size_t manti_ram_sample(MantiRam *ram, const char *stage);
 
 #endif

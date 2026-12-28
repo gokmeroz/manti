@@ -82,6 +82,11 @@ SceUID sceIoOpen(const char *path, int flags, int mode)
         expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int8.manti";
     if (quant == 2)
         expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int4.manti";
+    if (!strcmp(fault, "story")) {
+        expected[0] = "ms0:/PSP/GAME/MantiTestUI/manti-int8.manti";
+        expected[1] = "ms0:/PSP/GAME/MantiTestUI/manti.pieces";
+        assert(opened < 2);
+    }
     assert(!file && opened < 6 * TRIALS && !strcmp(path, expected[opened % 2]));
     assert(flags == PSP_O_RDONLY && !mode);
     if (opened == 1 && !strcmp(fault, "open"))
@@ -199,6 +204,14 @@ static void check_buffers(MantiFiles *pair, MantiRam *ram)
     assert(ram->peak_used == 700);
 }
 
+/* A progress repaint must advance and refer only to the model. */
+static unsigned progress_bytes;
+static void story_progress(unsigned done, unsigned total)
+{
+    assert(total == 16684608 && progress_bytes < done && done <= total);
+    progress_bytes = done;
+}
+
 /* Exit 2 for an expected rejection. A crash or assertion is a test failure. */
 int main(int argc, char **argv)
 {
@@ -246,6 +259,19 @@ int main(int argc, char **argv)
     MantiTrial trial = {0};
     MantiFiles pair = {0};
     MantiRam ram = {0};
+    if (!strcmp(fault, "story")) {
+        int result = manti_story_load(&pair, &ram, story_progress);
+        assert(!file && opened == closed && pair.name);
+        if (!result) {
+            assert(opened == 2 && pair.pieces && !pair.vocab && ram.sampled);
+            assert(progress_bytes == 16684608 && pair.model.decoder.profile == MANTI_INT8);
+            manti_files_free(&pair);
+        } else {
+            printf("Problem %d %s\n", (int)pair.problem, pair.name);
+        }
+        assert(!pair.pieces && !pair.model.weights && !pair.model.layers);
+        return result ? 2 : 0;
+    }
     int result = manti_files_load(&pair, &ram, &trial);
     assert(!file && opened == closed);
     if (!result) {

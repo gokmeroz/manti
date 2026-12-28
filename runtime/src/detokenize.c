@@ -32,6 +32,16 @@ static int accept_byte(Utf8 *state, unsigned byte)
     return 1;
 }
 
+/* MP01 may split one UTF-8 character across several generated tokens. */
+int manti_utf8_valid(const unsigned char *text, size_t bytes)
+{
+    Utf8 state = {0};
+    for (size_t i = 0; i < bytes; ++i)
+        if (!accept_byte(&state, text[i]))
+            return 0;
+    return !state.remaining;
+}
+
 /* First validate and measure, then replay the same immutable pieces to
  * copy them. A late invalid token cannot publish a partial character. */
 MantiTextStatus manti_detokenize(const MantiVocab *vocab, const uint32_t *ids,
