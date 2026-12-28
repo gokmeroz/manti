@@ -1,0 +1,718 @@
+{
+  "step": 38,
+  "issue": 81,
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.6.3.2)",
+  "flags": "-O2 -std=c99 -ffp-contract=off",
+  "sanitized": false,
+  "tolerance": "1e-5 * (1 + abs(full))",
+  "source_sha256": {
+    "runtime/include/manti/decoder.h": "b9273e5a66b8017012ea6239e21864c910f7bd1e0e3bfebac67461240ea8a04a",
+    "runtime/src/decoder.c": "e113cce43dd941231405a81289efd7311047d90460611f7923dec528991c76fb",
+    "runtime/src/attention_row.h": "1ca4f11ca1ae0ab26a0eb60431a123b79733bfdc3188e662b9e522d708e9cb54",
+    "runtime/kernels/scalar/attention.c": "00235aafbe852de8d9b55c59d9a9b3f808c387bc8147de254221fdf2166b95b4",
+    "tests/cache_runner.c": "057706c970974b6899c2de29a305d05585dc7afd87c698774d17bd55e41f6924",
+    "tests/check_cache.py": "49b6945e15a44f490df3d7d48a12fe12b74c0f57c3fc686265fe0fb71fabc697",
+    "tests/test_cache.py": "b6956df7ce249b80b185fda548b67a17e99a2a89847fc1f37d92002ab78a1f16"
+  },
+  "profiles": {
+    "manti-fp32": {
+      "model_sha256": "d77c0bdc4224d35250e62323071eb94f3d3cdec628e015c454cf9b6ac68de716",
+      "vocab_sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40",
+      "kv_bytes": 2097152,
+      "prompts": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "logits": 32768,
+          "max_error": 0,
+          "ids": [
+            0,
+            2033,
+            1681,
+            260,
+            640,
+            301,
+            260,
+            561,
+            943
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206120736d616c6c2076696c6c616765"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "logits": 45056,
+          "max_error": 0,
+          "ids": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569,
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e"
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "logits": 40960,
+          "max_error": 0,
+          "ids": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247,
+            13,
+            260,
+            474,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c2061206769726c206e616d6564"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            11378000,
+            11362000,
+            11314000
+          ],
+          "full_ns": [
+            363091000,
+            379692000,
+            363012000
+          ],
+          "median_cached_ns": 11362000,
+          "median_full_ns": 363091000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            12145000,
+            11556000,
+            11931000
+          ],
+          "full_ns": [
+            1508529000,
+            1464269000,
+            1466707000
+          ],
+          "median_cached_ns": 11931000,
+          "median_full_ns": 1466707000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            12895000,
+            12100000,
+            11923000
+          ],
+          "full_ns": [
+            3083055000,
+            3022604000,
+            2977923000
+          ],
+          "median_cached_ns": 12100000,
+          "median_full_ns": 3022604000,
+          "max_error": 0
+        }
+      ]
+    },
+    "manti-int8": {
+      "model_sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b",
+      "vocab_sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40",
+      "kv_bytes": 2097152,
+      "prompts": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "logits": 32768,
+          "max_error": 0,
+          "ids": [
+            0,
+            2033,
+            1681,
+            260,
+            640,
+            301,
+            260,
+            561,
+            943
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206120736d616c6c2076696c6c616765"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "logits": 45056,
+          "max_error": 0,
+          "ids": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569,
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e"
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "logits": 40960,
+          "max_error": 0,
+          "ids": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247,
+            13,
+            260,
+            474,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c2061206769726c206e616d6564"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            12141000,
+            12670000,
+            12200000
+          ],
+          "full_ns": [
+            389079000,
+            390398000,
+            389609000
+          ],
+          "median_cached_ns": 12200000,
+          "median_full_ns": 389609000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            12631000,
+            12768000,
+            13139000
+          ],
+          "full_ns": [
+            1800364000,
+            1641732000,
+            1677838000
+          ],
+          "median_cached_ns": 12768000,
+          "median_full_ns": 1677838000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            13118000,
+            13599000,
+            13464000
+          ],
+          "full_ns": [
+            3363552000,
+            3474438000,
+            3507609000
+          ],
+          "median_cached_ns": 13464000,
+          "median_full_ns": 3474438000,
+          "max_error": 0
+        }
+      ]
+    },
+    "manti-int4": {
+      "model_sha256": "2fdc1d1f34132fb949826646c3203cc68d55dc58808b75d8d13044b50fffb1ab",
+      "vocab_sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40",
+      "kv_bytes": 2097152,
+      "prompts": [
+        {
+          "prompt": [
+            0,
+            2033,
+            1681,
+            260,
+            640
+          ],
+          "logits": 32768,
+          "max_error": 0,
+          "ids": [
+            0,
+            2033,
+            1681,
+            260,
+            640,
+            301,
+            522,
+            13,
+            260
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65206f66206c696768742c2061"
+        },
+        {
+          "prompt": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569
+          ],
+          "logits": 45056,
+          "max_error": 0,
+          "ids": [
+            0,
+            286,
+            859,
+            1102,
+            536,
+            748,
+            282,
+            569,
+            260,
+            561,
+            943,
+            15
+          ],
+          "text_hex": "546865206c6974746c652062697264206c6f6f6b656420646f776e20616e6420736177206120736d616c6c2076696c6c6167652e"
+        },
+        {
+          "prompt": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247
+          ],
+          "logits": 40960,
+          "max_error": 0,
+          "ids": [
+            0,
+            2578,
+            910,
+            263,
+            1199,
+            15,
+            1247,
+            13,
+            260,
+            509,
+            600
+          ],
+          "text_hex": "4c696c79206f70656e65642074686520626f782e20496e736964652c206120626f79206e616d6564"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            16467000,
+            16617000,
+            16229000
+          ],
+          "full_ns": [
+            529285000,
+            543011000,
+            534577000
+          ],
+          "median_cached_ns": 16467000,
+          "median_full_ns": 534577000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            17100000,
+            17246000,
+            17624000
+          ],
+          "full_ns": [
+            2163788000,
+            2118975000,
+            2116265000
+          ],
+          "median_cached_ns": 17246000,
+          "median_full_ns": 2118975000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            16516000,
+            16629000,
+            16447000
+          ],
+          "full_ns": [
+            4254269000,
+            4237184000,
+            4229802000
+          ],
+          "median_cached_ns": 16516000,
+          "median_full_ns": 4237184000,
+          "max_error": 0
+        }
+      ]
+    },
+    "stories260K-fp32": {
+      "model_sha256": "b56d72da972f74fe49204a4530dac43fea8491f383797f5c3b943117c5e7be6a",
+      "vocab_sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+      "kv_bytes": 655360,
+      "prompts": [
+        {
+          "prompt": [
+            1
+          ],
+          "logits": 2048,
+          "max_error": 0,
+          "ids": [
+            1,
+            403,
+            407,
+            261,
+            378
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65"
+        },
+        {
+          "prompt": [
+            1,
+            4,
+            7
+          ],
+          "logits": 3072,
+          "max_error": 0,
+          "ids": [
+            1,
+            4,
+            7,
+            419,
+            432,
+            383,
+            286
+          ],
+          "text_hex": "0104732c20746865726520776173"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            124000,
+            119000,
+            119000
+          ],
+          "full_ns": [
+            3582000,
+            3468000,
+            3756000
+          ],
+          "median_cached_ns": 119000,
+          "median_full_ns": 3582000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            212000,
+            205000,
+            206000
+          ],
+          "full_ns": [
+            18970000,
+            18452000,
+            18849000
+          ],
+          "median_cached_ns": 206000,
+          "median_full_ns": 18849000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            297000,
+            295000,
+            298000
+          ],
+          "full_ns": [
+            49739000,
+            49115000,
+            49414000
+          ],
+          "median_cached_ns": 297000,
+          "median_full_ns": 49414000,
+          "max_error": 0
+        }
+      ]
+    },
+    "stories260K-int8": {
+      "model_sha256": "0009f78e72b1befefa4f70f56e0ee8ee78642ec7526ef9fd300e5843f664c101",
+      "vocab_sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+      "kv_bytes": 655360,
+      "prompts": [
+        {
+          "prompt": [
+            1
+          ],
+          "logits": 2048,
+          "max_error": 0,
+          "ids": [
+            1,
+            403,
+            407,
+            261,
+            378
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65"
+        },
+        {
+          "prompt": [
+            1,
+            4,
+            7
+          ],
+          "logits": 3072,
+          "max_error": 0,
+          "ids": [
+            1,
+            4,
+            7,
+            419,
+            432,
+            383,
+            286
+          ],
+          "text_hex": "0104732c20746865726520776173"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            139000,
+            140000,
+            140000
+          ],
+          "full_ns": [
+            4214000,
+            4127000,
+            4158000
+          ],
+          "median_cached_ns": 140000,
+          "median_full_ns": 4158000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            233000,
+            222000,
+            219000
+          ],
+          "full_ns": [
+            21140000,
+            21766000,
+            21075000
+          ],
+          "median_cached_ns": 222000,
+          "median_full_ns": 21140000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            311000,
+            312000,
+            313000
+          ],
+          "full_ns": [
+            55393000,
+            55529000,
+            54432000
+          ],
+          "median_cached_ns": 312000,
+          "median_full_ns": 55393000,
+          "max_error": 0
+        }
+      ]
+    },
+    "stories260K-int4": {
+      "model_sha256": "3cf6c12c42324f27c3bb1c56827d72d8a4ce4409235031711daffdecd5c54c73",
+      "vocab_sha256": "037cb335abb25d1fa9e8ecae30ed2a3a8ace9302862ebcdc05d51a6bbb10c312",
+      "kv_bytes": 655360,
+      "prompts": [
+        {
+          "prompt": [
+            1
+          ],
+          "logits": 2048,
+          "max_error": 0,
+          "ids": [
+            1,
+            403,
+            407,
+            261,
+            378
+          ],
+          "text_hex": "4f6e63652075706f6e20612074696d65"
+        },
+        {
+          "prompt": [
+            1,
+            4,
+            7
+          ],
+          "logits": 3072,
+          "max_error": 0,
+          "ids": [
+            1,
+            4,
+            7,
+            419,
+            432,
+            383,
+            286
+          ],
+          "text_hex": "0104732c20746865726520776173"
+        }
+      ],
+      "timings": [
+        {
+          "tokens": 32,
+          "cached_ns": [
+            248000,
+            245000,
+            247000
+          ],
+          "full_ns": [
+            7421000,
+            7479000,
+            7585000
+          ],
+          "median_cached_ns": 247000,
+          "median_full_ns": 7479000,
+          "max_error": 0
+        },
+        {
+          "tokens": 128,
+          "cached_ns": [
+            329000,
+            333000,
+            325000
+          ],
+          "full_ns": [
+            34856000,
+            35479000,
+            35063000
+          ],
+          "median_cached_ns": 329000,
+          "median_full_ns": 35063000,
+          "max_error": 0
+        },
+        {
+          "tokens": 256,
+          "cached_ns": [
+            418000,
+            432000,
+            425000
+          ],
+          "full_ns": [
+            82613000,
+            82331000,
+            82529000
+          ],
+          "median_cached_ns": 425000,
+          "median_full_ns": 82529000,
+          "max_error": 0
+        }
+      ]
+    }
+  },
+  "date": "2026-12-28",
+  "base_commit": "17a7fef37ecee4c75cf4ca4017d55c5ba53d4760",
+  "fixed_run_logits": 371712,
+  "fixed_runs": 15,
+  "timing_method": "Monotonic wall time for final cache step after N-1 positions, then full N-position forward. Three trials per length. Other checks overlapped.",
+  "verification": {
+    "sanitized_fixed_runs_matched": 15,
+    "host_tests": 209,
+    "sanitized_suite_tests": 209,
+    "skips_per_suite": 0,
+    "mantibench_helpers": "passed",
+    "physical_cache_test": null,
+    "isolated_cross_build_sha256": {
+      "manti-psp": "dd9dde1e58ce287ed05763301e6089f7afe9a66395613d3ce18b88913489c4af",
+      "manti-check": "448a93a010906be3c06d8b98baf86794cc2d44e6dd893ab8be6fe8bf9e83e236"
+    }
+  }
+}
