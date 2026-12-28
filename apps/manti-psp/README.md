@@ -1,42 +1,45 @@
 # Mantı for PSP
 
-Mantı writes short stories offline. The current story model is the external
-stories260K test model, not Mantı's own checkpoint.
+**Manti V0.4** writes stories offline with the first Mantı checkpoint
+(16.52M parameters, INT8). This is the application label. The weights are
+still local. See the [Step 40 trial](../../docs/step40.md) for verification.
 
 ## Use the application
 
-1. **Choose an opening** with up and down, then press X.
-2. **Read along** while the story is written. Press O to stop.
-3. When it pauses, press X to keep going or O to start a new story.
+1. Choose one of five openings with Up and Down. Press X to start.
+2. Watch the bar while Mantı reads the opening. Then the bar tracks story
+   length. The opening stays gold and the generated words appear in cream.
+3. Press O to pause during reading or writing. The current calculation
+   finishes first. Press X to continue or O to choose a new story.
+4. When paused or finished, press Triangle for **Story stats**. Press O
+   to return. Use Up and Down to scroll long stories. X at the end returns
+   to the menu.
 
-HOME quits at any time. Triangle on the first screen opens the hardware
-check described below. If a file is missing or damaged, the screen names it
-and says where to copy it.
+HOME quits at any time. Triangle **on the home screen** opens the separate
+stories260K hardware check. A missing or damaged story file shows its
+name and destination. Press X to retry after correcting the problem.
 
-Limits of this version:
+Greedy selection always gives the same continuation. All five reviewed
+stories repeat phrases or lose track of characters. Typed openings and
+sampling are unavailable. The app pauses at sentence boundaries after
+30 new tokens and finishes at a sentence boundary from position 100,
+at end of text, or at 128 tokens including the opening. The cache holds
+up to 256 positions. It survives pauses and resets for each new story.
 
-- Each opening always gives the same story. The runtime always selects the
-  most likely token and has no random sampling yet.
-- You cannot type your own opening. The runtime has no text encoder yet.
-- Writing slows down as the story grows, because each new token recomputes
-  the whole story. Expect about 22 ms per token of existing text at 222 MHz,
-  estimated from the [Step 21 timings](../../benchmarks/results/2026-12-20_psp3006_step21.json).
-  Stories end after 100 to 128 tokens for this reason.
-
-The owner ran this interface on the physical PSP-3006 on 2026-12-23 and
-reported that it works. That build had a different menu title. No timings,
-photos or hardware check results were recorded for it.
+The physical test on 2026-12-23 used the earlier stories260K interface.
+The [Step 39 measurements](../../docs/step39.md) came from a separate
+Mantı diagnostic. Neither measures V0.4 story speed.
 
 ## Source layout
 
 | File | Purpose |
 | --- | --- |
-| `main.c` | Display, buttons, HOME, model loading. The only new PSP-specific file |
+| `main.c` | Display, buttons, HOME, loading and clock readings |
 | `app.c` | Screens and what each button does |
 | `story.c` | Generates one token at a time and decides where to pause |
 | `canvas.c` | Text, icons and shapes drawn in memory |
 | `bench.c` | Step 28 hardware check with the Step 26 timing boundaries |
-| `files.c` | Reads the model and vocabulary and reports the cause of a failure |
+| `files.c` | Reads each mode’s own model and tokenizer files and reports errors |
 
 `tests/test_psp_ui.py` runs the real screens and story code on the host. To
 save screens as images, build its runner and pass a script. The letters are
@@ -67,7 +70,9 @@ for the desktop quality results and physical evidence checklist.
 
 The Step 26 record used an application that started directly in this check.
 Compare new readings of partition memory with care. The interface adds a
-522,240-byte canvas and an exit thread outside the C heap.
+522,240-byte canvas and an exit thread outside the C heap. V0.4
+reserves 22 MiB for the heap, up from 2 MiB. Compare the same prompt,
+profile and clock readings when looking at timings.
 
 ## Build and check the package
 
@@ -119,7 +124,14 @@ connection.
 
 ## Check the local files
 
-Prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
+For story mode use the [Step 35 exports](../../docs/step35.md).
+Compare hashes with the [V0.4 build record](../../benchmarks/results/2026-12-28_step40_build.json).
+
+```sh
+shasum -a 256 apps/manti-psp/{EBOOT.PBP,FONT-LICENSE.txt} models/manti-v0.1/{manti-int8.manti,manti.pieces}
+```
+
+For the hardware check, prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
 following commands from the repository root. Compare the hashes with the
 [Step 28 build record](../../benchmarks/results/2026-12-24_step28_build.json) before transfer. The inspection command needs the original
 model and manifest on the host.
@@ -142,12 +154,15 @@ These tests cannot measure PSP performance.
 
 ## Expected operation on the PSP
 
-Preserve the existing Step 26 executable in Manti. The trial app reads
-all four inputs from Manti even when launched from MantiTestUI.
+Keep the existing Manti folder intact for the hardware check. The trial
+app uses only the first folder below for story mode.
 
 ```text
 ms0:/PSP/GAME/MantiTestUI/
     EBOOT.PBP
+    FONT-LICENSE.txt
+    manti-int8.manti
+    manti.pieces
 ms0:/PSP/GAME/Manti/
     stories260K.manti
     stories260K-int8.manti
@@ -155,14 +170,15 @@ ms0:/PSP/GAME/Manti/
     tok512.bin
 ```
 
-Before an owner-requested transfer, verify the volume and back up the
-existing MantiTestUI executable on the Mac. Verify the existing FP32, INT8
-and vocabulary hashes against the Step 28 build record. Add the INT4 file
-and install the new trial executable only in the paths above. Stop on
-unexpected contents. Verify all five destination hashes and eject safely.
-Leave firmware and clocks unchanged.
+Before an owner-requested transfer, verify the volume and back up any
+existing MantiTestUI files on the Mac. Verify the four hardware check
+assets against Step 28. Copy only the four trial files to MantiTestUI,
+compare their SHA-256 hashes, sync and eject safely. Keep firmware and
+clock settings unchanged.
 
-The menu title is `Manti V0.3`. The startup check expects token ID 1 for
+### What to expect after confirming the hardware check
+
+The startup check expects token ID 1 for
 scores `[-2, 3, 3, 0]`. If the check passes, the application opens each file
 for reading. It shows the path before each attempt. Expect these results
 for the verified files. Memory rows are omitted from this example.
@@ -290,7 +306,7 @@ not write files or change clocks.
 
 Each value is in bytes. The first two columns come from `mallinfo()`.
 They show the space in use and the unused space in the current allocator
-arena. The configured 2 MiB heap can include additional space outside
+arena. The configured 22 MiB heap can include additional space outside
 that arena. The free space need not be contiguous.
 
 The last two columns show the total free user partition memory and its

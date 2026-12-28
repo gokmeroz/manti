@@ -48,7 +48,8 @@ size_t manti_ram_sample(MantiRam *ram, const char *stage)
     if (heap.uordblks > ram->peak_used)
         ram->peak_used = heap.uordblks;
 
-    pspDebugScreenPrintf("%-8s %9u %9u %10u %10u\n", stage,
+    if (stage)
+        pspDebugScreenPrintf("%-8s %9u %9u %10u %10u\n", stage,
                          (unsigned)heap.uordblks, (unsigned)heap.fordblks,
                          available, largest);
     return heap.uordblks;

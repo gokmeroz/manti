@@ -1,9 +1,10 @@
-/* Own the two local assets for the PSP application. */
+/* Own either Mantı story assets or the legacy hardware check pair. */
 #ifndef MANTI_PSP_FILES_H
 #define MANTI_PSP_FILES_H
 
 #include "timing.h"
 #include "manti/model.h"
+#include "manti/pieces.h"
 #include "manti/vocab.h"
 
 /* The reason for a failed load, for the message on the problem screen. */
@@ -16,6 +17,7 @@ typedef enum {
 typedef struct {
     MantiModel model;
     MantiVocab *vocab;
+    MantiPieces *pieces;
     MantiFileProblem problem;
     const char *name;
     int code;
@@ -24,6 +26,10 @@ typedef struct {
 /* Pass an empty owner and writable memory and timing records. Return zero
  * after both files close. On error, discard timings and release partial loads. */
 int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial);
+
+/* Report model read progress in bytes. The final callback precedes validation. */
+typedef void (*MantiProgress)(unsigned done, unsigned total);
+int manti_story_load(MantiFiles *files, MantiRam *ram, MantiProgress progress);
 
 /* Release both owners after the last use of their borrowed views. */
 void manti_files_free(MantiFiles *files);

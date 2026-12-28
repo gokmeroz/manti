@@ -10,7 +10,7 @@ Models are trained on a desktop or GPU. The trained file is then copied to the d
 
 [![Mantı home screen with five story openings](brag-output-2026-12-24-043501/brag.jpg)](brag-output-2026-12-24-043501/brag.mp4)
 
-[Watch the 25-second demo](brag-output-2026-12-24-043501/brag.mp4). The screens and story text come from the app code running on a Mac.
+[Watch the earlier 25-second stories260K demo](brag-output-2026-12-24-043501/brag.mp4). The screens and story text come from the app code running on a Mac.
 The writing is sped up and the handheld is a drawing, not footage of a real PSP.
 
 ## Status
@@ -20,8 +20,10 @@ In the [KV cache diagnostic](docs/step39.md), INT8 and INT4 matched desktop
 results on three fixed prompts. The first token took 10–23 seconds after loading.
 The next three tokens averaged about 2.06 seconds each with INT8 and 2.93
 seconds each with INT4. Both formats reached the 256-position context limit.
-The [story app](apps/manti-psp/README.md) still uses Andrej Karpathy’s
-[stories260K](https://huggingface.co/karpathy/tinyllamas).
+The [V0.4 story app](apps/manti-psp/README.md) now runs the Mantı INT8
+checkpoint with the same cache. The [Step 40 trial](docs/step40.md) awaits
+physical verification. The separate hardware check still uses Andrej
+Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 
 | Part | State |
 | --- | --- |
@@ -29,11 +31,12 @@ The [story app](apps/manti-psp/README.md) still uses Andrej Karpathy’s
 | Desktop runtime matches Python (G1) | Passed. [Reproduce the checks](docs/desktop-model.md) |
 | Offline text generation (G2) | [Passed on the PSP](benchmarks/results/2026-12-20_psp3006_step22.json) |
 | Quantization (G3) | [Passed on the PSP](benchmarks/results/2026-12-25_psp3006_step28.json) for FP32, INT8 and INT4 |
-| [Story app](apps/manti-psp/README.md) | The first version ran on the PSP on 2026-12-23. The current openings have not been confirmed on the PSP |
+| [Story app](apps/manti-psp/README.md) | All five openings ran on the host with Mantı INT8. V0.4 awaits a PSP trial |
 | First Mantı model (G4) | Passed. [Training and evaluation](docs/step34.md), [desktop exports](docs/step35.md) and [physical results](docs/step36.md) |
 
 In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
-Each opening always gives the same story, and writing slows down as the story grows.
+Each opening gives the same story. This early checkpoint often repeats phrases and changes characters.
+Press Triangle during a pause to see how long the first word took and how fast the PSP is writing.
 
 ### stories260K on a physical PSP-3006
 
@@ -136,7 +139,7 @@ python3 -B -m unittest discover -s tests
 
 ## Build the PSP story app
 
-You need Docker. Apple Silicon works through amd64 emulation. Run from the repository root:
+You need Docker. Running the app also requires the unpublished [INT8 export and MP01 pieces](docs/step35.md). Apple Silicon works through amd64 emulation. Run from the repository root:
 
 ```bash
 IMG=pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945

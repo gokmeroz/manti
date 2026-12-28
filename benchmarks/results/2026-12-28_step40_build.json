@@ -1,0 +1,194 @@
+{
+  "step": 40,
+  "issue": 83,
+  "date": "2026-12-28",
+  "base_commit": "9e72d93",
+  "source_state": "Uncommitted working tree on top of base_commit",
+  "source_sha256": {
+    "apps/manti-psp/Makefile": "f1559f2d5e4dec0e1600beae6c5ebe9884fcb1e2f17357701261fd8435c09070",
+    "apps/manti-psp/README.md": "93b4e9c0b29f20b13bc6e4e81ea0df476e9cc1d34b4a1af72d944830816076dd",
+    "apps/manti-psp/app.c": "64fed0674b9d93c1554c0fb0ce678666a2b5b515dc2f9b013c493f85a1e90c46",
+    "apps/manti-psp/app.h": "ec52c942dd02ad3651a39f3bead754e7e0d755c9312947f6cca4f8a9f793cac0",
+    "apps/manti-psp/bench.c": "c2216beca2f56c9cb6e241d7bda1df1955da73a4f6197d9ca5cd415a8d1c07f3",
+    "apps/manti-psp/files.c": "d343715878efef046c52ed32e9bcbcbff023e57b18386db2568cbe6889268be0",
+    "apps/manti-psp/files.h": "5f7feb89aed54b13184555a12209abb49c805f2033f0108955bba5c9ea793b40",
+    "apps/manti-psp/main.c": "c5b3467c69807b47b44a7a5638bcfd8f9d6b40a7b3ee05dd9150a5a797f7e030",
+    "apps/manti-psp/ram.c": "796be0c0c0af20e06c83595100b9670cd4d8d40983cbffd8918f64d7635732e8",
+    "apps/manti-psp/ram.h": "74268e8bbcad79a8d3dff41e5b34e19cc4677384559b979b9d73a8981bc7ba0f",
+    "apps/manti-psp/starters.inc": "0e3e64ca184a23d1d38611b60c387d05feeb98d42773c32168aa1ebd7852c391",
+    "apps/manti-psp/story.c": "ddcd3ef3746ff8f612ec83196a6b44f0282fe694ddee07748c193fb5ef354d48",
+    "apps/manti-psp/story.h": "3c58ab32feda5d3e1a2ffdb9f0145d53c0493307ccc3878be688b080cde0bd09",
+    "runtime/include/manti/detokenize.h": "7f0f7a20b795071304ff2e64b73f2343d9cd7a551734f5b8ef9884ae0f76f906",
+    "runtime/src/detokenize.c": "7984eb2db87cf632409fb5cfb052d9614792569f36766784874e333ac3c0f22f",
+    "tests/psp_files_runner.c": "cc538074fdf221b645a7747c644c74e7c0fd562068cc5d864664c2121c67bbc5",
+    "tests/psp_ui_runner.c": "38de463e26285cda338701cebf98820866d7b14683f557d7217f47e0f7a2de91",
+    "tests/test_psp_files.py": "7b4d0a9931bbc033923a2dada686d2850fe5f7e977b5fb58145453eb8240f79b",
+    "tests/test_psp_package.py": "69e0872368921417ce69652626ace38cd3627fe10b155d1e75246aa985aef5c5",
+    "tests/test_psp_ui.py": "3df690840e673156d0edc4e4a65c23871c4745a5598e03b205683cae0f9c661d",
+    "tools/psp_starters.py": "67ee3041c7b54ce3836e883c5b6974f35bea660cb7fe0e8c49c9ab0ec632da0c"
+  },
+  "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+  "title": "Manti V0.4",
+  "identical_builds": 2,
+  "memsize": 1,
+  "heap_kib": 22528,
+  "deployment": {
+    "directory": "ms0:/PSP/GAME/MantiTestUI/",
+    "transferred": false,
+    "files": {
+      "EBOOT.PBP": {
+        "bytes": 241656,
+        "sha256": "1216f97361693761508e743b38d02575b07977dffe13bb3134c178df4786275c"
+      },
+      "FONT-LICENSE.txt": {
+        "bytes": 4385,
+        "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+      },
+      "manti-int8.manti": {
+        "bytes": 16684608,
+        "sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b"
+      },
+      "manti.pieces": {
+        "bytes": 25408,
+        "sha256": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+      }
+    }
+  },
+  "host": {
+    "tests": 219,
+    "sanitized_suite_tests": 219,
+    "skips_per_suite": 0,
+    "sanitizers": [
+      "ASan",
+      "UBSan"
+    ],
+    "mantibench_helpers": "passed",
+    "screens_inspected": 19,
+    "note": "Host rendering and generation only. It gives no PSP timing or memory reading."
+  },
+  "stories": {
+    "profile": "int8",
+    "selection": "greedy",
+    "bos": 0,
+    "eos": 1,
+    "id_limit": 128,
+    "position_counts": "Total IDs including BOS and the opening. The last stop ends the story.",
+    "text_sha256_covers": "Opening plus generated UTF-8 text",
+    "review": "All five end on a complete sentence. All repeat phrases and introduce Mia. Four are nearly the same story.",
+    "openings": [
+      {
+        "opening": "Spider-Man lost his mask",
+        "prompt_ids": [
+          0,
+          52,
+          81,
+          3901,
+          14,
+          46,
+          285,
+          605,
+          356,
+          4025
+        ],
+        "stop_positions": [
+          44,
+          84,
+          100
+        ],
+        "final_state": "full",
+        "text_bytes": 335,
+        "text_sha256": "f3dcfbd809ee95f54dbb2bc5142283960d899c36fc65a2b777a982868d59dff2"
+      },
+      {
+        "opening": "Spidey met a big lizard",
+        "prompt_ids": [
+          0,
+          52,
+          81,
+          411,
+          90,
+          1127,
+          260,
+          622,
+          344,
+          91,
+          412
+        ],
+        "stop_positions": [
+          45,
+          84,
+          100
+        ],
+        "final_state": "full",
+        "text_bytes": 334,
+        "text_sha256": "3bf7601d8a865d8bdb5d09ee17af1da448be69a8a849fdbbc8caca562d951ae1"
+      },
+      {
+        "opening": "Harry Potter was brave",
+        "prompt_ids": [
+          0,
+          41,
+          279,
+          932,
+          861,
+          329,
+          615,
+          317,
+          852
+        ],
+        "stop_positions": [
+          42,
+          81,
+          107
+        ],
+        "final_state": "full",
+        "text_bytes": 373,
+        "text_sha256": "0a0e277aab5de7378f6720606a3523c2c8b54231286d7ad08f4e782041fe1553"
+      },
+      {
+        "opening": "Harry rode a broom",
+        "prompt_ids": [
+          0,
+          41,
+          279,
+          932,
+          3109,
+          260,
+          581,
+          1201
+        ],
+        "stop_positions": [
+          42,
+          80,
+          106
+        ],
+        "final_state": "full",
+        "text_bytes": 373,
+        "text_sha256": "cb3f52ac2f73bbb84a76231feffa38e90763ba3396af250c178c602143973f35"
+      },
+      {
+        "opening": "Hagrid had a pet dragon",
+        "prompt_ids": [
+          0,
+          41,
+          374,
+          83,
+          310,
+          365,
+          260,
+          2365,
+          1148
+        ],
+        "stop_positions": [
+          43,
+          82,
+          108
+        ],
+        "final_state": "full",
+        "text_bytes": 378,
+        "text_sha256": "2290b04a0fa044cebcd2f09a05388f88acbfa5490f26d5a679b46d074b5b7499"
+      }
+    ]
+  },
+  "physical_test": "Pending. No V0.4 result exists for the PSP."
+}

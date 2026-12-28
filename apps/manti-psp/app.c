@@ -15,7 +15,7 @@
 enum {
     MARGIN = 28, TEXT_WIDTH = CANVAS_WIDTH - 2 * MARGIN,
     FOOTER_Y = 240, STORY_Y = 44, STORY_LINES = 8,
-    MAX_LINES = STORY_IDS * 7
+    MAX_LINES = STORY_BYTES
 };
 
 /* Shared scratch for wrapping. Every byte could be a newline. */
@@ -33,6 +33,7 @@ static MantiAction update_home(MantiApp *app, unsigned pressed)
 {
     if (pressed & PRESS_CROSS) {
         // Show the opening before the first forward pass delays the display.
+        app->times = (StoryTimes){0};
         manti_story_begin(app->story, app->selected);
         app->scroll = 0;
         app->screen = SCREEN_STORY;
@@ -57,6 +58,10 @@ static MantiAction update_story(MantiApp *app, unsigned pressed)
             manti_story_stop(s);
         else
             manti_story_step(s);
+        return APP_REDRAW;
+    }
+    if (pressed & PRESS_TRIANGLE) {
+        app->screen = SCREEN_STATS;
         return APP_REDRAW;
     }
     if (pressed & PRESS_CIRCLE || (pressed & PRESS_CROSS && s->state != STORY_PAUSED)) {
@@ -93,10 +98,37 @@ MantiAction manti_app_update(MantiApp *app, unsigned pressed)
             return APP_IDLE;
         app->screen = SCREEN_HOME;
         return APP_REDRAW;
+    case SCREEN_STATS:
+        if (!(pressed & PRESS_CIRCLE))
+            return APP_IDLE;
+        app->screen = SCREEN_STORY;
+        return APP_REDRAW;
     case SCREEN_PROBLEM:
         return pressed & PRESS_CROSS ? APP_LOAD : APP_IDLE;
     default:
         return APP_IDLE;
+    }
+}
+
+/* Count only newly displayed output. The openings often continue with a
+ * comma, so time the first visible letter or digit separately from token 1. */
+void manti_app_presented(MantiApp *app, uint64_t elapsed_us)
+{
+    StoryTimes *t = &app->times;
+    const MantiStory *s = app->story;
+    t->active_us += elapsed_us;
+    unsigned tokens = (unsigned)(s->length - s->opening_ids);
+    if (tokens == t->tokens || s->state == STORY_ENDED || s->state == STORY_FAILED)
+        return;
+    if (!t->tokens)
+        t->first_token_us = t->active_us;
+    t->tokens = tokens;
+    t->last_token_us = t->active_us;
+    for (size_t i = s->opening_bytes; !t->first_word_us && i < s->bytes; ++i) {
+        unsigned ch = s->text[i];
+        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') ||
+            (ch >= '0' && ch <= '9'))
+            t->first_word_us = t->active_us;
     }
 }
 
@@ -147,9 +179,8 @@ static void background(MantiCanvas *c)
 static void draw_home(const MantiApp *app, MantiCanvas *c)
 {
     put(c, &manti_font_title, MARGIN - 2, 2, "Mant\xC4\xB1", DOUGH);
-    // Name the external model. It is not Mantı's own checkpoint.
-    put_right(c, 17, "Test model: stories260K", MUTED);
-    put_right(c, 33, "by Andrej Karpathy", MUTED);
+    put_right(c, 15, "Mantı 16.52M  /  INT8", TAN);
+    put_right(c, 33, "Offline  /  V0.4", MUTED);
     put(c, &manti_font_body, MARGIN, 61, "How should the story begin?", TAN);
     for (unsigned i = 0; i < MANTI_STARTERS; ++i) {
         int y = 90 + (int)i * 29, chosen = i == app->selected;
@@ -172,14 +203,23 @@ static void draw_story(const MantiApp *app, MantiCanvas *c)
     };
     const MantiStory *s = app->story;
     char words[24];
-    snprintf(words, sizeof words, "%u words", manti_story_words(s));
-    put(c, &manti_font_small, MARGIN, 10, status[s->state], SAFFRON);
+    int reading = s->state == STORY_WRITING && s->length == s->opening_ids;
+    size_t read = manti_cache_length(s->cache);
+    if (reading)
+        snprintf(words, sizeof words, "%u%%", (unsigned)(100 * read / s->opening_ids));
+    else
+        snprintf(words, sizeof words, "%u words", manti_story_words(s));
+    put(c, &manti_font_small, MARGIN, 10,
+        reading ? "Reading your opening..." : status[s->state], SAFFRON);
     put_right(c, 10, words, MUTED);
     // The bar shows how much of the maximum length has been used. A finished
     // story fills it, even if it ended before the limit.
     size_t used = s->state == STORY_ENDED || s->state == STORY_FULL ? STORY_IDS : s->length;
+    // During prefill, progress measures the opening instead of story length.
+    int width = reading ? (int)(TEXT_WIDTH * read / s->opening_ids) :
+                          (int)(TEXT_WIDTH * used / STORY_IDS);
     manti_fill(c, MARGIN, 32, TEXT_WIDTH, 3, PANEL);
-    manti_fill(c, MARGIN, 32, (int)(TEXT_WIDTH * used / STORY_IDS), 3, SAFFRON);
+    manti_fill(c, MARGIN, 32, width, 3, SAFFRON);
 
     size_t count = wrap_story(s);
     size_t top = count > STORY_LINES ? count - STORY_LINES : 0;
@@ -209,8 +249,59 @@ static void draw_story(const MantiApp *app, MantiCanvas *c)
     } else {
         x = hint(c, x, ICON_CROSS, "New story");
     }
+    x = hint(c, x, ICON_TRIANGLE, "Stats");
     if (count > STORY_LINES)
         hint(c, x, ICON_DPAD, "Scroll");
+}
+
+/* Keep measurements off the reading page. A dash means no sample yet. */
+static void stat(MantiCanvas *c, int row, const char *name, const char *value)
+{
+    int y = 45 + row * 23;
+    put(c, &manti_font_small, MARGIN, y, name, TAN);
+    put_right(c, y, value, DOUGH);
+}
+
+/* Load and first word are displayed in seconds, with millisecond resolution. */
+static void duration(MantiCanvas *c, int row, const char *label, uint64_t us)
+{
+    char value[40];
+    snprintf(value, sizeof value, "%u.%03u s", (unsigned)(us / 1000000),
+             (unsigned)(us / 1000 % 1000));
+    stat(c, row, label, us ? value : "-");
+}
+
+/* Keep allocator and partition readings separate. Report the post-first
+ * token count alongside its elapsed time to allow independent rate checks. */
+static void draw_stats(const MantiApp *app, MantiCanvas *c)
+{
+    char value[64];
+    const StoryTimes *t = &app->times;
+    put(c, &manti_font_body, MARGIN, 10, "Mantı INT8  /  Story stats", SAFFRON);
+    snprintf(value, sizeof value, "%d / %d MHz", app->cpu, app->bus);
+    put_right(c, 14, app->cpu > 0 && app->bus > 0 ? value : "-", MUTED);
+    duration(c, 0, "Load", app->load_us);
+    duration(c, 1, "First word", t->first_word_us);
+    uint64_t span = t->last_token_us - t->first_token_us;
+    if (t->tokens > 1 && span) {
+        unsigned rate = (unsigned)((t->tokens - 1) * 1000000000ULL / span);
+        snprintf(value, sizeof value, "%u tokens at %u.%03u tokens/s",
+                 t->tokens - 1, rate / 1000, rate % 1000);
+        stat(c, 2, "After first token", value);
+    } else {
+        stat(c, 2, "After first token", "-");
+    }
+    duration(c, 3, "Writing time after first token", span);
+    const MantiRam *ram = &app->ram;
+    unsigned readings[] = {(unsigned)ram->peak_used, ram->min_arena,
+                           ram->min_free, ram->min_largest};
+    const char *labels[] = {"Peak heap used", "Least free in heap arena",
+                            "Least free in user partition", "Largest free block (minimum)"};
+    for (int i = 0; i < 4; ++i) {
+        snprintf(value, sizeof value, "%u bytes", readings[i]);
+        stat(c, 4 + i, labels[i], ram->sampled ? value : "-");
+    }
+    hint(c, MARGIN, ICON_CIRCLE, "Back to story");
 }
 
 static void draw_check(MantiCanvas *c)
@@ -242,7 +333,7 @@ static void draw_problem(const MantiApp *app, MantiCanvas *c)
     if (about_file) {
         y = paragraph(c, y, f->name, SAFFRON);
         paragraph(c, y + 10, "Connect the PSP to your computer, copy this file to "
-                  "PSP/GAME/Manti, then try again.", DOUGH);
+                  "PSP/GAME/MantiTestUI, then try again.", DOUGH);
     } else {
         paragraph(c, y + 10, "Press HOME to quit, then start Mant\xC4\xB1 again.", DOUGH);
     }
@@ -267,12 +358,19 @@ void manti_app_draw(const MantiApp *app, MantiCanvas *c)
     case SCREEN_CHECK:
         draw_check(c);
         break;
+    case SCREEN_STATS:
+        draw_stats(app, c);
+        break;
     case SCREEN_PROBLEM:
         draw_problem(app, c);
         break;
     default:
         put(c, &manti_font_title, MARGIN - 2, 84, "Mant\xC4\xB1", DOUGH);
-        put(c, &manti_font_body, MARGIN, 140, "Getting ready...", TAN);
+        put(c, &manti_font_body, MARGIN, 140,
+            app->load_percent == 100 ? "Checking the model..." : "Loading the story model...", TAN);
+        manti_fill(c, MARGIN, 181, TEXT_WIDTH, 4, PANEL);
+        manti_fill(c, MARGIN, 181, (int)(TEXT_WIDTH * app->load_percent / 100), 4, SAFFRON);
+        put(c, &manti_font_small, MARGIN, 246, "HOME   Quit", DOUGH);
         break;
     }
 }

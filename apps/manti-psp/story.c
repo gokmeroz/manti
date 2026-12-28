@@ -6,29 +6,37 @@
 #include <string.h>
 #include "starters.inc"
 
-enum { EOS = 2 };
+enum { EOS = 1 };
 
 const char *manti_starter_text(unsigned index)
 {
     return starters[index].text;
 }
 
-/* The last ID needs storage but no forward pass. */
-MantiStory *manti_story_create(const MantiDecoder *model, const MantiVocab *vocab)
+/* Keep one output row and one cache for the lifetime of the loaded model. */
+MantiStory *manti_story_create(const MantiDecoder *model, const MantiPieces *pieces)
 {
-    if (!model || !vocab || model->context_limit < STORY_IDS)
+    if (!model || !pieces || model->context_limit < STORY_IDS ||
+        model->profile != MANTI_INT8 || model->vocab_size != STORY_VOCAB)
         return NULL;
-    size_t count = manti_greedy_scratch_f32(model, STORY_IDS - 1);
-    if (!count || count > (SIZE_MAX - sizeof(MantiStory)) / sizeof(float))
-        return NULL;
-    MantiStory *story = malloc(sizeof *story + count * sizeof(float));
+    MantiStory *story = calloc(1, sizeof *story);
     if (!story)
         return NULL;
-    memset(story, 0, sizeof *story);
-    story->model = model;
-    story->vocab = vocab;
-    story->scratch_count = count;
+    story->cache = manti_cache_create(model);
+    if (!story->cache) {
+        free(story);
+        return NULL;
+    }
+    story->pieces = pieces;
     return story;
+}
+
+/* The cache borrows the decoder and must be gone before the weights. */
+void manti_story_free(MantiStory *story)
+{
+    if (story)
+        manti_cache_free(story->cache);
+    free(story);
 }
 
 /* A character can span several byte tokens. While it is incomplete, keep
@@ -36,17 +44,24 @@ MantiStory *manti_story_create(const MantiDecoder *model, const MantiVocab *voca
  * at most four bytes, so a longer wait means the bytes are invalid. */
 static int update_text(MantiStory *s)
 {
-    MantiTextStatus status = manti_detokenize(s->vocab, s->ids, s->length, s->text,
-                                              sizeof s->text, &s->bytes);
-    s->held = status == MANTI_TEXT_UTF8 ? s->held + 1 : 0;
-    return status == MANTI_TEXT_OK || (status == MANTI_TEXT_UTF8 && s->held < 4) ? 0 : -1;
+    size_t bytes;
+    if (manti_pieces_decode(s->pieces, s->ids, s->length, s->text, sizeof s->text, &bytes))
+        return -1;
+    // The previous prefix is unchanged. Only publish complete UTF-8.
+    if (!manti_utf8_valid(s->text, bytes))
+        return ++s->held < 4 && s->length < STORY_IDS && s->ids[s->length - 1] != EOS ? 0 : -1;
+    s->held = 0;
+    s->bytes = bytes;
+    return 0;
 }
 
+/* Reset only on a new selection. Resume keeps every completed cache row. */
 void manti_story_begin(MantiStory *s, unsigned starter)
 {
     const MantiStarter *opening = &starters[starter];
     memcpy(s->ids, opening->ids, opening->count * sizeof *s->ids);
-    s->length = opening->count;
+    manti_cache_reset(s->cache);
+    s->length = s->opening_ids = opening->count;
     s->pause_at = s->length + STORY_PART;
     s->bytes = s->held = 0;
     s->state = update_text(s) ? STORY_FAILED : STORY_WRITING;
@@ -66,19 +81,34 @@ static int sentence_complete(const MantiStory *s)
     return !(quotes % 2) && end && strchr(".!?", s->text[end - 1]) && s->text[end - 1];
 }
 
+/* Prefill and generation each consume one ID per update. The last opening
+ * row predicts the first new token, so never replay it after a pause. */
 void manti_story_step(MantiStory *s)
 {
     if (s->state != STORY_WRITING)
         return;
-    MantiGreedyStop stop = manti_greedy_f32(s->ids, STORY_IDS, &s->length, 1, EOS,
-                                            s->model, s->scratch, s->scratch_count);
-    if (stop == MANTI_GREEDY_ERROR || update_text(s))
+    size_t pos = manti_cache_length(s->cache);
+    if (pos >= s->length || s->length >= STORY_IDS ||
+        manti_cache_step(s->cache, s->ids[pos], s->logits, STORY_VOCAB)) {
         s->state = STORY_FAILED;
-    else if (stop == MANTI_GREEDY_EOS)
+        return;
+    }
+    if (pos + 1 < s->length)
+        return;
+
+    uint32_t next;
+    if (manti_argmax_f32(&next, s->logits, STORY_VOCAB) || !next) {
+        s->state = STORY_FAILED;  // A second BOS is not a text piece.
+        return;
+    }
+    s->ids[s->length++] = next;
+    if (update_text(s))
+        s->state = STORY_FAILED;
+    else if (next == EOS)
         s->state = STORY_ENDED;
-    else if (s->length == STORY_IDS || (s->length >= STORY_CLOSE && sentence_complete(s)))
+    else if (s->length == STORY_IDS || (s->length >= STORY_CLOSE && !s->held && sentence_complete(s)))
         s->state = STORY_FULL;
-    else if (s->length >= s->pause_at && sentence_complete(s))
+    else if (s->length >= s->pause_at && !s->held && sentence_complete(s))
         s->state = STORY_PAUSED;
 }
 

@@ -4,16 +4,15 @@
 #define MANTI_PSP_STORY_H
 
 #include "manti/greedy.h"
-#include "manti/vocab.h"
+#include "manti/pieces.h"
 
-/* STORY_IDS limits the total length, including the opening. The runtime
- * replays the whole prefix for each token, so later tokens cost more. The
- * test model also starts to repeat itself at about this length.
+/* STORY_IDS limits the total length, including the opening. Stay within
+ * the 256-position cache and bound repetition. MP01 permits 15 bytes per ID.
  * STORY_PART is the minimum number of new tokens before a pause. From
  * STORY_CLOSE on, the next complete sentence ends the story, because another
  * part would probably be cut off in the middle of a word. */
 enum { MANTI_STARTERS = 5, STARTER_IDS = 16, STORY_IDS = 128, STORY_PART = 30,
-       STORY_CLOSE = 100 };
+       STORY_CLOSE = 100, STORY_BYTES = STORY_IDS * 15, STORY_VOCAB = 4096 };
 
 typedef struct {
     const char *text;
@@ -28,16 +27,16 @@ typedef enum { STORY_PAUSED, STORY_WRITING, STORY_ENDED, STORY_FULL, STORY_FAILE
 /* Text holds bytes of UTF-8 without a terminator. The first opening_bytes
  * come from the chosen opening, the rest from the model. */
 typedef struct {
-    const MantiDecoder *model;
-    const MantiVocab *vocab;
+    MantiCache *cache;
+    const MantiPieces *pieces;
+    size_t opening_ids;
     MantiStoryState state;
     size_t length, pause_at;
     uint32_t ids[STORY_IDS];
     size_t bytes, opening_bytes;
     size_t held;  // Consecutive tokens that left a character incomplete.
-    unsigned char text[STORY_IDS * 7];
-    size_t scratch_count;
-    float scratch[];
+    unsigned char text[STORY_BYTES];
+    float logits[STORY_VOCAB];
 } MantiStory;
 
 /* Text of an opening for the menu. Index must be below MANTI_STARTERS. */
@@ -45,13 +44,14 @@ const char *manti_starter_text(unsigned index);
 
 /* Borrow both owners and allocate the workspace for the longest story.
  * Return NULL if the model's context is too short or memory runs out.
- * The caller releases the story with free() before the model. */
-MantiStory *manti_story_create(const MantiDecoder *model, const MantiVocab *vocab);
+ * Release the story before either borrowed asset. */
+MantiStory *manti_story_create(const MantiDecoder *model, const MantiPieces *pieces);
+void manti_story_free(MantiStory *story);
 
 /* Replace the current story. The opening is readable at once. */
 void manti_story_begin(MantiStory *story, unsigned starter);
 
-/* Generate one token while WRITING. Pause after a complete sentence. */
+/* Feed one ID while WRITING. Pause after a complete sentence. */
 void manti_story_step(MantiStory *story);
 
 /* Stop after the current token, or continue a paused story. */

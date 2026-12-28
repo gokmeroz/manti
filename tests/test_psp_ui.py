@@ -1,26 +1,49 @@
 """Test the PSP screens, buttons and story pacing with host rendering.
 
 Synthetic weights cover the behavior in CI. Tests of the real openings need
-the optional stories260K files and skip without them. Host rendering uses the
+the local Mantı INT8 files and skip without them. Host rendering uses the
 device's drawing code but says nothing about PSP speed or the real display.
 """
 
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
 
 from scalar_support import ROOT
-from test_model import build_runner
-from test_psp_files import fixture
+from test_model import build_runner, stories260k
+
+sys.path.insert(0, str(ROOT))
+from tools.export_manti import FROZEN, pieces
+from tools.psp_starters import STARTERS
+from training.tokenizer.bpe import Tokenizer
 
 APP = 'apps/manti-psp/'
-MODELS = ROOT / 'models/stories260K'
-HOME, STORY, CHECK, PROBLEM = 1, 2, 3, 4  # MantiScreen in app.h.
+MODELS = ROOT / 'models/manti-v0.1'
+HOME, STORY, CHECK, PROBLEM, STATS = 1, 2, 3, 4, 5  # MantiScreen in app.h.
 IDLE, REDRAW, LOAD, RUN_CHECK = range(4)  # MantiAction in app.h.
 PAUSED, WRITING, ENDED, FULL, FAILED = range(5)  # MantiStoryState in story.h.
 LIMIT, PART, CLOSE = 128, 30, 100  # STORY_IDS, STORY_PART, STORY_CLOSE.
+
+
+TOKENIZER = Tokenizer.from_file(FROZEN)
+
+
+def fixture(repeat_id):
+    """Zero attention and FFN preserve the last embedding. The strongest tied
+    row wins after every opening and keeps winning as the model continues.
+    """
+    shape = (8, 16, 1, 2, 1, 4096, 256)
+    # Embeddings plus three norms, Q/K/V/O and three FFN matrices.
+    payload = bytearray(4 * (4096 * 8 + 24 + 192 + 384))
+    for text in STARTERS:
+        last = TOKENIZER.encode(text)[-1]
+        struct.pack_into('<f', payload, last * 32, 1)
+    struct.pack_into('<f', payload, repeat_id * 32, 2)
+    struct.pack_into('<f', payload, len(payload) - 32, 1)
+    return stories260k.pack(stories260k.quantize(payload, shape), int8=True, shape=shape)
 
 
 class PSPInterfaceTest(unittest.TestCase):
@@ -38,14 +61,13 @@ class PSPInterfaceTest(unittest.TestCase):
     def run_script(self, script, repeat_id=None, real=False, images=False):
         """Return one dictionary per step and the last story. Text holds bytes."""
         if real:
-            model, vocab = MODELS / 'stories260K.manti', MODELS / 'tok512.bin'
+            model, vocab = MODELS / 'manti-int8.manti', MODELS / 'manti.pieces'
             if not model.exists() or not vocab.exists():
-                self.skipTest('Prepare the optional files in docs/desktop-model.md')
+                self.skipTest('Prepare the optional files in docs/step35.md')
         else:
             model, vocab = self.folder / 'model', self.folder / 'vocab'
-            data = fixture(repeat_id, last_ids=(433,))  # Ends the first opening.
-            model.write_bytes(data[0])
-            vocab.write_bytes(data[1])
+            model.write_bytes(fixture(repeat_id if repeat_id is not None else TOKENIZER.encode("W")[0]))
+            vocab.write_bytes(pieces(TOKENIZER))
         args = [self.runner, model, vocab, script] + ([self.folder] if images else [])
         result = subprocess.run(args, capture_output=True, text=True)
         self.assertEqual((result.returncode, result.stderr), (0, ''), result.stdout)
@@ -78,15 +100,47 @@ class PSPInterfaceTest(unittest.TestCase):
     def test_stop_and_continue(self):
         """Show the opening first, stop without another token, then resume."""
         steps, _ = self.run_script('x..o.x.oo')
-        start = steps[0]['ids']
-        self.assertEqual([s['ids'] - start for s in steps], [0, 1, 2, 2, 2, 2, 3, 3, 3])
+        self.assertEqual([s['cached'] for s in steps], [0, 1, 2, 2, 2, 2, 3, 3, 3])
         self.assertEqual([s['state'] for s in steps],
                          [WRITING] * 3 + [PAUSED] * 2 + [WRITING] * 2 + [PAUSED] * 2)
         self.assertEqual(steps[-1]['screen'], HOME)
+        self.assertTrue(all(s['text'] == STARTERS[0].encode() for s in steps))
+
+    def test_cached_generation(self):
+        """The final prefill row emits token one. Stats must not consume a row."""
+        n = len(TOKENIZER.encode(STARTERS[0], bos=True))
+        steps, _ = self.run_script('x' + '.' * n + 'otxox.oodx')
+        self.assertEqual([s['ids'] for s in steps[:n]], [n] * n)
+        self.assertEqual([s['screen'] for s in steps[n:n+6]],
+                         [STORY, STORY, STATS, STATS, STORY, STORY])
+        self.assertTrue(all(s['cached'] == n and s['ids'] == n+1 for s in steps[n:n+6]))
+        self.assertEqual(steps[n+6]['cached'], n+1)
+        self.assertEqual(steps[n+6]['text'], STARTERS[0].encode() + b'WW')
+        self.assertEqual(steps[-1]['cached'], 0)
+        self.assertEqual(steps[-1]['text'], STARTERS[1].encode())
+
+    def test_word_and_speed_boundaries(self):
+        """Use known intervals to check that punctuation is not a first word."""
+        n = len(TOKENIZER.encode(STARTERS[0], bos=True))
+        script = 'x' + '.m' * (n + 1) + 'oox'
+        steps, _ = self.run_script(script)
+        self.assertEqual(steps[-6]['first'], n * 1000000)
+        self.assertEqual(steps[-4]['span'], 1000000)
+        self.assertEqual((steps[-1]['first'], steps[-1]['span']), (0, 0))
+        steps, _ = self.run_script(script, repeat_id=TOKENIZER.encode(',')[0])
+        self.assertEqual(steps[-4]['first'], 0)
+        self.assertEqual(steps[-4]['span'], 1000000)
+
+    def test_unexpected_bos(self):
+        """A misplaced BOS fails without showing invalid text. X returns home."""
+        steps, text = self.run_script('xwx', repeat_id=0)
+        self.assertEqual(steps[1]['state'], FAILED)
+        self.assertEqual(steps[-1]['screen'], HOME)
+        self.assertEqual(text, STARTERS[0].encode())
 
     def test_sentence_pauses(self):
         """A model that writes only periods pauses at each part, then ends."""
-        steps, _ = self.run_script('xwxwxwxw', repeat_id=3 + ord('.'))
+        steps, _ = self.run_script('xwxwxwxw', repeat_id=TOKENIZER.encode('.')[0])
         # The opening's length decides how many parts fit before the story ends.
         start = steps[0]['ids']
         expected = [(ids, PAUSED) for ids in range(start + PART, CLOSE, PART)] + [(CLOSE, FULL)]
@@ -96,7 +150,7 @@ class PSPInterfaceTest(unittest.TestCase):
 
     def test_open_quote(self):
         """A period inside quotation marks is not a place to pause."""
-        steps, _ = self.run_script('xw', repeat_id=3 + ord('"'))
+        steps, _ = self.run_script('xw', repeat_id=TOKENIZER.encode('"')[0])
         # Quotes alone never form a sentence, so only the limit stops this.
         self.assertEqual((steps[-1]['ids'], steps[-1]['state']), (LIMIT, FULL))
 
@@ -109,14 +163,14 @@ class PSPInterfaceTest(unittest.TestCase):
 
     def test_end_of_text(self):
         """An immediate EOS keeps the opening and finishes the story."""
-        steps, _ = self.run_script('xwo', repeat_id=2)
+        steps, _ = self.run_script('xwo', repeat_id=1)
         self.assertEqual((steps[1]['ids'], steps[1]['state']), (steps[0]['ids'] + 1, ENDED))
         self.assertEqual(steps[2]['screen'], HOME)
 
     def test_incomplete_character(self):
         """Never show a partial UTF-8 character. Report one that cannot finish."""
         # 0xC3 starts a two-byte character that this model never completes.
-        steps, text = self.run_script('xw', repeat_id=3 + 0xC3)
+        steps, text = self.run_script('xw', repeat_id=TOKENIZER.encode(bytes([0xC3]))[0])
         self.assertEqual(steps[-1]['state'], FAILED)
         self.assertEqual(steps[-1]['ids'], steps[0]['ids'] + 4)
         self.assertEqual(text, steps[0]['text'])
@@ -124,7 +178,7 @@ class PSPInterfaceTest(unittest.TestCase):
 
     def test_scroll(self):
         """Many line breaks overflow the page. Scrolling stops at both ends."""
-        steps, text = self.run_script('xw' + 'u' * 130 + 'd' * 130, repeat_id=3 + 10)
+        steps, text = self.run_script('xw' + 'u' * 130 + 'd' * 130, repeat_id=TOKENIZER.encode('\n')[0])
         # A trailing newline ends a line and does not start another.
         hidden = text.count(b'\n') - 8
         self.assertGreater(hidden, 0)
@@ -135,7 +189,7 @@ class PSPInterfaceTest(unittest.TestCase):
 
     def test_images(self):
         """Keep text inside the margins, and highlight the selection."""
-        self.run_script('sdsxwsts1s2s3s4s', repeat_id=3 + ord('W'), images=True)
+        self.run_script('sdsxs.sowsxwstsos1s2s3s4s', repeat_id=TOKENIZER.encode('W')[0], images=True)
         pages = []
         for path in sorted(self.folder.glob('*.ppm')):
             data = path.read_bytes()
@@ -146,20 +200,15 @@ class PSPInterfaceTest(unittest.TestCase):
                 row = pages[-1][y * 1440:(y + 1) * 1440]
                 self.assertEqual(len(set(row[i:i + 3] for i in range(0, 48, 3))), 1)
                 self.assertEqual(row[1440 - 48:], row[:48])
-        self.assertEqual(len(pages), 8)
+        self.assertEqual(len(pages), 12)
         self.assertNotEqual(pages[0], pages[1])
 
     def test_starters_source(self):
         """The compiled IDs must match the vocabulary and decode to the menu text."""
-        if not (MODELS / 'tok512.bin').exists():
-            self.skipTest('Prepare the optional files in docs/desktop-model.md')
         generated = subprocess.check_output([sys.executable, '-B', ROOT / 'tools/psp_starters.py'])
         self.assertEqual(generated, (ROOT / APP / 'starters.inc').read_bytes())
-        sys.path.insert(0, str(ROOT / 'tools'))
-        self.addCleanup(sys.path.remove, str(ROOT / 'tools'))
-        from psp_starters import STARTERS
         for i, opening in enumerate(STARTERS):
-            _, text = self.run_script('d' * i + 'x', real=True)
+            _, text = self.run_script('d' * i + 'x')
             self.assertEqual(text.decode(), opening)
 
     def test_real_stories(self):

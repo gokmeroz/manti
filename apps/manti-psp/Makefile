@@ -4,7 +4,7 @@ RUNTIME = ../../runtime
 INCDIR = $(RUNTIME)/include
 # Find C sources by name but keep all generated objects in this directory.
 vpath %.c $(RUNTIME)/src $(RUNTIME)/kernels/scalar
-OBJS = main.o app.o canvas.o story.o bench.o files.o ram.o generate.o timing.o parity.o model.o vocab.o decoder.o greedy.o detokenize.o \
+OBJS = main.o app.o canvas.o story.o bench.o files.o ram.o generate.o timing.o parity.o model.o pieces.o vocab.o decoder.o greedy.o detokenize.o \
        attention.o embedding.o matvec.o residual.o rmsnorm.o rope.o softmax.o swiglu.o
 
 # Match MantiBench floating-point settings and firmware. The SDK warns
@@ -15,7 +15,7 @@ LIBS = -lpsppower -lm
 PSP_FW_VERSION = 660
 PSP_LARGE_MEMORY = 1
 EXTRA_TARGETS = EBOOT.PBP
-PSP_EBOOT_TITLE = Manti V0.3
+PSP_EBOOT_TITLE = Manti V0.4
 PSPSDK := $(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak
 
