@@ -238,3 +238,9 @@ and the next five showed no further growth. See the
 - 333 MHz runs require owner approval and are not planned yet.
 - An FP32 matrix-vector workload larger than the cache is deferred to the runtime work (AGENTS.md Task D, "future workload").
 - The fixture's integrity on the card is not checked by the PSP (no on-device hash). Compare SHA-256 on the host instead.
+
+**2026-12-29 physical Step 41 observation (measured).** The first opening
+produced a 32-word paused story on the PSP-3006 at 222/111 MHz.
+The app displayed 0.453 tokens/s after the first token. See the
+[physical record](../benchmarks/results/2026-12-29_psp3006_step41.json).
+A second run with the same opening is pending.

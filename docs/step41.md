@@ -3,7 +3,18 @@
 [Issue #84](https://github.com/gokmeroz/manti/issues/84) adds variation at
 inference time. The checkpoint, tokenizer and Step 28 greedy hardware check
 are unchanged. The [host record](../benchmarks/results/2026-12-29_step41_sampling.json)
-covers desktop checks and a PSP cross-build. Physical testing is pending.
+covers desktop checks and a PSP cross-build. The [first PSP run](../benchmarks/results/2026-12-29_psp3006_step41.json)
+shows one paused story and its stats. The second run is pending.
+
+## Physical observation on 2026-12-29
+
+At 222/111 MHz the first opening reached a 32-word paused screen.
+Loading took 13.799 s and the first word appeared 23.173 s after selection.
+The next 32 tokens took 70.520 s. The display truncates the rate to
+0.453 tokens/s. Sampled peak heap was 18,915,720 bytes. Re-encoding the
+transcript gives 43 IDs including the 10 opening IDs, consistent with
+33 new tokens. This is one observation. The switch between “he” and
+“she” in the same sentence illustrates the continuing coherence problem.
 
 ## Drawing one token
 
@@ -51,8 +62,8 @@ and early finishing from ID count 100 follow Step 40.
 
 The workspace adds 4,096 candidate slots, each holding a double and a
 32-bit ID plus any alignment padding. It is allocated with the story and
-released before the hardware check. Measure heap and speed on the PSP
-before comparing with the earlier greedy run.
+released before the hardware check. More trials are needed to compare
+heap and speed with the earlier greedy run.
 
 On the host the first opening reached different first pauses with seeds
 0 and 1. One continuation introduced Alex, the other a girl. Seed 0 later
