@@ -211,6 +211,22 @@ class PSPInterfaceTest(unittest.TestCase):
             _, text = self.run_script('d' * i + 'x')
             self.assertEqual(text.decode(), opening)
 
+    def test_sample_stops(self):
+        """Sampling includes EOS and respects the same total length as greedy."""
+        for piece, state in [(1, ENDED), (TOKENIZER.encode('W')[0], FULL)]:
+            steps, _ = self.run_script('rxw', repeat_id=piece)
+            self.assertEqual(steps[-1]['state'], state)
+            self.assertEqual(steps[-1]['ids'], steps[1]['ids'] + 1 if piece == 1 else LIMIT)
+
+    def test_sample_replay(self):
+        """The same opening varies across starts. A mid-story pause keeps RNG state."""
+        prefix = '.' * (len(TOKENIZER.encode(STARTERS[0], bos=True)) + 4)
+        steps, second = self.run_script('rx' + prefix + 'oox' + prefix, real=True)
+        first = steps[1 + len(prefix)]['text']
+        self.assertNotEqual(first, second)
+        _, replay = self.run_script('rx' + prefix[:-2] + 'otox..', real=True)
+        self.assertEqual(first, replay)
+
     def test_real_stories(self):
         """Each real story pauses or ends on a complete sentence every time."""
         for i in range(5):

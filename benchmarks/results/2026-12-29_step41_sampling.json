@@ -1,0 +1,63 @@
+{
+  "step": 41,
+  "date": "2026-12-29",
+  "environment": "desktop and PSP cross-build",
+  "physical_test": "pending",
+  "base_commit": "2595d8036ee0ba6c10b9fd8b3a7f6bd4a81ca7a9",
+  "changed_build_inputs_sha256": {
+    "apps/manti-psp/Makefile": "50d376bb4eedefe6e0816b69d478e3b074eb786e9b1a431d16a36a0720855939",
+    "apps/manti-psp/main.c": "5e8c67b39f9bf1e4467885d2ffba236e50102edb0bcedc9e5120325c9c5f2bea",
+    "apps/manti-psp/story.c": "561f8a0cc25e0f72ad9033b7168c4b57856d2f0748fa9ad6783221f79a80b5eb",
+    "apps/manti-psp/story.h": "ac1d31b855f865ebf1404fb1d67f12b8d8ee6e597dc357d2667cf2d9a4ee57da",
+    "runtime/include/manti/sampling.h": "bc55dd732abfdb7b303f35896702f30074f6652452c6fb7bf035630a012a14b6",
+    "runtime/src/sampling.c": "48c5f16471d3eb2705e137a7942afee465850c04407011b16f62a78017e04687"
+  },
+  "profile": "Mantı INT8",
+  "preset": {
+    "temperature": 0.8,
+    "top_k": 32,
+    "top_p": 0.9,
+    "prng": "Mulberry32"
+  },
+  "reference": {
+    "seeds": [
+      0,
+      41,
+      4294967295
+    ],
+    "cases_per_seed": 10,
+    "draws_per_case": 32,
+    "matched_ids": true,
+    "probability_decimal_places": 13,
+    "repeat_runs_matched": true
+  },
+  "host_story": {
+    "opening_index": 0,
+    "first_pause_ids_including_opening": {
+      "0": 41,
+      "1": 48
+    },
+    "different_text": true,
+    "seed_0_final_ids": 107
+  },
+  "build": {
+    "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+    "platform": "linux/amd64",
+    "identical_builds": 2,
+    "package_bytes": 248856,
+    "payload_sha256": "e80dd354cb3735368af6947698725c94dedf54a038c8a456afd7cfe5f97e8b55",
+    "files_sha256": {
+      "apps/manti-psp/EBOOT.PBP": "8d2bc0362e4be554bd8036c65b5c6c6b1ef608effb84a63061e909f1a78c0fab",
+      "apps/manti-psp/FONT-LICENSE.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "models/manti-v0.1/manti-int8.manti": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b",
+      "models/manti-v0.1/manti.pieces": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40"
+    }
+  },
+  "tests": {
+    "host_passed": 223,
+    "host_skipped": 0,
+    "mantibench_helpers": "passed",
+    "sanitized_passed": 223,
+    "sanitized_skipped": 0
+  }
+}

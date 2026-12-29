@@ -4,6 +4,7 @@
 #define MANTI_PSP_STORY_H
 
 #include "manti/greedy.h"
+#include "manti/sampling.h"
 #include "manti/pieces.h"
 
 /* STORY_IDS limits the total length, including the opening. Stay within
@@ -36,6 +37,9 @@ typedef struct {
     size_t bytes, opening_bytes;
     size_t held;  // Consecutive tokens that left a character incomplete.
     unsigned char text[STORY_BYTES];
+    MantiSampling sampling;
+    uint32_t next_seed, random_state;
+    MantiCandidate candidates[STORY_VOCAB];
     float logits[STORY_VOCAB];
 } MantiStory;
 
@@ -47,6 +51,9 @@ const char *manti_starter_text(unsigned index);
  * Release the story before either borrowed asset. */
 MantiStory *manti_story_create(const MantiDecoder *model, const MantiPieces *pieces);
 void manti_story_free(MantiStory *story);
+
+/* Enable varied continuations starting with the next opening. */
+void manti_story_vary(MantiStory *story, uint32_t seed);
 
 /* Replace the current story. The opening is readable at once. */
 void manti_story_begin(MantiStory *story, unsigned starter);
