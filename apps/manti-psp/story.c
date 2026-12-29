@@ -1,5 +1,4 @@
-/* Drive the existing greedy decoder one token at a time for the story screen.
- * The token sequence is identical to one long greedy call. */
+/* Feed the cached decoder one ID at a time for greedy or sampled stories. */
 #include "story.h"
 #include "manti/detokenize.h"
 #include <stdlib.h>
@@ -28,6 +27,7 @@ MantiStory *manti_story_create(const MantiDecoder *model, const MantiPieces *pie
         return NULL;
     }
     story->pieces = pieces;
+    story->sampling.top_p = 1;  // Default to the Step 40 greedy reference.
     return story;
 }
 
@@ -55,12 +55,21 @@ static int update_text(MantiStory *s)
     return 0;
 }
 
+/* Use a bounded shortlist to limit unlikely pieces from the early checkpoint. */
+void manti_story_vary(MantiStory *s, uint32_t seed)
+{
+    s->sampling = (MantiSampling){0.8f, 32, 0.9f};
+    s->next_seed = seed;
+}
+
 /* Reset only on a new selection. Resume keeps every completed cache row. */
 void manti_story_begin(MantiStory *s, unsigned starter)
 {
     const MantiStarter *opening = &starters[starter];
     memcpy(s->ids, opening->ids, opening->count * sizeof *s->ids);
     manti_cache_reset(s->cache);
+    // Starting a new story advances the seed independently of its length.
+    s->random_state = s->next_seed++;
     s->length = s->opening_ids = opening->count;
     s->pause_at = s->length + STORY_PART;
     s->bytes = s->held = 0;
@@ -97,10 +106,15 @@ void manti_story_step(MantiStory *s)
         return;
 
     uint32_t next;
-    if (manti_argmax_f32(&next, s->logits, STORY_VOCAB) || !next) {
+    // Exclude BOS from sampled text. Preserve the original greedy BOS check.
+    size_t offset = s->sampling.temperature > 0;
+    if (manti_sample_f32(&next, s->logits + offset, STORY_VOCAB - offset,
+                         s->sampling, &s->random_state, s->candidates, STORY_VOCAB) ||
+        (!offset && !next)) {
         s->state = STORY_FAILED;  // A second BOS is not a text piece.
         return;
     }
+    next += (uint32_t)offset;
     s->ids[s->length++] = next;
     if (update_text(s))
         s->state = STORY_FAILED;

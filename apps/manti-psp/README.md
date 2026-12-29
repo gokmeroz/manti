@@ -2,7 +2,8 @@
 
 **Manti V0.4** writes stories offline with the first Mantı checkpoint
 (16.52M parameters, INT8). This is the application label. The weights are
-still local. See the [Step 40 trial](../../docs/step40.md) for verification.
+still local. The [Step 40 trial](../../docs/step40.md) used greedy generation.
+The [Step 41 sampling build](../../docs/step41.md) awaits a PSP test.
 
 ## Use the application
 
@@ -19,9 +20,10 @@ HOME quits at any time. Triangle **on the home screen** opens the separate
 stories260K hardware check. A missing or damaged story file shows its
 name and destination. Press X to retry after correcting the problem.
 
-Greedy selection always gives the same continuation. All five reviewed
-stories repeat phrases or lose track of characters. Typed openings and
-sampling are unavailable. The app pauses at sentence boundaries after
+Choose the same opening again for a chance at a different continuation.
+Each new story gets a fresh seed. Pausing and continuing keeps the same
+sequence. Stories can repeat phrases or lose track of characters.
+Typed openings are unavailable. The app pauses at sentence boundaries after
 30 new tokens and finishes at a sentence boundary from position 100,
 at end of text, or at 128 tokens including the opening. The cache holds
 up to 256 positions. It survives pauses and resets for each new story.
@@ -125,7 +127,7 @@ connection.
 ## Check the local files
 
 For story mode use the [Step 35 exports](../../docs/step35.md).
-Compare hashes with the [V0.4 build record](../../benchmarks/results/2026-12-28_step40_build.json).
+Compare the package and model hashes with the [Step 41 record](../../benchmarks/results/2026-12-29_step41_sampling.json).
 
 ```sh
 shasum -a 256 apps/manti-psp/{EBOOT.PBP,FONT-LICENSE.txt} models/manti-v0.1/{manti-int8.manti,manti.pieces}

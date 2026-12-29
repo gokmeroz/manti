@@ -111,6 +111,8 @@ static void load(MantiFiles *files)
         files->problem = FILES_MEMORY;
         app.screen = SCREEN_PROBLEM;
     } else {
+        // Only story mode uses the timer seed. The hardware check stays greedy.
+        manti_story_vary(app.story, (uint32_t)sceKernelGetSystemTimeWide());
         app.screen = SCREEN_HOME;
         manti_ram_sample(&app.ram, NULL);
         app.load_us = sceKernelGetSystemTimeWide() - start;

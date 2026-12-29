@@ -2,6 +2,7 @@
  * Usage: runner MODEL PIECES SCRIPT [FOLDER]. Each script letter is one step:
  * x o t u d press a button, . waits, w writes until the story stops,
  * s saves the screen to FOLDER as a numbered PPM image, 0-5 show a problem.
+ * r enables the PSP sampling preset with seed zero for replay.
  * l and v render reading and validation, h returns to the menu.
  * m checks timing arithmetic with a test interval, without using a host clock.
  * After each step, print the screen, selection, scroll, state, ID count and
@@ -79,6 +80,8 @@ int main(int argc, char **argv)
             action = manti_app_update(&app, 1u << (key - keys));
         } else if (*step == '.') {
             action = manti_app_update(&app, 0);
+        } else if (*step == 'r') {
+            manti_story_vary(app.story, 0);
         } else if (*step == 'w') {
             while (app.story->state == STORY_WRITING)
                 action = manti_app_update(&app, 0);
