@@ -3,7 +3,7 @@
 **Manti V0.4** writes stories offline with the first Mantı checkpoint
 (16.52M parameters, INT8). This is the application label. The weights are
 still local. The [Step 40 trial](../../docs/step40.md) used greedy generation.
-The [Step 41 sampling build](../../docs/step41.md) awaits a PSP test.
+The [Step 41 sampling build](../../docs/step41.md) ran once on the PSP. A repeat with the same opening is pending.
 
 ## Use the application
 

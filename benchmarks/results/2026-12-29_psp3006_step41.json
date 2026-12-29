@@ -1,0 +1,36 @@
+{
+  "step": 41,
+  "date": "2026-12-29",
+  "environment": "physical",
+  "device": "PSP-3006",
+  "firmware": null,
+  "cpu_mhz": 222,
+  "bus_mhz": 111,
+  "build_record": "2026-12-29_step41_sampling.json",
+  "source_commit": "a1c0e1054f7a76c2a3fba33451fa12f7aabdcc02",
+  "deployed_package_sha256": "8d2bc0362e4be554bd8036c65b5c6c6b1ef608effb84a63061e909f1a78c0fab",
+  "photos_sha256": {
+    "IMG_9430.HEIC": "6f4d12b50b483e1000e14b3169c8f7369e37edc55e41e76d0cb4820f404f41ff",
+    "IMG_9431.HEIC": "999c7a3715a4f66be058fc45331843b4539fa56ea5d299e8163cf60afea196a8"
+  },
+  "profile": "Mantı INT8",
+  "prompt": "Spider-Man lost his mask",
+  "seed": null,
+  "screen": "Paused",
+  "displayed_words": 32,
+  "visible_text": "Spider-Man lost his mask, a boy named Alice found a magical village. She wanted to be a small book that made her. As he wandered down, she noticed the stars shining brighter.",
+  "load_ms": 13799,
+  "first_word_ms": 23173,
+  "tokens_after_first": 32,
+  "writing_after_first_ms": 70520,
+  "displayed_tokens_per_second": 0.453,
+  "sampled_peak_heap_bytes": 18915720,
+  "min_free_arena_bytes": 5272,
+  "min_free_partition_bytes": 29314816,
+  "min_largest_free_block_bytes": 29056768,
+  "notes": [
+    "IMG_9430 shows the paused story. IMG_9431 shows Story stats. Treated as one run.",
+    "Package identified by pre-eject readback. The screen does not identify a seed or package hash.",
+    "A second run of the same opening and X, O and HOME during story use remain unverified."
+  ]
+}
