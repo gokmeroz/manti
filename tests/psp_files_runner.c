@@ -74,7 +74,7 @@ void *test_buffer_malloc(size_t bytes)
 /* Reject writes, path changes, unexpected retries and simultaneous handles. */
 SceUID sceIoOpen(const char *path, int flags, int mode)
 {
-    const char *expected[] = {"ms0:/PSP/GAME/Manti/stories260K.manti",
+    const char *expected[3] = {"ms0:/PSP/GAME/Manti/stories260K.manti",
                               "ms0:/PSP/GAME/Manti/tok512.bin"};
     // Enforce three pairs per precision with no retries or fallback.
     int quant = opened / (2 * TRIALS);
@@ -82,18 +82,23 @@ SceUID sceIoOpen(const char *path, int flags, int mode)
         expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int8.manti";
     if (quant == 2)
         expected[0] = "ms0:/PSP/GAME/Manti/stories260K-int4.manti";
-    if (!strcmp(fault, "story")) {
+    int story = !strcmp(fault, "story");
+    if (story) {
         expected[0] = "ms0:/PSP/GAME/MantiTestUI/manti-int8.manti";
         expected[1] = "ms0:/PSP/GAME/MantiTestUI/manti.pieces";
-        assert(opened < 2);
+        expected[2] = "ms0:/PSP/GAME/MantiTestUI/manti.merges";
+        assert(opened < 3);
     }
-    assert(!file && opened < 6 * TRIALS && !strcmp(path, expected[opened % 2]));
+    assert(!file && opened < 6 * TRIALS && !strcmp(path, expected[story ? opened : opened % 2]));
     assert(flags == PSP_O_RDONLY && !mode);
     if (opened == 1 && !strcmp(fault, "open"))
         return -7;
     if (opened == 1 && !strcmp(fault, "missing"))
         return (int)0x80010002;
-    file = fopen(paths[opened % 2 ? 1 : quant ? quant + 1 : 0], "rb");
+    const char *local = paths[story ? opened : opened % 2 ? 1 : quant ? quant + 1 : 0];
+    if (!local)
+        return (int)0x80010002;
+    file = fopen(local, "rb");
     assert(file);
     return ++opened;
 }
@@ -215,8 +220,8 @@ static void story_progress(unsigned done, unsigned total)
 /* Exit 2 for an expected rejection. A crash or assertion is a test failure. */
 int main(int argc, char **argv)
 {
-    assert(argc == 4 || argc == 6);
-    paths[2] = argc == 6 ? argv[4] : NULL;
+    assert(argc >= 4 && argc <= 6);
+    paths[2] = argc >= 5 ? argv[4] : NULL;
     paths[3] = argc == 6 ? argv[5] : NULL;
     paths[0] = argv[1];
     paths[1] = argv[2];
@@ -263,13 +268,13 @@ int main(int argc, char **argv)
         int result = manti_story_load(&pair, &ram, story_progress);
         assert(!file && opened == closed && pair.name);
         if (!result) {
-            assert(opened == 2 && pair.pieces && !pair.vocab && ram.sampled);
+            assert(opened == 3 && pair.encoder && pair.pieces && !pair.vocab && ram.sampled);
             assert(progress_bytes == 16684608 && pair.model.decoder.profile == MANTI_INT8);
             manti_files_free(&pair);
         } else {
             printf("Problem %d %s\n", (int)pair.problem, pair.name);
         }
-        assert(!pair.pieces && !pair.model.weights && !pair.model.layers);
+        assert(!pair.encoder && !pair.pieces && !pair.model.weights && !pair.model.layers);
         return result ? 2 : 0;
     }
     int result = manti_files_load(&pair, &ram, &trial);

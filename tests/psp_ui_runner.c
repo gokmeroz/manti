@@ -2,6 +2,8 @@
  * Usage: runner MODEL PIECES SCRIPT [FOLDER]. Each script letter is one step:
  * x o t u d press a button, . waits, w writes until the story stops,
  * s saves the screen to FOLDER as a numbered PPM image, 0-5 show a problem.
+ * k presses SELECT. i reads a zero-terminated UTF-16LE response from stdin,
+ * c cancels and e simulates an SDK error. MANTI_MERGES overrides the table.
  * r enables the PSP sampling preset with seed zero for replay.
  * l and v render reading and validation, h returns to the menu.
  * m checks timing arithmetic with a test interval, without using a host clock.
@@ -56,6 +58,12 @@ int main(int argc, char **argv)
     assert(files.pieces);
     fclose(file);
 
+    const char *merges = getenv("MANTI_MERGES");
+    file = open_input(merges ? merges : "models/manti-v0.1/manti.merges", &bytes);
+    files.encoder = manti_encoder_load(read_exact, file, bytes, files.model.decoder.vocab_size);
+    fclose(file);
+    assert(files.encoder);
+
     // A context below the story limit must fail before allocation.
     MantiDecoder small = files.model.decoder;
     small.context_limit = STORY_IDS - 1;
@@ -71,13 +79,27 @@ int main(int argc, char **argv)
     manti_app_draw(&app, &canvas);
     app.screen = SCREEN_HOME;
 
-    static const char keys[] = "xotud";
+    static const char keys[] = "xotudk";
     int images = 0;
     for (const char *step = argv[3]; *step; ++step) {
         const char *key = strchr(keys, *step);
         MantiAction action = APP_IDLE;
         if (key) {
             action = manti_app_update(&app, 1u << (key - keys));
+        } else if (*step == 'i' || *step == 'c' || *step == 'e') {
+            // Simulate only the OSK boundary. All validation and encoding are real.
+            uint16_t response[OSK_UNITS] = {0};
+            if (*step == 'i') {
+                for (size_t i = 0; i < OSK_UNITS; ++i) {
+                    int low = getchar(), high = getchar();
+                    assert(low >= 0 && high >= 0);
+                    response[i] = (uint16_t)(low | high << 8);
+                    if (!response[i])
+                        break;
+                }
+            }
+            manti_app_typed(&app, *step == 'c' ? 1 : *step == 'e' ? -42 : 0, response);
+            action = APP_REDRAW;
         } else if (*step == '.') {
             action = manti_app_update(&app, 0);
         } else if (*step == 'r') {
@@ -103,18 +125,22 @@ int main(int argc, char **argv)
         manti_app_draw(&app, &canvas);
         if (*step == 's')
             save(&canvas, argv[4], images++);
-        printf("%c action=%d screen=%d selected=%u scroll=%u state=%d ids=%u cached=%u first=%u span=%u text=", *step,
+        printf("%c action=%d screen=%d selected=%u scroll=%u state=%d ids=%u cached=%u first=%u span=%u error=%d opening=", *step,
                (int)action, (int)app.screen, app.selected, (unsigned)app.scroll,
                (int)app.story->state, (unsigned)app.story->length,
                (unsigned)manti_cache_length(app.story->cache),
                (unsigned)app.times.first_word_us,
-               (unsigned)(app.times.last_token_us - app.times.first_token_us));
+               (unsigned)(app.times.last_token_us - app.times.first_token_us), (int)app.input_error);
+        for (size_t i = 0; i < app.story->opening_ids; ++i)
+            printf("%s%u", i ? "," : "", (unsigned)app.story->ids[i]);
+        printf(" text=");
         for (size_t i = 0; i < app.story->bytes; ++i)
             printf("%02x", app.story->text[i]);
         putchar('\n');
     }
     free(canvas.pixels);
     manti_story_free(app.story);
+    manti_encoder_free(files.encoder);
     manti_pieces_free(files.pieces);
     manti_model_free(&files.model);
     return 0;

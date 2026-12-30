@@ -7,7 +7,9 @@ The [Step 41 sampling build](../../docs/step41.md) ran once on the PSP. A repeat
 
 ## Use the application
 
-1. Choose one of five openings with Up and Down. Press X to start.
+1. Choose one of five openings with Up and Down and press X, or press
+   **SELECT** for the PSP keyboard. Type an opening and confirm it using
+   the system controls. Cancel to return to the menu.
 2. Watch the bar while Mantı reads the opening. Then the bar tracks story
    length. The opening stays gold and the generated words appear in cream.
 3. Press O to pause during reading or writing. The current calculation
@@ -23,7 +25,16 @@ name and destination. Press X to retry after correcting the problem.
 Choose the same opening again for a chance at a different continuation.
 Each new story gets a fresh seed. Pausing and continuing keeps the same
 sequence. Stories can repeat phrases or lose track of characters.
-Typed openings are unavailable. The app pauses at sentence boundaries after
+For [typed openings](../../docs/step42.md), use up to 64 characters.
+The font supports English letters, digits, spaces, basic punctuation and
+dotless ı. Some short strings still need too many pieces. If the app asks
+you to shorten the opening, press X to edit or O for the menu.
+
+After pausing a typed story, press Triangle then X to see **Opening IDs**.
+Press O twice to get back to the story. The system keyboard and ID check
+await a physical trial.
+
+The app pauses at sentence boundaries after
 30 new tokens and finishes at a sentence boundary from position 100,
 at end of text, or at 128 tokens including the opening. The cache holds
 up to 256 positions. It survives pauses and resets for each new story.
@@ -36,7 +47,7 @@ Mantı diagnostic. Neither measures V0.4 story speed.
 
 | File | Purpose |
 | --- | --- |
-| `main.c` | Display, buttons, HOME, loading and clock readings |
+| `main.c` | System keyboard, display, buttons, HOME, loading and clock readings |
 | `app.c` | Screens and what each button does |
 | `story.c` | Generates one token at a time and decides where to pause |
 | `canvas.c` | Text, icons and shapes drawn in memory |
@@ -126,11 +137,12 @@ connection.
 
 ## Check the local files
 
-For story mode use the [Step 35 exports](../../docs/step35.md).
-Compare the package and model hashes with the [Step 41 record](../../benchmarks/results/2026-12-29_step41_sampling.json).
+For story mode use the [Step 35 exports](../../docs/step35.md) and the [Step 37 encoder table](../../docs/step37.md).
+Compare the package and model hashes with the [Step 42 record](../../benchmarks/results/2026-12-30_step42_openings.json).
 
 ```sh
-shasum -a 256 apps/manti-psp/{EBOOT.PBP,FONT-LICENSE.txt} models/manti-v0.1/{manti-int8.manti,manti.pieces}
+.venv/bin/python -B -m tools.export_merges
+shasum -a 256 apps/manti-psp/{EBOOT.PBP,FONT-LICENSE.txt} models/manti-v0.1/{manti-int8.manti,manti.pieces,manti.merges}
 ```
 
 For the hardware check, prepare the [desktop inputs](../../docs/desktop-model.md) first. Run the
@@ -165,6 +177,7 @@ ms0:/PSP/GAME/MantiTestUI/
     FONT-LICENSE.txt
     manti-int8.manti
     manti.pieces
+    manti.merges
 ms0:/PSP/GAME/Manti/
     stories260K.manti
     stories260K-int8.manti
@@ -174,7 +187,7 @@ ms0:/PSP/GAME/Manti/
 
 Before an owner-requested transfer, verify the volume and back up any
 existing MantiTestUI files on the Mac. Verify the four hardware check
-assets against Step 28. Copy only the four trial files to MantiTestUI,
+assets against Step 28. Copy only the five trial files to MantiTestUI,
 compare their SHA-256 hashes, sync and eject safely. Keep firmware and
 clock settings unchanged.
 

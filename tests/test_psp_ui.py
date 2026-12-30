@@ -5,6 +5,7 @@ the local Mantı INT8 files and skip without them. Host rendering uses the
 device's drawing code but says nothing about PSP speed or the real display.
 """
 
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -17,6 +18,7 @@ from test_model import build_runner, stories260k
 
 sys.path.insert(0, str(ROOT))
 from tools.export_manti import FROZEN, pieces
+from tools.export_merges import merges
 from tools.psp_starters import STARTERS
 from training.tokenizer.bpe import Tokenizer
 
@@ -25,6 +27,7 @@ MODELS = ROOT / 'models/manti-v0.1'
 HOME, STORY, CHECK, PROBLEM, STATS = 1, 2, 3, 4, 5  # MantiScreen in app.h.
 IDLE, REDRAW, LOAD, RUN_CHECK = range(4)  # MantiAction in app.h.
 PAUSED, WRITING, ENDED, FULL, FAILED = range(5)  # MantiStoryState in story.h.
+TYPE, INPUT_ERROR, OPENING_IDS = 4, 6, 7
 LIMIT, PART, CLOSE = 128, 30, 100  # STORY_IDS, STORY_PART, STORY_CLOSE.
 
 
@@ -53,12 +56,14 @@ class PSPInterfaceTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
         cls.folder = Path(folder.name)
+        cls.table = cls.folder / "merges"
+        cls.table.write_bytes(merges())
         cls.runner = build_runner(folder.name, 'tests/psp_ui_runner.c',
                                   # Long stories take minutes without -O2.
                                   ['-O2', '-I' + APP] + [APP + name for name in
                                                   ('app.c', 'canvas.c', 'story.c')])
 
-    def run_script(self, script, repeat_id=None, real=False, images=False):
+    def run_script(self, script, repeat_id=None, real=False, images=False, drafts=()):
         """Return one dictionary per step and the last story. Text holds bytes."""
         if real:
             model, vocab = MODELS / 'manti-int8.manti', MODELS / 'manti.pieces'
@@ -69,14 +74,73 @@ class PSPInterfaceTest(unittest.TestCase):
             model.write_bytes(fixture(repeat_id if repeat_id is not None else TOKENIZER.encode("W")[0]))
             vocab.write_bytes(pieces(TOKENIZER))
         args = [self.runner, model, vocab, script] + ([self.folder] if images else [])
-        result = subprocess.run(args, capture_output=True, text=True)
-        self.assertEqual((result.returncode, result.stderr), (0, ''), result.stdout)
+        # Send exact OSK code units, including malformed surrogate fixtures.
+        data = ''.join(draft + '\0' for draft in drafts).encode('utf-16-le', 'surrogatepass')
+        result = subprocess.run(args, capture_output=True, input=data,
+                                env=dict(os.environ, MANTI_MERGES=str(self.table)))
+        self.assertEqual((result.returncode, result.stderr), (0, b''), result.stdout)
         steps = []
-        for row in result.stdout.splitlines():
+        for row in result.stdout.decode().splitlines():
             fields = dict(field.split('=') for field in row.split()[1:])
             text = bytes.fromhex(fields.pop('text'))
-            steps.append({key: int(value) for key, value in fields.items()} | {'text': text})
+            ids = [int(i) for i in fields.pop('opening').split(',') if i]
+            steps.append({key: int(value) for key, value in fields.items()} |
+                         {'text': text, 'opening': ids})
         return steps, steps[-1]['text']
+
+    def test_typed_openings(self):
+        """Compare the actual story prefix, including BOS and exact whitespace."""
+        for draft in ('A blue kite', 'It was 7!', 'A  little fox', 'Mantı', 'Z' * 32,
+                      'the ' * 16, "  It's here! ", '<|eos|>'):
+            with self.subTest(draft=draft):
+                steps, text = self.run_script('kiotxoo', drafts=[draft])
+                self.assertEqual(steps[0]['action'], TYPE)
+                self.assertEqual([s['screen'] for s in steps],
+                                 [HOME, STORY, STORY, STATS, OPENING_IDS, STATS, STORY])
+                self.assertEqual(text, draft.encode())
+                self.assertEqual(steps[-1]['opening'], TOKENIZER.encode(draft, bos=True))
+                self.assertEqual(steps[-1]['cached'], 0)
+
+    def test_typed_rejections(self):
+        """Retry rejected text, or cancel and preserve the selected preset."""
+        for bad, code in [('', 1), ('    ', 1), ('x'*65, 2), ('x'*127, 2),
+                          ('a\nb', 3), ('é', 3), ('\ud800', 3), ('🌲', 3), ('Z'*33, 4)]:
+            with self.subTest(code=code, draft=bad):
+                steps, text = self.run_script('kixi', drafts=[bad, 'Hi'])
+                self.assertEqual((steps[1]['screen'], steps[1]['error']), (INPUT_ERROR, code))
+                self.assertEqual(steps[1]['ids'], 0)
+                self.assertEqual(steps[2]['action'], TYPE)
+                self.assertEqual(text, b'Hi')
+        steps, text = self.run_script('dkckexckeox')
+        self.assertEqual([s['screen'] for s in steps],
+                         [HOME, HOME, HOME, HOME, INPUT_ERROR, INPUT_ERROR, HOME,
+                          HOME, INPUT_ERROR, HOME, STORY])
+        self.assertEqual(steps[4]['error'], 5)
+        self.assertEqual(text, STARTERS[1].encode())
+
+    def test_typed_reference_prompts(self):
+        """Use real INT8 weights to exercise prefill and the first sampled token."""
+        for draft in ('A blue kite', 'It was 7!', 'A  little fox'):
+            ids = TOKENIZER.encode(draft, bos=True)
+            steps, text = self.run_script('rki' + '.' * len(ids), real=True, drafts=[draft])
+            self.assertEqual(steps[-1]['opening'], ids)
+            self.assertEqual(steps[-1]['cached'], len(ids))
+            self.assertEqual(steps[-1]['ids'], len(ids) + 1)
+            self.assertEqual(steps[-1]['state'], WRITING)
+            self.assertTrue(text.startswith(draft.encode()))
+            self.assertGreater(len(text), len(draft.encode()))
+
+    def test_typed_generation(self):
+        """Identical UTF-8 and seed yield identical tokens through the sampled path."""
+        n = len(TOKENIZER.encode(STARTERS[0], bos=True))
+        ticks = '.' * (n + 2)
+        steps, text = self.run_script('rki' + ticks + 'otxoooki', real=True,
+                                      drafts=[STARTERS[0], 'Next'])
+        _, expected = self.run_script('rx' + ticks, real=True)
+        self.assertEqual(steps[2 + len(ticks)]['text'], expected)
+        self.assertGreater(len(expected), len(STARTERS[0]))
+        self.assertEqual(steps[-1]['cached'], 0)
+        self.assertEqual(text, b'Next')
 
     def test_menu(self):
         """The selection wraps in both directions and idle frames do nothing."""

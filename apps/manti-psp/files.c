@@ -59,7 +59,7 @@ static int read_exact(void *source, unsigned char *dst, size_t bytes)
     return 0;
 }
 
-typedef enum { MODEL, VOCAB, PIECES } Asset;
+typedef enum { MODEL, VOCAB, PIECES, MERGES } Asset;
 
 /* Check file length before allocation. Only benchmark loads publish timings. */
 static int load_one(MantiFiles *files, const char *path, const char *name, unsigned expected,
@@ -89,6 +89,10 @@ static int load_one(MantiFiles *files, const char *path, const char *name, unsig
         SceOff pos = sceIoLseek(fd, 0, PSP_SEEK_SET);
         if (pos != 0) {
             io_error(files, "Rewind", (int)pos);
+        } else if (kind == MERGES) {
+            files->encoder = manti_encoder_load(read_exact, &source, expected,
+                                                 files->model.decoder.vocab_size);
+            result = files->encoder ? 0 : -1;
         } else if (kind == PIECES) {
             files->pieces = manti_pieces_load(read_exact, &source, expected,
                                                files->model.decoder.vocab_size);
@@ -127,6 +131,8 @@ static int load_one(MantiFiles *files, const char *path, const char *name, unsig
 /* Release the vocabulary before discarding the decoder's weight views. */
 void manti_files_free(MantiFiles *files)
 {
+    manti_encoder_free(files->encoder);
+    files->encoder = NULL;
     manti_pieces_free(files->pieces);
     files->pieces = NULL;
     manti_vocab_free(files->vocab);
@@ -138,6 +144,7 @@ void manti_files_free(MantiFiles *files)
 int manti_story_load(MantiFiles *files, MantiRam *ram, MantiProgress progress)
 {
     static const char model[] = STORY_DIR "manti-int8.manti";
+    static const char merges[] = STORY_DIR "manti.merges";
     static const char pieces[] = STORY_DIR "manti.pieces";
     if (load_one(files, model, model + sizeof STORY_DIR - 1, 16684608, MODEL, NULL, progress))
         goto fail;
@@ -149,6 +156,9 @@ int manti_story_load(MantiFiles *files, MantiRam *ram, MantiProgress progress)
     }
     manti_ram_sample(ram, NULL);
     if (load_one(files, pieces, pieces + sizeof STORY_DIR - 1, 25408, PIECES, NULL, NULL))
+        goto fail;
+    // Require the exact MB01 table paired with the frozen MP01 vocabulary.
+    if (load_one(files, merges, merges + sizeof STORY_DIR - 1, 23544, MERGES, NULL, NULL))
         goto fail;
     manti_ram_sample(ram, NULL);
     return 0;

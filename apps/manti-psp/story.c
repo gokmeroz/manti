@@ -63,18 +63,60 @@ void manti_story_vary(MantiStory *s, uint32_t seed)
 }
 
 /* Reset only on a new selection. Resume keeps every completed cache row. */
-void manti_story_begin(MantiStory *s, unsigned starter)
+static void begin(MantiStory *s, const uint32_t *ids, size_t count)
 {
-    const MantiStarter *opening = &starters[starter];
-    memcpy(s->ids, opening->ids, opening->count * sizeof *s->ids);
+    memcpy(s->ids, ids, count * sizeof *ids);
     manti_cache_reset(s->cache);
     // Starting a new story advances the seed independently of its length.
     s->random_state = s->next_seed++;
-    s->length = s->opening_ids = opening->count;
+    s->length = s->opening_ids = count;
     s->pause_at = s->length + STORY_PART;
     s->bytes = s->held = 0;
     s->state = update_text(s) ? STORY_FAILED : STORY_WRITING;
     s->opening_bytes = s->bytes;
+}
+
+/* Built-in openings already contain BOS and use the same cache reset. */
+void manti_story_begin(MantiStory *s, unsigned starter)
+{
+    const MantiStarter *opening = &starters[starter];
+    begin(s, opening->ids, opening->count);
+}
+
+/* Convert only characters the baked font can show faithfully. Reject
+ * controls and surrogate units, including pairs outside that repertoire.
+ * Each supported UTF-16 unit expands to at most two UTF-8 bytes. */
+MantiInput manti_story_type(MantiStory *s, const MantiEncoder *encoder,
+                            const uint16_t input[OSK_UNITS])
+{
+    unsigned char text[2 * OPENING_CHARS];
+    uint16_t scratch[sizeof text];
+    uint32_t ids[1 + OPENING_TOKENS] = {0};  // BOS is ID 0, never textual.
+    size_t bytes = 0, count = 0;
+    int visible = 0;
+    for (size_t i = 0; input[i]; ++i) {
+        if (i == OPENING_CHARS)
+            return INPUT_LONG;
+        uint16_t ch = input[i];
+        if (ch == 0x131) {
+            text[bytes++] = 0xc4;
+            text[bytes++] = 0xb1;
+        } else if (ch >= 32 && ch <= 126) {
+            text[bytes++] = (unsigned char)ch;
+        } else {
+            return INPUT_UNSUPPORTED;
+        }
+        visible |= ch != ' ';
+    }
+    if (!visible)
+        return INPUT_EMPTY;
+    // The validated loader supplies the encoder. With one scratch slot per
+    // byte, the only remaining size failure is an oversized token sequence.
+    if (manti_encode(encoder, text, bytes, scratch, sizeof text,
+                     ids + 1, OPENING_TOKENS, &count))
+        return INPUT_DENSE;
+    begin(s, ids, count + 1);
+    return INPUT_OK;
 }
 
 /* Accept a sentence only outside quotation marks. Otherwise the pause would
