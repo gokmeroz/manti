@@ -27,16 +27,47 @@ static size_t wrap_story(const MantiStory *s)
                       lines, MAX_LINES);
 }
 
+/* Count only active writing time. Keyboard time is never part of prefill. */
+static void start_story(MantiApp *app, int typed)
+{
+    app->typed = typed;
+    app->times = (StoryTimes){0};
+    app->scroll = 0;
+    app->screen = SCREEN_STORY;
+}
+
+/* Cancellation returns directly to the menu. An invalid draft is retained
+ * for retry but cannot affect the cache, sampler or selected preset. */
+void manti_app_typed(MantiApp *app, int result, const uint16_t input[OSK_UNITS])
+{
+    if (result > 0) {
+        app->screen = SCREEN_HOME;
+        return;
+    }
+    app->keyboard_code = result;
+    app->input_error = INPUT_KEYBOARD;
+    if (!result) {
+        memcpy(app->draft, input, sizeof app->draft);
+        app->draft[OSK_UNITS - 1] = 0;
+        app->input_error = manti_story_type(app->story, app->files->encoder, app->draft);
+    }
+    if (app->input_error == INPUT_OK)
+        start_story(app, 1);
+    else
+        app->screen = SCREEN_INPUT_ERROR;
+}
+
 /* Move through the menu in a loop, as the PSP system menus do not require
  * the user to find the end of a list. */
 static MantiAction update_home(MantiApp *app, unsigned pressed)
 {
     if (pressed & PRESS_CROSS) {
         // Show the opening before the first forward pass delays the display.
-        app->times = (StoryTimes){0};
         manti_story_begin(app->story, app->selected);
-        app->scroll = 0;
-        app->screen = SCREEN_STORY;
+        start_story(app, 0);
+    } else if (pressed & PRESS_SELECT) {
+        memset(app->draft, 0, sizeof app->draft);
+        return APP_TYPE;
     } else if (pressed & PRESS_TRIANGLE) {
         app->screen = SCREEN_CHECK;
     } else if (pressed & PRESS_UP) {
@@ -98,7 +129,23 @@ MantiAction manti_app_update(MantiApp *app, unsigned pressed)
             return APP_IDLE;
         app->screen = SCREEN_HOME;
         return APP_REDRAW;
+    case SCREEN_INPUT_ERROR:
+        if (pressed & PRESS_CROSS)
+            return APP_TYPE;
+        if (!(pressed & PRESS_CIRCLE))
+            return APP_IDLE;
+        app->screen = SCREEN_HOME;
+        return APP_REDRAW;
+    case SCREEN_OPENING_IDS:
+        if (!(pressed & PRESS_CIRCLE))
+            return APP_IDLE;
+        app->screen = SCREEN_STATS;
+        return APP_REDRAW;
     case SCREEN_STATS:
+        if (app->typed && (pressed & PRESS_CROSS)) {
+            app->screen = SCREEN_OPENING_IDS;
+            return APP_REDRAW;
+        }
         if (!(pressed & PRESS_CIRCLE))
             return APP_IDLE;
         app->screen = SCREEN_STORY;
@@ -189,9 +236,10 @@ static void draw_home(const MantiApp *app, MantiCanvas *c)
                     chosen ? INK : DOUGH);
         put(c, &manti_font_body, x, y + 1, "...", chosen ? INK : MUTED);
     }
-    int x = hint(c, MARGIN, ICON_CROSS, "Write this story");
+    int x = hint(c, MARGIN, ICON_CROSS, "Write");
     x = hint(c, x, ICON_DPAD, "Choose");
-    hint(c, x, ICON_TRIANGLE, "Hardware check");
+    x = hint(c, x, ICON_TRIANGLE, "Check");
+    put(c, &manti_font_small, x, FOOTER_Y + 6, "SELECT  Type opening", DOUGH);
 }
 
 /* Color the chosen opening differently from the generated continuation. */
@@ -301,7 +349,52 @@ static void draw_stats(const MantiApp *app, MantiCanvas *c)
         snprintf(value, sizeof value, "%u bytes", readings[i]);
         stat(c, 4 + i, labels[i], ram->sampled ? value : "-");
     }
-    hint(c, MARGIN, ICON_CIRCLE, "Back to story");
+    int x = hint(c, MARGIN, ICON_CIRCLE, "Back to story");
+    if (app->typed)
+        hint(c, x, ICON_CROSS, "Opening IDs");
+}
+
+/* Show actual encoder output only in the diagnostic view. Six columns fit
+ * the largest four-digit ID and six rows cover 32 tokens plus BOS. */
+static void draw_ids(const MantiStory *s, MantiCanvas *c)
+{
+    put(c, &manti_font_body, MARGIN, 12, "Opening IDs", SAFFRON);
+    put_right(c, 15, "Includes start ID 0", TAN);
+    for (size_t i = 0; i < s->opening_ids; ++i) {
+        char id[12];
+        snprintf(id, sizeof id, "%u", (unsigned)s->ids[i]);
+        put(c, &manti_font_body, MARGIN + 72 * (int)(i % 6),
+            52 + 29 * (int)(i / 6), id, DOUGH);
+    }
+    hint(c, MARGIN, ICON_CIRCLE, "Back to stats");
+}
+
+/* Explain each rejection without exposing tokenizer details on story screens. */
+static void draw_input_error(const MantiApp *app, MantiCanvas *c)
+{
+    static const char *const reasons[] = {
+        [INPUT_EMPTY] = "The opening is empty.",
+        [INPUT_LONG] = "The opening is too long.",
+        [INPUT_UNSUPPORTED] = "Some characters cannot be shown.",
+        [INPUT_DENSE] = "This opening needs too much space.",
+        [INPUT_KEYBOARD] = "The keyboard could not open."
+    };
+    static const char *const help[] = {
+        [INPUT_EMPTY] = "Type a few words to begin your story.",
+        [INPUT_LONG] = "Shorten it to 64 characters or fewer.",
+        [INPUT_UNSUPPORTED] = "Use English letters, numbers, spaces and basic punctuation.",
+        [INPUT_DENSE] = "Try fewer words or simpler spelling.",
+        [INPUT_KEYBOARD] = "Try again or choose an opening from the menu."
+    };
+    paragraph(c, 40, reasons[app->input_error], SAFFRON);
+    paragraph(c, 94, help[app->input_error], DOUGH);
+    if (app->keyboard_code) {
+        char code[32];
+        snprintf(code, sizeof code, "Error code 0x%08X", (unsigned)app->keyboard_code);
+        put(c, &manti_font_small, MARGIN, 188, code, MUTED);
+    }
+    int x = hint(c, MARGIN, ICON_CROSS, app->keyboard_code ? "Try again" : "Edit opening");
+    hint(c, x, ICON_CIRCLE, "Back to menu");
 }
 
 static void draw_check(MantiCanvas *c)
@@ -360,6 +453,12 @@ void manti_app_draw(const MantiApp *app, MantiCanvas *c)
         break;
     case SCREEN_STATS:
         draw_stats(app, c);
+        break;
+    case SCREEN_INPUT_ERROR:
+        draw_input_error(app, c);
+        break;
+    case SCREEN_OPENING_IDS:
+        draw_ids(app->story, c);
         break;
     case SCREEN_PROBLEM:
         draw_problem(app, c);

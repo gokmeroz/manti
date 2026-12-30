@@ -1,8 +1,8 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 41 ran once on PSP, repeat pending
+**Status:** G0–G4 passed / Step 42 typed openings await physical verification
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-30
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -227,6 +227,11 @@ produced a 32-word paused story on the PSP-3006 at 222/111 MHz.
 The app displayed 0.453 tokens/s after the first token. See the
 [physical record](benchmarks/results/2026-12-29_psp3006_step41.json).
 A second run with the same opening is pending.
+
+**2026-12-30 desktop Step 42 typed openings.** The host UI runner matched
+the Python IDs for eight typed inputs. Both local suites passed 227 tests.
+Two builds matched. The [physical checklist](docs/step42.md) remains open.
+See the [host record](benchmarks/results/2026-12-30_step42_openings.json).
 
 ## 3. Project phases and release boundaries
 
@@ -620,7 +625,7 @@ for f in "$OUT"/*.ppm; do sips -s format png "$f" --out "${f%.ppm}.png"; done
 ```
 
 - Host images do not show device colors, speed or button response. Ask the owner to try the build on the PSP before committing an interface change.
-- Copy a trial build only when the owner asks. Put it in its own folder under `ms0:/PSP/GAME/`, currently `MantiTestUI`, so the last verified app stays installed. V0.4 reads Mantı INT8 and MP01 from `MantiTestUI`. Keep the original `ms0:/PSP/GAME/Manti/` assets for the separate hardware check. Compare SHA-256 hashes after copying and eject the card.
+- Copy a trial build only when the owner asks. Put it in its own folder under `ms0:/PSP/GAME/`, currently `MantiTestUI`, so the last verified app stays installed. The Step 42 trial reads Mantı INT8, MP01 and MB01 (manti.merges) from `MantiTestUI`. Keep the original `ms0:/PSP/GAME/Manti/` assets for the separate hardware check. Compare SHA-256 hashes after copying and eject the card.
 - The menu title is set in `apps/manti-psp/Makefile` and also appears in `bench.c`, the application README and `tests/test_psp_package.py`. Change all four together.
 
 ### Required code comments

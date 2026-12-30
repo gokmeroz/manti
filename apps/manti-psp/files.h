@@ -3,6 +3,7 @@
 #define MANTI_PSP_FILES_H
 
 #include "timing.h"
+#include "manti/encoder.h"
 #include "manti/model.h"
 #include "manti/pieces.h"
 #include "manti/vocab.h"
@@ -18,6 +19,7 @@ typedef struct {
     MantiModel model;
     MantiVocab *vocab;
     MantiPieces *pieces;
+    MantiEncoder *encoder;
     MantiFileProblem problem;
     const char *name;
     int code;
@@ -31,7 +33,7 @@ int manti_files_load(MantiFiles *files, MantiRam *ram, MantiTrial *trial);
 typedef void (*MantiProgress)(unsigned done, unsigned total);
 int manti_story_load(MantiFiles *files, MantiRam *ram, MantiProgress progress);
 
-/* Release both owners after the last use of their borrowed views. */
+/* Release all owners after the last use of their borrowed views. */
 void manti_files_free(MantiFiles *files);
 
 #endif

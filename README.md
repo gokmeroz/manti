@@ -35,8 +35,10 @@ Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 | [Story app](apps/manti-psp/README.md) | V0.4 [ran on the PSP](docs/step40.md) with Mantı INT8 for one opening. All five ran on the host |
 | First Mantı model (G4) | Passed. [Training and evaluation](docs/step34.md), [desktop exports](docs/step35.md) and [physical results](docs/step36.md) |
 
-In the story app you choose one of five openings, and the PSP writes the rest. You cannot type your own opening yet.
-Each opening gives the same story. This early checkpoint often repeats phrases and changes characters.
+Choose one of five openings or press SELECT to type your own in the
+[Step 42 trial build](docs/step42.md). Typed openings passed host tests and
+await a physical PSP trial. [Seeded sampling](docs/step41.md) can vary the
+continuation. This early checkpoint often repeats phrases and changes characters.
 Press Triangle during a pause to see how long the first word took and how fast the PSP is writing.
 
 ### stories260K on a physical PSP-3006

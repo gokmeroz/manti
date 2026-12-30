@@ -5,6 +5,8 @@
 #include <pspctrl.h>
 #include <pspdisplay.h>
 #include <pspge.h>
+#include <pspgu.h>
+#include <psputility.h>
 #include <psppower.h>
 #include <stdlib.h>
 #include <string.h>
@@ -51,7 +53,7 @@ static unsigned read_presses(void)
     static const struct { unsigned psp, press; } map[] = {
         {PSP_CTRL_CROSS, PRESS_CROSS}, {PSP_CTRL_CIRCLE, PRESS_CIRCLE},
         {PSP_CTRL_TRIANGLE, PRESS_TRIANGLE}, {PSP_CTRL_UP, PRESS_UP},
-        {PSP_CTRL_DOWN, PRESS_DOWN}
+        {PSP_CTRL_DOWN, PRESS_DOWN}, {PSP_CTRL_SELECT, PRESS_SELECT}
     };
     SceCtrlLatch latch;
     unsigned pressed = 0;
@@ -63,11 +65,108 @@ static unsigned read_presses(void)
     return pressed;
 }
 
+static int page;
+
+/* The system keyboard draws through GU. Lend it only the two app pages,
+ * keeping the hardware check's page zero untouched. No depth buffer needed. */
+static void keyboard_display(unsigned int *list)
+{
+    sceGuStart(GU_DIRECT, list);
+    sceGuDrawBuffer(GU_PSM_8888, (void *)PAGE_BYTES, STRIDE);
+    sceGuDispBuffer(CANVAS_WIDTH, CANVAS_HEIGHT, (void *)(2 * PAGE_BYTES), STRIDE);
+    sceGuOffset(2048 - CANVAS_WIDTH / 2, 2048 - CANVAS_HEIGHT / 2);
+    sceGuViewport(2048, 2048, CANVAS_WIDTH, CANVAS_HEIGHT);
+    sceGuScissor(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    sceGuEnable(GU_SCISSOR_TEST);
+    sceGuFinish();
+    sceGuSync(GU_SYNC_FINISH, GU_SYNC_WHAT_DONE);
+    sceDisplayWaitVblankStart();
+    sceGuDisplay(GU_TRUE);
+}
+
+/* Run the SDK dialog through shutdown before handing display and input
+ * back to the story. Static storage keeps all async OSK pointers valid. */
+static int keyboard(uint16_t *draft, uint16_t *output)
+{
+    static unsigned int list[4096] __attribute__((aligned(16)));
+    static SceUtilityOskParams params;
+    static SceUtilityOskData field;
+    static unsigned short label[64];
+    const char *title = "Story opening (up to 64 characters)";
+    for (size_t i = 0; title[i]; ++i)
+        label[i] = (unsigned short)title[i];
+    memset(&params, 0, sizeof params);
+    memset(&field, 0, sizeof field);
+    memset(output, 0, OSK_UNITS * sizeof *output);
+    field.language = PSP_UTILITY_OSK_LANGUAGE_DEFAULT;
+    field.lines = 1;
+    field.unk_24 = 1;  // Single field, as in the pinned SDK OSK sample.
+    field.inputtype = PSP_UTILITY_OSK_INPUTTYPE_ALL;
+    field.desc = label;
+    field.intext = draft;
+    field.outtext = output;
+    field.outtextlength = OSK_UNITS;
+    field.outtextlimit = OSK_UNITS - 1;
+    params.base.size = sizeof params;
+    params.base.graphicsThread = 17;
+    params.base.accessThread = 19;
+    params.base.fontThread = 18;
+    params.base.soundThread = 16;
+    params.datacount = 1;
+    params.data = &field;
+    int rc = sceUtilityGetSystemParamInt(PSP_SYSTEMPARAM_ID_INT_LANGUAGE, &params.base.language);
+    if (rc < 0)
+        return rc;
+    rc = sceUtilityGetSystemParamInt(PSP_SYSTEMPARAM_ID_INT_BUTTON_SWAP, &params.base.buttonSwap);
+    if (rc < 0)
+        return rc;
+
+    rc = sceGuInit();
+    if (rc < 0)
+        return rc;
+    keyboard_display(list);
+    page = 1;
+    rc = sceUtilityOskInitStart(&params);
+    int closing = 0, update_error = 0;
+    while (rc >= 0) {
+        int status = sceUtilityOskGetStatus();
+        if (status <= PSP_UTILITY_DIALOG_NONE) {
+            rc = status < 0 ? status : params.base.result;
+            break;
+        }
+        sceGuStart(GU_DIRECT, list);
+        sceGuClearColor(MANTI_RGB(34, 20, 10));
+        sceGuClear(GU_COLOR_BUFFER_BIT);
+        sceGuFinish();
+        sceGuSync(GU_SYNC_FINISH, GU_SYNC_WHAT_DONE);
+        if (status == PSP_UTILITY_DIALOG_VISIBLE && !closing)
+            rc = sceUtilityOskUpdate(1);
+        if ((status == PSP_UTILITY_DIALOG_QUIT || rc < 0) && !closing) {
+            update_error = rc;
+            rc = sceUtilityOskShutdownStart();
+            closing = 1;
+        }
+        sceDisplayWaitVblankStart();
+        sceGuSwapBuffers();
+        page = !page;
+    }
+    sceGuTerm();
+    if (update_error < 0)
+        return update_error;
+    if (rc < 0)
+        return rc;
+    if (field.result == PSP_UTILITY_OSK_RESULT_CANCELLED || rc > 0)
+        return 1;
+    // An unchanged retry still refers to the initial input.
+    if (field.result == PSP_UTILITY_OSK_RESULT_UNCHANGED)
+        memcpy(output, draft, OSK_UNITS * sizeof *output);
+    return 0;
+}
+
 /* Copy to the hidden page through its uncached address, then swap at the
  * next vertical blank. Wait for the swap before the old page is reused. */
 static void present(const MantiApp *app)
 {
-    static int page;
     MantiCanvas canvas = {pixels};
     manti_app_draw(app, &canvas);
     page = !page;
@@ -146,6 +245,13 @@ int main(void)
         if (action == APP_IDLE) {
             sceDisplayWaitVblankStart();
             continue;
+        }
+        if (action == APP_TYPE) {
+            static uint16_t output[OSK_UNITS];
+            int result = keyboard(app.draft, output);
+            read_presses();  // Never interpret OSK confirmation as a story button.
+            manti_app_typed(&app, result, output);
+            start = sceKernelGetSystemTimeWide();
         }
         if (action == APP_CHECK) {
             // The benchmark measures heap use from an empty start.

@@ -1,0 +1,80 @@
+{
+  "step": 42,
+  "date": "2026-12-30",
+  "environment": "host with simulated UTF-16 keyboard results and offline PSP cross-build",
+  "physical_test": "pending",
+  "base_commit": "8603b7f71dc508a08a1252e8adb2eeae46ff0703",
+  "changed_build_inputs_sha256": {
+    "apps/manti-psp/Makefile": "a8945d9e846094e3ccbf620d17bfc0d3318dcf38111f41549235d61d588f5cbd",
+    "apps/manti-psp/app.c": "ce8c0f3caf1a543201ec3e685b118c0309f32d8a9e4f49675d9a867f6cbab9cb",
+    "apps/manti-psp/app.h": "05d6f67288dd0415ae69a41bf4a90ec4bbdc2507dcc0f419261b8cedb7d2389f",
+    "apps/manti-psp/files.c": "d536724722244521184bbc3687991a81e31d7ea58a032b41ca0fc1b0b6dc1bd0",
+    "apps/manti-psp/files.h": "2350bde9de316b3bada30ab325bdb89c440971097af8547035d49c2f75abb9f5",
+    "apps/manti-psp/main.c": "af3f03ac8944acae38054b24f9769c277297237e33dfb2e5b072e8b2f414803e",
+    "apps/manti-psp/story.c": "3b28aec63c31249c3a435e4292d2f5cb83cb094ad86d39562bd4a6c6ed198471",
+    "apps/manti-psp/story.h": "6dea577acdba51301ede4b94eb6de0b0c660152d35cf999c1a49ac1c2951ee7a"
+  },
+  "keyboard_limits": {
+    "characters": 64,
+    "encoded_ids_before_bos": 32
+  },
+  "host_profile": "Mantı INT8",
+  "host_seed": 0,
+  "prompts": [
+    {
+      "text": "A blue kite",
+      "python_and_host_ids": [
+        0,
+        34,
+        1522,
+        1934
+      ],
+      "host_first_step_text": "A blue kiteal"
+    },
+    {
+      "text": "It was 7!",
+      "python_and_host_ids": [
+        0,
+        1346,
+        317,
+        222,
+        24,
+        2
+      ],
+      "host_first_step_text": "It was 7! A"
+    },
+    {
+      "text": "A  little fox",
+      "python_and_host_ids": [
+        0,
+        34,
+        222,
+        859,
+        1413
+      ],
+      "host_first_step_text": "A  little foxl"
+    }
+  ],
+  "build": {
+    "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+    "platform": "linux/amd64",
+    "identical_builds": 2,
+    "package_bytes": 262216,
+    "payload_sha256": "97172ff9d3569cdebfd4e592f108bffc77c616f406561cd5278d331042b653be",
+    "files_sha256": {
+      "apps/manti-psp/EBOOT.PBP": "76b5b424004bdbe01ae39848f73d75b6d6d7d528f4af5bbb505d563a9f48772e",
+      "apps/manti-psp/FONT-LICENSE.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "models/manti-v0.1/manti-int8.manti": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b",
+      "models/manti-v0.1/manti.pieces": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40",
+      "models/manti-v0.1/manti.merges": "5f35acac99307f70f3618ded1b6d04eb178dfd7a65973f58f0af2d6ee12c3920"
+    }
+  },
+  "tests": {
+    "host_passed": 227,
+    "host_skipped": 0,
+    "sanitized_passed": 227,
+    "sanitized_skipped": 0,
+    "mantibench_helpers": "passed",
+    "screens_inspected": 13
+  }
+}

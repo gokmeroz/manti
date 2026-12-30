@@ -13,6 +13,9 @@ import zlib
 from scalar_support import ROOT
 from test_model import build_runner, stories260k
 
+sys.path.insert(0, str(ROOT))
+from tools.export_merges import merges
+
 
 def fixture(repeat_id=None, last_ids=(1, 7)):
     """Build a fixed-size synthetic model. Default scores tie at zero.
@@ -99,8 +102,18 @@ class PSPFilesTest(unittest.TestCase):
         table = folder / 'manti.pieces'
         if not self.model.exists() or not table.exists():
             self.skipTest('Prepare the optional files in docs/step35.md')
-        result = subprocess.run([self.runner, self.model, table, 'story'], capture_output=True)
-        self.assertEqual((result.returncode, result.stderr), (0, b''), result.stdout)
+        # The third file can fail after both larger owners are resident.
+        args = [self.runner, self.model, table, 'story']
+        missing = subprocess.run(args, capture_output=True)
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn(b'Problem 1 manti.merges', missing.stdout)
+        path = self.folder / 'merges'
+        for data, problem in [(b'bad', 2), (bytes(23544), 4), (merges(), 0)]:
+            path.write_bytes(data)
+            result = subprocess.run([*args, path], capture_output=True)
+            self.assertEqual((result.returncode, result.stderr), (2 if problem else 0, b''), result.stdout)
+            if problem:
+                self.assertIn(f'Problem {problem} manti.merges'.encode(), result.stdout)
         self.check_load('story', 'Problem 2 manti.pieces')
         self.vocab.write_bytes(bytes(25408))
         self.check_load('story', 'Problem 4 manti.pieces')

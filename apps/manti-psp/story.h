@@ -3,6 +3,7 @@
 #ifndef MANTI_PSP_STORY_H
 #define MANTI_PSP_STORY_H
 
+#include "manti/encoder.h"
 #include "manti/greedy.h"
 #include "manti/sampling.h"
 #include "manti/pieces.h"
@@ -57,6 +58,16 @@ void manti_story_vary(MantiStory *story, uint32_t seed);
 
 /* Replace the current story. The opening is readable at once. */
 void manti_story_begin(MantiStory *story, unsigned starter);
+
+/* The OSK accepts more than the app limit so a long opening gets an
+ * actionable error. Reserve BOS separately and at least 95 story slots. */
+enum { OSK_UNITS = 128, OPENING_CHARS = 64, OPENING_TOKENS = 32 };
+typedef enum { INPUT_OK, INPUT_EMPTY, INPUT_LONG, INPUT_UNSUPPORTED,
+               INPUT_DENSE, INPUT_KEYBOARD } MantiInput;
+
+/* Validate a bounded, zero-terminated UTF-16 field before replacing a story. */
+MantiInput manti_story_type(MantiStory *story, const MantiEncoder *encoder,
+                            const uint16_t input[OSK_UNITS]);
 
 /* Feed one ID while WRITING. Pause after a complete sentence. */
 void manti_story_step(MantiStory *story);
