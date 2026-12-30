@@ -7,7 +7,33 @@
 **v0.2 remains open.** Step 39 verified the [cache diagnostic](step39.md)
 at 32, 128 and 256 positions. Step 41 recorded [one sampled story](step41.md).
 Neither run measured the current app with the keyboard and encoder loaded.
-The new package has not been tried on physical hardware.
+On 2026-12-30 the owner typed `A blue kitty` and photographed a
+[26-word paused story and Story stats](../benchmarks/results/2026-12-30_psp3006_step43.json).
+At 222/111 MHz the PSP loaded in 13.808 s and displayed the first word
+after 12.745 s. The next 29 tokens took 63.696 s (0.455 tokens/s).
+Peak sampled heap was 18,939,288 bytes. Python and host C returned
+`0 34 1522 2080 2699`. The PSP ID and details screens remain unverified.
+This additional prompt is separate from the planned four-ID kite trial.
+
+## Second typed opening on 2026-12-30
+
+[The PSP](../benchmarks/results/2026-12-30_psp3006_step43_run2.json)
+processed `A boy named Mert from Istanbul` in 26.808 s (13 IDs).
+The first token and first word both appeared at 27.243 s. The next
+46 tokens took 101.701 s. The app displayed 0.452 tokens/s. Startup heap
+and peak story heap both measured 18,939,288 bytes.
+
+A host replay of seed 19779308 reproduced the 42 visible words and
+59 cached positions. The continuation began with `oomor` without a space,
+then switched to Mia. Only the count of opening IDs is visible in the
+photos. This run is separate from the planned timing trials.
+
+```sh
+OUT=$(mktemp -d)
+sed 's/manti_story_vary(app.story, 0);/manti_story_vary(app.story, 19779308);/' tests/psp_ui_runner.c > "$OUT/replay.c"
+cc -std=c99 -O2 -ffp-contract=off -Iruntime/include -Iapps/manti-psp "$OUT/replay.c" apps/manti-psp/{app,canvas,story}.c runtime/src/*.c runtime/kernels/scalar/*.c -lm -o "$OUT/ui"
+.venv/bin/python -B -c 'import sys; sys.stdout.buffer.write("A boy named Mert from Istanbul\0".encode("utf-16-le"))' | "$OUT/ui" models/manti-v0.1/{manti-int8.manti,manti.pieces} rkiw
+```
 
 ## Regression checks
 
@@ -61,7 +87,7 @@ openings can produce awkward continuations. On the host with seed 0,
 `A blue kite` continued with `al named a small`. The gate concerns
 interactive text, not factual question answering.
 
-## Physical trial · pending
+## Planned physical trials · pending
 
 Use the [five-file installation procedure](../apps/manti-psp/README.md#expected-operation-on-the-psp)
 and verify the Step 43 hashes. Keep the existing Manti hardware-check

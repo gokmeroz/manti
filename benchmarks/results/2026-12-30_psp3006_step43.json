@@ -1,0 +1,46 @@
+{
+  "step": 43,
+  "date": "2026-12-30",
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": null,
+  "source_commit": "75e77cc2080233349a1eb5537563e9f875610501",
+  "build_record": "2026-12-30_step43_build.json",
+  "package_sha256": "a426d3e1acdba70587e2757e77f565d2e5965616df28621e74d2af320447690a",
+  "profile": "Mantı INT8",
+  "photos_sha256": {
+    "IMG_9436.HEIC": "102e6c0dfd57d25b5e2da9586f352575378d175e6a05951a571754c4c5869832",
+    "IMG_9437.HEIC": "a0a8bf4f6d812c10d7c3ae18de78ae8dd47f0a6ad06e3b22e51f7b232dcab297"
+  },
+  "cpu_mhz": 222,
+  "bus_mhz": 111,
+  "typed_opening": "A blue kitty",
+  "host_reference_ids": [
+    0,
+    34,
+    1522,
+    2080,
+    2699
+  ],
+  "device_opening_ids": null,
+  "seed": null,
+  "screen": "Paused",
+  "displayed_words": 26,
+  "visible_text": "A blue kitty, a boy named Rita stood alone. \"I can share you!\" she said. The girl felt a strange inside, where it was a story.",
+  "load_ms": 13808,
+  "first_word_ms": 12745,
+  "first_token_ms": null,
+  "prefill_ms": null,
+  "after_load_memory": null,
+  "tokens_after_first": 29,
+  "writing_after_first_ms": 63696,
+  "displayed_tokens_per_second": 0.455,
+  "sampled_peak_heap_bytes": 18939288,
+  "min_free_arena_bytes": 12904,
+  "min_free_partition_bytes": 29282304,
+  "min_largest_free_block_bytes": 29024256,
+  "notes": [
+    "IMG_9436 shows the paused story. IMG_9437 shows Story stats nine seconds later. Treated as one trial.",
+    "Additional opening outside the planned 4/16/32-ID trials. Python and host C agreed. No on-device ID or details photo supplied."
+  ]
+}

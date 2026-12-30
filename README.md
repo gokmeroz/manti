@@ -36,8 +36,8 @@ Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 | First Mantı model (G4) | Passed. [Training and evaluation](docs/step34.md), [desktop exports](docs/step35.md) and [physical results](docs/step36.md) |
 
 Choose one of five openings or press SELECT to type your own in the
-[Step 42 trial build](docs/step42.md). Typed openings passed host tests and
-await a physical PSP trial. [Seeded sampling](docs/step41.md) can vary the
+[Step 42 trial build](docs/step42.md). The [Step 43 trial](docs/step43.md) generated a story
+from a typed opening on the PSP. [Seeded sampling](docs/step41.md) can vary the
 continuation. This early checkpoint often repeats phrases and changes characters.
 Press Triangle during a pause to see how long the first word took and how fast the PSP is writing.
 

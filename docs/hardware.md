@@ -3,6 +3,19 @@
 Each entry is labelled as **measured** (from hardware output), **verified** (checked by the agent on the host)
 or **hypothesis**. Machine-readable results are in `benchmarks/results/`.
 
+## 2026-12-30 · Typed opening on the PSP-3006 (measured)
+
+[One Step 43 run](../benchmarks/results/2026-12-30_psp3006_step43.json)
+with `A blue kitty` reached a 26-word pause at 222/111 MHz. The minimum
+free partition was 29,282,304 bytes and the minimum largest block was
+29,024,256 bytes. See [Step 43](step43.md) for remaining checks.
+
+[The second typed story](../benchmarks/results/2026-12-30_psp3006_step43_run2.json)
+reached 59 cached positions at 222/111 MHz. Heap use after loading and
+the sampled story peak both measured 18,939,288 bytes. The PSP displayed
+0.484 tokens/s for prefill and 0.452 tokens/s after the first token.
+The identical load readings may describe a single launch.
+
 ## 2026-12-10: Source provenance resolved (verified)
 
 - The owner's build directory `~/Desktop/MantiBench` contains `EBOOT.PBP` with SHA-256 `5fa07384…`,

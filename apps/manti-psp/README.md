@@ -33,8 +33,8 @@ you to shorten the opening, press X to edit or O for the menu.
 After pausing a typed story, press Triangle then X to see **Opening IDs**.
 Press O twice to get back to the story. From Story stats, SELECT opens
 [Story details](../../docs/step43.md) for timing, seed and memory after
-loading. Press O to return. Story stats tracks memory per story. The system keyboard and ID check
-await a physical trial.
+loading. Press O to return. Story stats tracks memory per story. Two typed openings ran on the PSP.
+The on-device ID comparison is pending.
 
 The app pauses at sentence boundaries after
 30 new tokens and finishes at a sentence boundary from position 100,
