@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Step 42 typed openings await physical verification
+**Status:** G0–G4 passed / Steps 42 and 43 await physical verification
 
 **Last updated:** 2026-12-30
 
@@ -232,6 +232,11 @@ A second run with the same opening is pending.
 the Python IDs for eight typed inputs. Both local suites passed 227 tests.
 Two builds matched. The [physical checklist](docs/step42.md) remains open.
 See the [host record](benchmarks/results/2026-12-30_step42_openings.json).
+
+**2026-12-30 desktop Step 43 review.** Cached and full native inference
+matched exactly on 1,498 held-out targets per precision across FP32,
+INT8 and INT4. See the [quality sample](benchmarks/results/2026-12-30_step43_quality.json)
+and [trial checklist](docs/step43.md). The v0.2 gate remains open.
 
 ## 3. Project phases and release boundaries
 

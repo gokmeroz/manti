@@ -32,6 +32,9 @@ typedef struct {
     MantiCache *cache;
     const MantiPieces *pieces;
     size_t opening_ids;
+    uint64_t (*now_us)(void);  // Optional monotonic clock for prompt forwards only.
+    uint64_t prefill_us;
+    int timer_failed;
     MantiStoryState state;
     size_t length, pause_at;
     uint32_t ids[STORY_IDS];

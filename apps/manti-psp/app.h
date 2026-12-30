@@ -15,7 +15,7 @@ enum {
 
 typedef enum {
     SCREEN_LOADING, SCREEN_HOME, SCREEN_STORY, SCREEN_CHECK, SCREEN_PROBLEM, SCREEN_STATS,
-    SCREEN_INPUT_ERROR, SCREEN_OPENING_IDS
+    SCREEN_INPUT_ERROR, SCREEN_OPENING_IDS, SCREEN_METRICS
 } MantiScreen;
 
 /* What main.c must do after an update. LOAD and CHECK need the platform. */
@@ -38,7 +38,8 @@ typedef struct {
     unsigned load_percent;
     uint64_t load_us;
     int cpu, bus;
-    MantiRam ram;
+    MantiRam ready;  // Single sample after loading all assets and the cache.
+    MantiRam ram;    // Extrema since starting this story, including pauses at frame boundaries.
     StoryTimes times;
     MantiInput input_error;
     int keyboard_code, typed;

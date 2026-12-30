@@ -1,6 +1,7 @@
 """Compare every incremental position with independent Python and full native logits."""
 
 import json
+import math
 from pathlib import Path
 import subprocess
 import tempfile
@@ -39,6 +40,23 @@ class CacheTests(unittest.TestCase):
         expected = decoder.reference(model, ids)
         for score, ref in zip(actual["scores"], expected, strict=True):
             self.assertAlmostEqual(score, ref, delta=1e-5 * (1 + abs(ref)))
+
+    def test_teacher_forcing(self):
+        """Check both NLL sums against Python, including the last shifted target."""
+        model, _ = decoder.fixture(2)
+        model.context_limit = 4
+        self.path.write_bytes(serialize(model))
+        ids = [1, 4, 7, 2, 15]
+        result = json.loads(subprocess.check_output(
+            [self.runner, self.path, '--quality', *map(str, ids)]))
+        scores = decoder.reference(model, ids[:-1])
+        expected = 0.
+        for i, target in enumerate(ids[1:]):
+            row = scores[i * 16:(i + 1) * 16]
+            expected += math.log(math.fsum(math.exp(x) for x in row)) - row[target]
+        self.assertEqual(result['logits'], 64)
+        for key in ('full_nll', 'cached_nll'):
+            self.assertAlmostEqual(result[key], expected, delta=1e-5)
 
     def test_single_position(self):
         """Reset a one-slot cache and reject the next token without eviction."""

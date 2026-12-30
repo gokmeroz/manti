@@ -67,6 +67,8 @@ static void begin(MantiStory *s, const uint32_t *ids, size_t count)
 {
     memcpy(s->ids, ids, count * sizeof *ids);
     manti_cache_reset(s->cache);
+    s->prefill_us = 0;
+    s->timer_failed = 0;
     // Starting a new story advances the seed independently of its length.
     s->random_state = s->next_seed++;
     s->length = s->opening_ids = count;
@@ -139,10 +141,20 @@ void manti_story_step(MantiStory *s)
     if (s->state != STORY_WRITING)
         return;
     size_t pos = manti_cache_length(s->cache);
+    // Exclude display, pauses, sampling and text conversion from prefill.
+    int measuring = s->now_us && pos < s->opening_ids && !s->timer_failed;
+    uint64_t start = measuring ? s->now_us() : 0;
     if (pos >= s->length || s->length >= STORY_IDS ||
         manti_cache_step(s->cache, s->ids[pos], s->logits, STORY_VOCAB)) {
         s->state = STORY_FAILED;
         return;
+    }
+    if (measuring) {
+        uint64_t end = s->now_us();
+        if (end <= start || end - start > UINT64_MAX - s->prefill_us)
+            s->timer_failed = 1;
+        else
+            s->prefill_us += end - start;
     }
     if (pos + 1 < s->length)
         return;

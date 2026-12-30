@@ -6,6 +6,7 @@
  * c cancels and e simulates an SDK error. MANTI_MERGES overrides the table.
  * r enables the PSP sampling preset with seed zero for replay.
  * l and v render reading and validation, h returns to the menu.
+ * f freezes the synthetic prompt clock to simulate a timer failure.
  * m checks timing arithmetic with a test interval, without using a host clock.
  * After each step, print the screen, selection, scroll, state, ID count and
  * the story bytes in hexadecimal. */
@@ -14,6 +15,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+/* Simulate 250 ms per forward. Never use host timings as PSP evidence. */
+static int frozen;
+static uint64_t test_clock(void)
+{
+    static uint64_t now;
+    if (!frozen)
+        now += 250000;
+    return now;
+}
 
 static int read_exact(void *source, unsigned char *dst, size_t bytes)
 {
@@ -73,6 +84,7 @@ int main(int argc, char **argv)
     app.files = &files;
     app.story = manti_story_create(&files.model.decoder, files.pieces);
     assert(app.story);
+    app.story->now_us = test_clock;
     // An exact heap allocation lets the sanitizer catch drawing outside it.
     MantiCanvas canvas = {malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint32_t))};
     assert(canvas.pixels);
@@ -107,6 +119,8 @@ int main(int argc, char **argv)
         } else if (*step == 'w') {
             while (app.story->state == STORY_WRITING)
                 action = manti_app_update(&app, 0);
+        } else if (*step == 'f') {
+            frozen = 1;
         } else if (*step == 'm') {
             manti_app_presented(&app, 1000000);
         } else if (*step == 'l' || *step == 'v') {
@@ -125,12 +139,14 @@ int main(int argc, char **argv)
         manti_app_draw(&app, &canvas);
         if (*step == 's')
             save(&canvas, argv[4], images++);
-        printf("%c action=%d screen=%d selected=%u scroll=%u state=%d ids=%u cached=%u first=%u span=%u error=%d opening=", *step,
+        printf("%c action=%d screen=%d selected=%u scroll=%u state=%d ids=%u cached=%u first=%u span=%u error=%d ttft=%u prefill=%u failed=%d opening=", *step,
                (int)action, (int)app.screen, app.selected, (unsigned)app.scroll,
                (int)app.story->state, (unsigned)app.story->length,
                (unsigned)manti_cache_length(app.story->cache),
                (unsigned)app.times.first_word_us,
-               (unsigned)(app.times.last_token_us - app.times.first_token_us), (int)app.input_error);
+               (unsigned)(app.times.last_token_us - app.times.first_token_us), (int)app.input_error,
+               (unsigned)app.times.first_token_us, (unsigned)app.story->prefill_us,
+               app.story->timer_failed);
         for (size_t i = 0; i < app.story->opening_ids; ++i)
             printf("%s%u", i ? "," : "", (unsigned)app.story->ids[i]);
         printf(" text=");
