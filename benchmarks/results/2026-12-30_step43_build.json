@@ -3,7 +3,7 @@
   "issue": 86,
   "date": "2026-12-30",
   "environment": "desktop and offline PSP cross-build",
-  "physical_test": "pending",
+  "physical_test": "Two additional typed openings recorded in 2026-12-30_psp3006_step43.json and 2026-12-30_psp3006_step43_run2.json. Planned trials pending.",
   "gate": "open",
   "base_commit": "454124e95b549e458e06ab246d986d0a1c300f0e",
   "changed_build_inputs_sha256": {
@@ -121,5 +121,24 @@
   "quality_probe_sha256": {
     "tests/check_step43.py": "381b145c6ecc65709eff5b6071127dd1da30fee9f0f97988eee9ef76c7724d5c",
     "tests/cache_runner.c": "e23c5589747407a7167a5d0519b8f6d4a1a8af3088e4bdd08fb429e599feb4a8"
+  },
+  "deployment": {
+    "date": "2026-12-30",
+    "source_commit": "75e77cc2080233349a1eb5537563e9f875610501",
+    "directory": "ms0:/PSP/GAME/MantiTestUI/",
+    "previous_step": 41,
+    "backup_files_verified": 4,
+    "step28_assets_verified": 4,
+    "replaced": [
+      "EBOOT.PBP"
+    ],
+    "added": [
+      "manti.merges"
+    ],
+    "readback_matched_build_files_sha256": true,
+    "preexisting_metadata_left_in_place": [
+      "._EBOOT.PBP"
+    ],
+    "safe_eject": true
   }
 }

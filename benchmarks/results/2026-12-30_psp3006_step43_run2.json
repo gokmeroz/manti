@@ -1,0 +1,69 @@
+{
+  "step": 43,
+  "date": "2026-12-30",
+  "device": "PSP-3006",
+  "environment": "physical",
+  "firmware": null,
+  "source_commit": "75e77cc2080233349a1eb5537563e9f875610501",
+  "build_record": "2026-12-30_step43_build.json",
+  "package_sha256": "a426d3e1acdba70587e2757e77f565d2e5965616df28621e74d2af320447690a",
+  "profile": "Mantı INT8",
+  "photos_sha256": {
+    "IMG_9438.HEIC": "2915f52e0c505d9ea591f9423f8f89a315ad472598ced5cfe1530eb940c9992f",
+    "IMG_9439.HEIC": "119200e061516ba1bfb0b2ab1ccf8341065b98890e0c0c58c33a402b27a989c4",
+    "IMG_9440.HEIC": "9b132972a20e0be8f2e4f7133ce9db3dc79c491d49db82096228f24b24c59485"
+  },
+  "cpu_mhz": 222,
+  "bus_mhz": 111,
+  "typed_opening": "A boy named Mert from Istanbul",
+  "host_reference_ids": [
+    0,
+    34,
+    509,
+    600,
+    438,
+    272,
+    85,
+    539,
+    333,
+    322,
+    285,
+    67,
+    501
+  ],
+  "device_opening_ids": null,
+  "device_opening_count": 13,
+  "cached_positions": 59,
+  "seed": 19779308,
+  "screen": "Paused",
+  "displayed_words": 42,
+  "visible_text": "A boy named Mert from Istanbuloomor. It was a man named Mia, who often was. He had a small idea. She could be a small, but she was part of her father, but he wanted to find her way to find it.",
+  "load_ms": 13808,
+  "first_word_ms": 27243,
+  "first_token_ms": 27243,
+  "prefill_ms": 26808,
+  "displayed_prefill_tokens_per_second": 0.484,
+  "after_load_memory": {
+    "heap_used_bytes": 18939288,
+    "free_arena_bytes": 12904,
+    "free_partition_bytes": 29282304,
+    "largest_free_block_bytes": 29024256
+  },
+  "tokens_after_first": 46,
+  "writing_after_first_ms": 101701,
+  "displayed_tokens_per_second": 0.452,
+  "sampled_peak_heap_bytes": 18939288,
+  "min_free_arena_bytes": 12904,
+  "min_free_partition_bytes": 29282304,
+  "min_largest_free_block_bytes": 29024256,
+  "host_replay": {
+    "visible_text_match": true,
+    "cached_positions": 59,
+    "total_ids": 60,
+    "generated_ids": 47
+  },
+  "notes": [
+    "IMG_9438, IMG_9439 and IMG_9440 show the paused story, stats and details.",
+    "The count matches the host. Individual PSP IDs were not photographed. Load time may be shared with the previous story."
+  ]
+}

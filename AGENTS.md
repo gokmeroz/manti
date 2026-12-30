@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Steps 42 and 43 await physical verification
+**Status:** G0–G4 passed / Two typed stories observed on PSP, ID checks and timing trials pending
 
 **Last updated:** 2026-12-30
 
@@ -237,6 +237,12 @@ See the [host record](benchmarks/results/2026-12-30_step42_openings.json).
 matched exactly on 1,498 held-out targets per precision across FP32,
 INT8 and INT4. See the [quality sample](benchmarks/results/2026-12-30_step43_quality.json)
 and [trial checklist](docs/step43.md). The v0.2 gate remains open.
+
+**2026-12-30 physical Step 43 observation.** The PSP generated a story from
+the typed opening `A blue kitty`. [Story and stats](benchmarks/results/2026-12-30_psp3006_step43.json)
+show 0.455 tokens/s after the first token. The [second run](benchmarks/results/2026-12-30_psp3006_step43_run2.json)
+processed 13 input IDs in 26.808 s. The desktop replay matched the visible
+story and cache length. Individual PSP opening IDs remain unverified.
 
 ## 3. Project phases and release boundaries
 
