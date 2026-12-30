@@ -1,0 +1,59 @@
+{
+  "step": 43,
+  "environment": "desktop",
+  "evaluation_sha256": "b19f33061b558b0068862dbc37fdff3cf6208fe0283813c4025251c0a0a121ef",
+  "tokenizer_sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+  "window_start_offsets": [
+    0,
+    15104,
+    30208,
+    45568,
+    60672,
+    76032
+  ],
+  "max_window_targets": 256,
+  "profiles": {
+    "fp32": {
+      "sha256": "d77c0bdc4224d35250e62323071eb94f3d3cdec628e015c454cf9b6ac68de716",
+      "targets": 1498,
+      "logits": 6135808,
+      "max_abs_error": 0,
+      "mean_nats": {
+        "cached_nll": 3.940933903667832,
+        "full_nll": 3.940933903667832
+      },
+      "perplexity": {
+        "cached_nll": 51.46664375089478,
+        "full_nll": 51.46664375089478
+      }
+    },
+    "int8": {
+      "sha256": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b",
+      "targets": 1498,
+      "logits": 6135808,
+      "max_abs_error": 0,
+      "mean_nats": {
+        "cached_nll": 3.9405626975239527,
+        "full_nll": 3.9405626975239527
+      },
+      "perplexity": {
+        "cached_nll": 51.447542561988286,
+        "full_nll": 51.447542561988286
+      }
+    },
+    "int4": {
+      "sha256": "2fdc1d1f34132fb949826646c3203cc68d55dc58808b75d8d13044b50fffb1ab",
+      "targets": 1498,
+      "logits": 6135808,
+      "max_abs_error": 0,
+      "mean_nats": {
+        "cached_nll": 3.9443388455637467,
+        "full_nll": 3.9443388455637467
+      },
+      "perplexity": {
+        "cached_nll": 51.64218336394068,
+        "full_nll": 51.64218336394068
+      }
+    }
+  }
+}

@@ -31,7 +31,9 @@ dotless ı. Some short strings still need too many pieces. If the app asks
 you to shorten the opening, press X to edit or O for the menu.
 
 After pausing a typed story, press Triangle then X to see **Opening IDs**.
-Press O twice to get back to the story. The system keyboard and ID check
+Press O twice to get back to the story. From Story stats, SELECT opens
+[Story details](../../docs/step43.md) for timing, seed and memory after
+loading. Press O to return. Story stats tracks memory per story. The system keyboard and ID check
 await a physical trial.
 
 The app pauses at sentence boundaries after
@@ -138,7 +140,7 @@ connection.
 ## Check the local files
 
 For story mode use the [Step 35 exports](../../docs/step35.md) and the [Step 37 encoder table](../../docs/step37.md).
-Compare the package and model hashes with the [Step 42 record](../../benchmarks/results/2026-12-30_step42_openings.json).
+Compare the package and model hashes with the [Step 43 record](../../benchmarks/results/2026-12-30_step43_build.json).
 
 ```sh
 .venv/bin/python -B -m tools.export_merges

@@ -1,0 +1,125 @@
+{
+  "step": 43,
+  "issue": 86,
+  "date": "2026-12-30",
+  "environment": "desktop and offline PSP cross-build",
+  "physical_test": "pending",
+  "gate": "open",
+  "base_commit": "454124e95b549e458e06ab246d986d0a1c300f0e",
+  "changed_build_inputs_sha256": {
+    "apps/manti-psp/app.c": "15e9bc1f3ca866faf08fd964897c027e8c9ba25810583b339017fb339b518179",
+    "apps/manti-psp/app.h": "4c8cadfc89738af1ce0a2da0b36032eda3fcc34b5b87add998d7d3e119bd59d6",
+    "apps/manti-psp/main.c": "c14f38f656fd5929a10d05ed222940f1207e57d9829543ff49ae6beaf1126bb2",
+    "apps/manti-psp/story.c": "407fa20c61aeea5f8b1551b379e8aa4065e49dcf015510a84a30740dde6aa4a5",
+    "apps/manti-psp/story.h": "e967ea18185d3b43ca252a2cfb88d5e4e13c96b41db269e5fb2686afbe6b450e"
+  },
+  "host_story": {
+    "profile": "int8",
+    "seed": 0,
+    "timer": "synthetic",
+    "prompts": [
+      {
+        "prompt": "A blue kite",
+        "opening_ids": [
+          0,
+          34,
+          1522,
+          1934
+        ],
+        "context_at_fourth_prediction": 7
+      },
+      {
+        "prompt": "A small bird flew over the hill and saw a boy with a red kite",
+        "opening_ids": [
+          0,
+          34,
+          561,
+          1102,
+          1074,
+          770,
+          263,
+          1322,
+          282,
+          569,
+          260,
+          509,
+          334,
+          260,
+          1865,
+          1934
+        ],
+        "context_at_fourth_prediction": 19
+      },
+      {
+        "prompt": "The secret code was 1234567890123456789012345",
+        "opening_ids": [
+          0,
+          286,
+          826,
+          477,
+          2745,
+          317,
+          222,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "context_at_fourth_prediction": 35
+      }
+    ]
+  },
+  "build": {
+    "image": "pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945",
+    "platform": "linux/amd64",
+    "identical_builds": 2,
+    "package_bytes": 263752,
+    "payload_sha256": "cc4c44ff69b193b58927af1e86fcc440fb415588f9f9b27750c083f3d7d084b4",
+    "files_sha256": {
+      "apps/manti-psp/EBOOT.PBP": "a426d3e1acdba70587e2757e77f565d2e5965616df28621e74d2af320447690a",
+      "apps/manti-psp/FONT-LICENSE.txt": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65",
+      "models/manti-v0.1/manti-int8.manti": "02a7100f281f103e943fc5637b1919f0cb98bc8aae51230bbb4f6f1f82c6979b",
+      "models/manti-v0.1/manti.pieces": "11864d2965abc595718b8ce494c536b798b1fa1d69cb4427e0cc8f0f74e70c40",
+      "models/manti-v0.1/manti.merges": "5f35acac99307f70f3618ded1b6d04eb178dfd7a65973f58f0af2d6ee12c3920"
+    }
+  },
+  "quality_record": "2026-12-30_step43_quality.json",
+  "base_ci": {
+    "run_id": 52728619407,
+    "conclusion": "success"
+  },
+  "step43_ci": "pending",
+  "local_tests": {
+    "host_passed": 230,
+    "host_skipped": 0,
+    "sanitized_passed": 230,
+    "sanitized_skipped": 0,
+    "mantibench_helpers": "passed",
+    "package_tests_passed": 3
+  },
+  "quality_probe_sha256": {
+    "tests/check_step43.py": "381b145c6ecc65709eff5b6071127dd1da30fee9f0f97988eee9ef76c7724d5c",
+    "tests/cache_runner.c": "e23c5589747407a7167a5d0519b8f6d4a1a8af3088e4bdd08fb429e599feb4a8"
+  }
+}

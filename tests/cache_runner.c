@@ -79,7 +79,25 @@ static void bounds(MantiCache *cache, const MantiDecoder *m, float *row)
     assert(!manti_cache_length(cache));
 }
 
-/* Modes: --fixture prints all scores, --time repeats the prompt to the
+/* Score each next ID with a max-shifted log-sum-exp in double. Both
+ * paths use identical target alignment and include the window's last ID. */
+static double nll(const float *scores, const uint32_t *ids, size_t n, size_t v)
+{
+    double total = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const float *row = scores + i * v;
+        uint32_t best;
+        assert(ids[i + 1] < v && !manti_argmax_f32(&best, row, v));
+        double peak = row[best], sum = 0;
+        for (size_t j = 0; j < v; ++j)
+            sum += exp(row[j] - peak);
+        total += log(sum) + (peak - row[ids[i + 1]]);
+    }
+    return total;
+}
+
+/* --quality takes n+1 teacher-forced IDs for n targets.
+ * Modes: --fixture prints all scores, --time repeats the prompt to the
  * requested length, and a vocabulary path generates four greedy tokens. */
 int main(int argc, char **argv)
 {
@@ -94,9 +112,10 @@ int main(int argc, char **argv)
     assert(cache && !manti_cache_length(cache));
     int timing = !strcmp(argv[2], "--time");
     int fixture = !strcmp(argv[2], "--fixture");
-    int generate = !timing && !fixture;
+    int quality = !strcmp(argv[2], "--quality");
+    int generate = !timing && !fixture && !quality;
     int first = timing ? 4 : 3;
-    size_t prompt = (size_t)(argc - first);
+    size_t prompt = (size_t)(argc - first - quality);
     size_t n = timing ? strtoul(argv[3], NULL, 10) : prompt + (generate ? 3 : 0);
     assert(prompt && prompt <= n && n + (size_t)generate <= m->context_limit);
     size_t v = m->vocab_size, work = manti_decoder_scratch_f32(m, n);
@@ -108,6 +127,8 @@ int main(int argc, char **argv)
     assert(scratch && full && rows && ids);
     for (size_t i = 0; i < n; ++i)
         ids[i] = (uint32_t)strtoul(argv[first + i % prompt], NULL, 10);
+    if (quality)
+        ids[n] = (uint32_t)strtoul(argv[argc - 1], NULL, 10);
     if (fixture)
         bounds(cache, m, rows);
 
@@ -141,7 +162,10 @@ int main(int argc, char **argv)
     }
     printf("{\"kv_bytes\":%zu,\"logits\":%zu,\"max_error\":%.9g",
            manti_cache_bytes(cache), n * v, maximum);
-    if (generate) {
+    if (quality) {
+        printf(",\"cached_nll\":%.17g,\"full_nll\":%.17g",
+               nll(rows, ids, n, v), nll(full, ids, n, v));
+    } else if (generate) {
         printf(",\"ids\":[");
         for (size_t i = 0; i <= n; ++i) {
             if (i >= prompt) {

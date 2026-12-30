@@ -32,6 +32,7 @@ static void start_story(MantiApp *app, int typed)
 {
     app->typed = typed;
     app->times = (StoryTimes){0};
+    app->ram = (MantiRam){0};  // Exclude loading and any earlier stories.
     app->scroll = 0;
     app->screen = SCREEN_STORY;
 }
@@ -136,12 +137,17 @@ MantiAction manti_app_update(MantiApp *app, unsigned pressed)
             return APP_IDLE;
         app->screen = SCREEN_HOME;
         return APP_REDRAW;
+    case SCREEN_METRICS:
     case SCREEN_OPENING_IDS:
         if (!(pressed & PRESS_CIRCLE))
             return APP_IDLE;
         app->screen = SCREEN_STATS;
         return APP_REDRAW;
     case SCREEN_STATS:
+        if (pressed & PRESS_SELECT) {
+            app->screen = SCREEN_METRICS;
+            return APP_REDRAW;
+        }
         if (app->typed && (pressed & PRESS_CROSS)) {
             app->screen = SCREEN_OPENING_IDS;
             return APP_REDRAW;
@@ -333,8 +339,8 @@ static void draw_stats(const MantiApp *app, MantiCanvas *c)
     uint64_t span = t->last_token_us - t->first_token_us;
     if (t->tokens > 1 && span) {
         unsigned rate = (unsigned)((t->tokens - 1) * 1000000000ULL / span);
-        snprintf(value, sizeof value, "%u tokens at %u.%03u tokens/s",
-                 t->tokens - 1, rate / 1000, rate % 1000);
+        snprintf(value, sizeof value, "%u token%s at %u.%03u tokens/s",
+                 t->tokens - 1, t->tokens == 2 ? "" : "s", rate / 1000, rate % 1000);
         stat(c, 2, "After first token", value);
     } else {
         stat(c, 2, "After first token", "-");
@@ -351,7 +357,43 @@ static void draw_stats(const MantiApp *app, MantiCanvas *c)
     }
     int x = hint(c, MARGIN, ICON_CIRCLE, "Back to story");
     if (app->typed)
-        hint(c, x, ICON_CROSS, "Opening IDs");
+        x = hint(c, x, ICON_CROSS, "Opening IDs");
+    put(c, &manti_font_small, x, FOOTER_Y + 6, "SELECT  Details", DOUGH);
+}
+
+/* The first stats page reports the current story. This page adds the
+ * post-load baseline and timing boundaries needed for a physical trial. */
+static void draw_metrics(const MantiApp *app, MantiCanvas *c)
+{
+    const MantiStory *s = app->story;
+    const MantiRam *ready = &app->ready;
+    char value[64];
+    put(c, &manti_font_body, MARGIN, 10, "Story details", SAFFRON);
+    snprintf(value, sizeof value, "Seed %u", (unsigned)(s->next_seed - 1u));
+    put_right(c, 14, value, TAN);
+    snprintf(value, sizeof value, "%u / %u", (unsigned)s->opening_ids,
+             (unsigned)manti_cache_length(s->cache));
+    stat(c, 0, "Opening IDs / cached positions", value);
+    duration(c, 1, "First token", app->times.first_token_us);
+    // Do not publish partial prefill or treat a failed timer as zero speed.
+    int complete = !s->timer_failed && s->prefill_us &&
+                   manti_cache_length(s->cache) >= s->opening_ids;
+    duration(c, 2, "Prefill", complete ? s->prefill_us : 0);
+    if (complete) {
+        uint64_t rate = s->opening_ids * 1000000000ULL / s->prefill_us;
+        snprintf(value, sizeof value, "%u.%03u tokens/s",
+                 (unsigned)(rate / 1000), (unsigned)(rate % 1000));
+    }
+    stat(c, 3, "Prefill rate", complete ? value : "-");
+    unsigned readings[] = {(unsigned)ready->peak_used, ready->min_arena,
+                           ready->min_free, ready->min_largest};
+    const char *labels[] = {"Heap used after load", "Free arena after load",
+                            "Free partition after load", "Largest block after load"};
+    for (int i = 0; i < 4; ++i) {
+        snprintf(value, sizeof value, "%u bytes", readings[i]);
+        stat(c, 4 + i, labels[i], ready->sampled ? value : "-");
+    }
+    hint(c, MARGIN, ICON_CIRCLE, "Back to stats");
 }
 
 /* Show actual encoder output only in the diagnostic view. Six columns fit
@@ -450,6 +492,9 @@ void manti_app_draw(const MantiApp *app, MantiCanvas *c)
         break;
     case SCREEN_CHECK:
         draw_check(c);
+        break;
+    case SCREEN_METRICS:
+        draw_metrics(app, c);
         break;
     case SCREEN_STATS:
         draw_stats(app, c);

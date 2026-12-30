@@ -142,6 +142,32 @@ class PSPInterfaceTest(unittest.TestCase):
         self.assertEqual(steps[-1]['cached'], 0)
         self.assertEqual(text, b'Next')
 
+    def test_story_details(self):
+        """Separate forward-only timing from presentation and keep stats read-only."""
+        for draft in ('A blue kite', 'A small bird flew over the hill and saw a boy with a red kite',
+                      'The secret code was 1234567890123456789012345'):
+            n = len(TOKENIZER.encode(draft, bos=True))
+            self.assertIn(n, (4, 16, 32))
+            # Seeded sampling also supports a synthetic prompt with zero logits.
+            steps, _ = self.run_script('rki' + '.m' * n + 'otkooox',
+                                       drafts=[draft])
+            end = steps[2 + 2*n]
+            self.assertEqual(end['ttft'], n * 1000000)
+            self.assertEqual(end['prefill'], n * 250000)
+            self.assertEqual([s['screen'] for s in steps[-7:-2]],
+                             [STORY, STATS, 8, STATS, STORY])
+            self.assertEqual(steps[-1]['prefill'], 0)
+            self.assertEqual(steps[-1]['ttft'], 0)
+
+    def test_partial_prefill_details(self):
+        """Pause before the final prompt row. An invalid clock must not stop generation."""
+        steps, _ = self.run_script('xf.motkoox.m')
+        self.assertEqual(steps[6]['screen'], 8)
+        self.assertEqual(steps[-1]['failed'], 1)
+        self.assertEqual(steps[-1]['ttft'], 0)
+        self.assertEqual(steps[-1]['cached'], 2)
+        self.assertEqual(steps[-1]['state'], WRITING)
+
     def test_menu(self):
         """The selection wraps in both directions and idle frames do nothing."""
         steps, _ = self.run_script('uddddd.')

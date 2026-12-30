@@ -194,6 +194,12 @@ static void progress(unsigned done, unsigned total)
     present(&app);
 }
 
+/* Adapt the signed SDK timer to the portable story clock. */
+static uint64_t story_clock(void)
+{
+    return (uint64_t)sceKernelGetSystemTimeWide();
+}
+
 /* Include validation, pieces and cache construction in startup time. */
 static void load(MantiFiles *files)
 {
@@ -213,7 +219,9 @@ static void load(MantiFiles *files)
         // Only story mode uses the timer seed. The hardware check stays greedy.
         manti_story_vary(app.story, (uint32_t)sceKernelGetSystemTimeWide());
         app.screen = SCREEN_HOME;
-        manti_ram_sample(&app.ram, NULL);
+        app.story->now_us = story_clock;
+        app.ready = (MantiRam){0};
+        manti_ram_sample(&app.ready, NULL);
         app.load_us = sceKernelGetSystemTimeWide() - start;
     }
     read_presses();  // Ignore presses made while loading.
