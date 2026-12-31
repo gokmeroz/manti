@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "max_new_tokens": 48,
+  "cases": [
+    {"id":"fact01","task":"fact","prompt":"What is the capital of Turkey?","answers":["Ankara","Ankara is the capital of Turkey","The capital of Turkey is Ankara"]},
+    {"id":"fact02","task":"fact","prompt":"Which city is the capital of Türkiye?","answers":["Ankara","Ankara is the capital of Türkiye","The capital of Türkiye is Ankara"]},
+    {"id":"fact03","task":"fact","prompt":"What is the capital of Japan?","answers":["Tokyo","Tokyo is the capital of Japan","The capital of Japan is Tokyo"]},
+    {"id":"fact04","task":"fact","prompt":"Which planet is known as the Red Planet?","answers":["Mars","Mars is known as the Red Planet","The Red Planet is Mars"]},
+    {"id":"fact05","task":"fact","prompt":"How many sides does a triangle have?","answers":["3","three","three sides","a triangle has three sides"]},
+    {"id":"fact06","task":"fact","prompt":"Which gas do plants take in for photosynthesis?","answers":["carbon dioxide","CO2","plants take in carbon dioxide"]},
+    {"id":"fact07","task":"fact","prompt":"What does CPU stand for?","answers":["central processing unit","CPU stands for central processing unit"]},
+    {"id":"fact08","task":"fact","prompt":"What is the largest ocean on Earth?","answers":["Pacific","Pacific Ocean","the Pacific Ocean","the Pacific Ocean is the largest ocean on Earth"]},
+    {"id":"read01","task":"reading","prompt":"Lena gave her red pen to Jo and kept the blue pen. Which color did Lena keep?","answers":["blue","the blue pen","Lena kept the blue pen"]},
+    {"id":"read02","task":"reading","prompt":"Lena gave her blue pen to Jo and kept the red pen. Which color did Lena keep?","answers":["red","the red pen","Lena kept the red pen"]},
+    {"id":"read03","task":"reading","prompt":"The train stopped at Luma before reaching Daro. Where did it stop first?","answers":["Luma","it stopped at Luma first"]},
+    {"id":"read04","task":"reading","prompt":"I put a coin in a bag and moved the bag to the attic. Which room is the coin in?","answers":["attic","the attic","in the attic","the coin is in the attic"]},
+    {"id":"do01","task":"instruction","prompt":"Reply with only the word green.","answers":["green"]},
+    {"id":"do02","task":"instruction","prompt":"Write the letters of cat in reverse order. Output only the result.","answers":["tac"]},
+    {"id":"do03","task":"instruction","prompt":"Return just the larger number: 17 or 9.","answers":["17"]},
+    {"id":"do04","task":"instruction","prompt":"Classify this sentence as positive or negative. Reply with one word. I hated the movie.","answers":["negative"]},
+    {"id":"explain01","task":"explanation","prompt":"What is the main purpose/studies of NLP?","rubric":"Identify natural language processing and explain how computers analyze, understand or generate human language."},
+    {"id":"explain02","task":"explanation","prompt":"What does natural language processing study? Give one example.","rubric":"Relate computing to human language and give a valid example such as translation or sentiment analysis."},
+    {"id":"explain03","task":"explanation","prompt":"Why do we have day and night?","rubric":"Connect Earth's rotation to a location facing toward or away from the Sun."},
+    {"id":"explain04","task":"explanation","prompt":"Explain the difference between a keyboard and a monitor.","rubric":"Contrast entering input with displaying output."},
+    {"id":"story01","task":"continuation","prompt":"A boy named Mert from Istanbul","rubric":"Keep Mert as the boy from Istanbul and give him a plausible action or goal."},
+    {"id":"story02","task":"continuation","prompt":"A blue kitty","rubric":"Keep the blue kitten as the subject and give it a plausible action."},
+    {"id":"story03","task":"continuation","prompt":"Ada hid the key under a flowerpot. When she returned,","rubric":"Continue Ada's search or discovery consistently with the hidden key."},
+    {"id":"story04","task":"continuation","prompt":"The bus broke down in the rain, so we","rubric":"Describe a plausible response by the travelers to the breakdown."}
+  ]
+}
