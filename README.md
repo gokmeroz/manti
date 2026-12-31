@@ -26,6 +26,10 @@ first word took 23 seconds, then writing ran at 0.474 tokens per second.
 The text matched the desktop. The separate hardware check still uses Andrej
 Karpathy’s [stories260K](https://huggingface.co/karpathy/tinyllamas).
 
+The current checkpoint still answers questions with story fragments. In the
+[desktop language evaluation](docs/step44.md) it missed all eight factual
+questions and all four reading comprehension questions.
+
 | Part | State |
 | --- | --- |
 | Hardware diagnostics (G0) | Passed on the PSP |

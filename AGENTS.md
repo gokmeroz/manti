@@ -508,6 +508,12 @@ The PSP performs inference only. Training uses the Mac or approved cloud GPU. Th
 - Distillation and instruction fine-tuning are separate experiments. Record teacher model/license, synthetic data provenance, filtering, leakage checks and any teacher API costs. No paid teacher API without approval. Prefer open local teachers if practical. Do not require online services during inference.
 - Compare baseline and Mantı models on held-out cross-entropy/perplexity (same tokenizer and split for direct perplexity comparisons; use normalized bits/byte for cross-tokenizer comparison where appropriate), deterministic text prompts, instruction-task accuracy when applicable and human review. Report failure examples and limitations. A small model is not a reliable factual assistant by default.
 
+**2026-12-30 desktop Step 44 language baseline.** The Step 35 INT8 export
+matched 0/8 factual answers, 0/4 reading answers and 0/4 instructions.
+Agent review found 0/4 satisfactory explanations and 0/4 coherent continuations.
+See the [method and review](docs/step44.md) and [transcript](benchmarks/results/2026-12-30_step44_language.json).
+The physical verification requirements remain open.
+
 ### Cost control
 
 Planning estimates from prior discussion: initial small custom model $5–15, text model experiments around $25–100, broader multimodal experiments $50–230 or more. These are unverified estimates, not budget authorization or provider quotes. Oracle Free Tier may support CPU preprocessing/builds, but free GPU access/trial credit eligibility must be verified before use; Kaggle or other free resources may be quota-limited. Prefer local/free infrastructure until a measured pilot demonstrates the need for paid GPU time.
