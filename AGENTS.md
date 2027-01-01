@@ -2,7 +2,7 @@
 
 **Status:** G0–G4 passed / Two typed stories observed on PSP, ID checks and timing trials pending
 
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-01
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -524,6 +524,14 @@ the [record](benchmarks/results/2026-12-30_step45_sources.json).
 The [2027-01-01 overlap audit](benchmarks/results/2027-01-01_step45_overlap.json)
 leaves 11,054,303 framed pair tokens before the Dolly holdout. Recalculate
 the allocation before training. No training is authorized.
+
+**2027-01-01 desktop Step 46 tokenizer comparison.** After excluding six
+overlapping rows, all three tokenizers matched the Python reference on
+4,552 checked texts each. Plan-weighted tokens per byte fell from 0.373 (v0.1) to 0.306 at
+4,096 pieces and 0.272 at 8,192. Both need native table changes before
+deployment. [ADR 0012](docs/decisions/0012-mix-tokenizer.md) proposes 8,192
+and awaits the owner. See [Step 46](docs/step46.md) and the
+[record](benchmarks/results/2027-01-01_step46_tokenizers.json).
 
 ### Cost control
 

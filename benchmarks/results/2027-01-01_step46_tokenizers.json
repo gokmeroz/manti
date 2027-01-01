@@ -1,0 +1,637 @@
+{
+ "step": 46,
+ "date": "2027-01-01",
+ "baseline_train_sha256": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44",
+ "holdout_overlap": {
+  "arc": {
+   "excluded": 2,
+   "exact": 2
+  },
+  "boolq": {
+   "excluded": 1,
+   "exact": 0
+  },
+  "cosmopedia_khanacademy": {
+   "excluded": 1,
+   "exact": 1
+  },
+  "cosmopedia_v2": {
+   "excluded": 1,
+   "exact": 1
+  },
+  "dolly": {
+   "excluded": 0,
+   "exact": 0
+  },
+  "nq_open": {
+   "excluded": 1,
+   "exact": 0
+  },
+  "oasst2": {
+   "excluded": 0,
+   "exact": 0
+  },
+  "simplestories": {
+   "excluded": 0,
+   "exact": 0
+  },
+  "squad": {
+   "excluded": 0,
+   "exact": 0
+  },
+  "wikipedia_simple": {
+   "excluded": 0,
+   "exact": 0
+  }
+ },
+ "mix_sha256": "d23d0eb07d3636886cb968df0e014147b7d216b717d12c7ad48b6c58b3f81c9f",
+ "context_positions": 256,
+ "plan": "standard",
+ "plan_shares": {
+  "arc": 0.002807,
+  "boolq": 0.009235,
+  "cosmopedia_khanacademy": 0.106049,
+  "cosmopedia_v2": 0.140129,
+  "dolly": 0.009819,
+  "nq_open": 0.021176,
+  "oasst2": 0.005443,
+  "simplestories": 0.272371,
+  "squad": 0.051884,
+  "wikipedia_simple": 0.381087
+ },
+ "corpus": {
+  "salt": "manti-step46-holdout-v1",
+  "holdout_per_mille": {
+   "wikipedia_simple": 10,
+   "cosmopedia_khanacademy": 10,
+   "dolly": 20
+  },
+  "simplestories_per_mille": 145,
+  "cosmopedia_v2": {
+   "audiences": [
+    "children",
+    "young_children",
+    "middle_school_students",
+    "general"
+   ],
+   "train_target_v01_tokens": 46303087,
+   "train_shard": "cosmopedia-v2/train-00000-of-00104.parquet",
+   "holdout_shard": "cosmopedia-v2/train-00103-of-00104.parquet",
+   "holdout_shard_bytes": 1176609391,
+   "holdout_shard_sha256": "6f8325cce286fc90aa937c698d19be3c2468a58778ba4a9eaa3b7f5e2a8e3f64"
+  },
+  "protected_prompts_sha256": "2fe237747e663eee5e966df5d0becc7b2c550141c382abaeb5bd30282ad02976",
+  "train": {
+   "file": "train.jsonl",
+   "sha256": "07c85fb9303c0aff257f3b0674bfd20b8f50d7cc745de178052aab74b54f9fec",
+   "sources": {
+    "arc": {
+     "kind": "pair",
+     "documents": 3363,
+     "text_bytes": 861205,
+     "dropped_prompt_matches": 0
+    },
+    "boolq": {
+     "kind": "pair",
+     "documents": 6060,
+     "text_bytes": 2650994,
+     "dropped_prompt_matches": 0
+    },
+    "cosmopedia_khanacademy": {
+     "kind": "document",
+     "documents": 23890,
+     "text_bytes": 87798832,
+     "dropped_prompt_matches": 0
+    },
+    "cosmopedia_v2": {
+     "kind": "document",
+     "documents": 46939,
+     "text_bytes": 145377663,
+     "dropped_prompt_matches": 0
+    },
+    "dolly": {
+     "kind": "pair",
+     "documents": 9442,
+     "text_bytes": 2822056,
+     "dropped_prompt_matches": 0
+    },
+    "nq_open": {
+     "kind": "pair",
+     "documents": 87925,
+     "text_bytes": 5355960,
+     "dropped_prompt_matches": 0
+    },
+    "oasst2": {
+     "kind": "pair",
+     "documents": 4669,
+     "text_bytes": 1723244,
+     "dropped_prompt_matches": 2
+    },
+    "simplestories": {
+     "kind": "document",
+     "documents": 304198,
+     "text_bytes": 376117590,
+     "dropped_prompt_matches": 0
+    },
+    "squad": {
+     "kind": "pair",
+     "documents": 27619,
+     "text_bytes": 15439896,
+     "dropped_prompt_matches": 1
+    },
+    "wikipedia_simple": {
+     "kind": "document",
+     "documents": 239355,
+     "text_bytes": 266130243,
+     "dropped_prompt_matches": 0
+    }
+   }
+  },
+  "holdout": {
+   "file": "holdout.jsonl",
+   "sha256": "743e9a9745d72401bf12c13a90efdeea5bfaf4db39c843657f9226949106c4a0",
+   "sources": {
+    "arc": {
+     "kind": "pair",
+     "documents": 3548,
+     "text_bytes": 924706,
+     "dropped_prompt_matches": 0
+    },
+    "boolq": {
+     "kind": "pair",
+     "documents": 3270,
+     "text_bytes": 1989996,
+     "dropped_prompt_matches": 0
+    },
+    "cosmopedia_khanacademy": {
+     "kind": "document",
+     "documents": 233,
+     "text_bytes": 849661,
+     "dropped_prompt_matches": 0
+    },
+    "cosmopedia_v2": {
+     "kind": "document",
+     "documents": 660,
+     "text_bytes": 2032199,
+     "dropped_prompt_matches": 0
+    },
+    "dolly": {
+     "kind": "pair",
+     "documents": 320,
+     "text_bytes": 247921,
+     "dropped_prompt_matches": 0
+    },
+    "nq_open": {
+     "kind": "pair",
+     "documents": 3610,
+     "text_bytes": 224427,
+     "dropped_prompt_matches": 0
+    },
+    "oasst2": {
+     "kind": "pair",
+     "documents": 662,
+     "text_bytes": 773851,
+     "dropped_prompt_matches": 0
+    },
+    "simplestories": {
+     "kind": "document",
+     "documents": 21281,
+     "text_bytes": 26372990,
+     "dropped_prompt_matches": 0
+    },
+    "squad": {
+     "kind": "pair",
+     "documents": 10570,
+     "text_bytes": 9108965,
+     "dropped_prompt_matches": 0
+    },
+    "wikipedia_simple": {
+     "kind": "document",
+     "documents": 2432,
+     "text_bytes": 2903999,
+     "dropped_prompt_matches": 0
+    }
+   }
+  },
+  "pairs_train": {
+   "file": "pairs_train.jsonl",
+   "sha256": "07e0cb5f77ab25106c338716643034aa76b9ab025154c9a2b4a61c8cf8a96312",
+   "sources": {
+    "arc": {
+     "kind": "pair",
+     "documents": 3370,
+     "text_bytes": 865477,
+     "dropped_prompt_matches": 0
+    },
+    "boolq": {
+     "kind": "pair",
+     "documents": 9427,
+     "text_bytes": 5805998,
+     "dropped_prompt_matches": 0
+    },
+    "dolly": {
+     "kind": "pair",
+     "documents": 14691,
+     "text_bytes": 11550112,
+     "dropped_prompt_matches": 0
+    },
+    "nq_open": {
+     "kind": "pair",
+     "documents": 87925,
+     "text_bytes": 5355960,
+     "dropped_prompt_matches": 0
+    },
+    "oasst2": {
+     "kind": "pair",
+     "documents": 12303,
+     "text_bytes": 14515336,
+     "dropped_prompt_matches": 2
+    },
+    "squad": {
+     "kind": "pair",
+     "documents": 87598,
+     "text_bytes": 73350818,
+     "dropped_prompt_matches": 1
+    }
+   }
+  }
+ },
+ "tokenizers": [
+  {
+   "holdout": {
+    "arc": {
+     "examples": 3546,
+     "text_bytes": 924321,
+     "tokens": 325258,
+     "tokens_per_byte": 0.35189,
+     "fit_context": 3532,
+     "fit_framed_tokens": 328301
+    },
+    "boolq": {
+     "examples": 3269,
+     "text_bytes": 1989558,
+     "tokens": 755265,
+     "tokens_per_byte": 0.37961,
+     "fit_context": 2169,
+     "fit_framed_tokens": 364363
+    },
+    "cosmopedia_khanacademy": {
+     "examples": 232,
+     "text_bytes": 848628,
+     "tokens": 338397,
+     "tokens_per_byte": 0.39876
+    },
+    "cosmopedia_v2": {
+     "examples": 659,
+     "text_bytes": 2029708,
+     "tokens": 644620,
+     "tokens_per_byte": 0.31759
+    },
+    "dolly": {
+     "examples": 320,
+     "text_bytes": 247921,
+     "tokens": 94358,
+     "tokens_per_byte": 0.3806,
+     "fit_context": 214,
+     "fit_framed_tokens": 24692
+    },
+    "nq_open": {
+     "examples": 3609,
+     "text_bytes": 224356,
+     "tokens": 89200,
+     "tokens_per_byte": 0.39758,
+     "fit_context": 3609,
+     "fit_framed_tokens": 96418
+    },
+    "oasst2": {
+     "examples": 662,
+     "text_bytes": 773851,
+     "tokens": 286041,
+     "tokens_per_byte": 0.36963,
+     "fit_context": 260,
+     "fit_framed_tokens": 34099
+    },
+    "simplestories": {
+     "examples": 21281,
+     "text_bytes": 26372990,
+     "tokens": 6296307,
+     "tokens_per_byte": 0.23874
+    },
+    "squad": {
+     "examples": 10570,
+     "text_bytes": 9108965,
+     "tokens": 3408112,
+     "tokens_per_byte": 0.37415,
+     "fit_context": 3151,
+     "fit_framed_tokens": 651500
+    },
+    "wikipedia_simple": {
+     "examples": 2432,
+     "text_bytes": 2903999,
+     "tokens": 1395697,
+     "tokens_per_byte": 0.48061
+    }
+   },
+   "pairs_train": {
+    "arc": {
+     "examples": 3370,
+     "fit_context": 3363,
+     "fit_framed_tokens": 309152
+    },
+    "boolq": {
+     "examples": 9427,
+     "fit_context": 6060,
+     "fit_framed_tokens": 1017191
+    },
+    "dolly": {
+     "examples": 14691,
+     "fit_context": 9442,
+     "fit_framed_tokens": 1056843
+    },
+    "nq_open": {
+     "examples": 87925,
+     "fit_context": 87925,
+     "fit_framed_tokens": 2332458
+    },
+    "oasst2": {
+     "examples": 12303,
+     "fit_context": 4669,
+     "fit_framed_tokens": 599468
+    },
+    "squad": {
+     "examples": 87598,
+     "fit_context": 27619,
+     "fit_framed_tokens": 5714499
+    }
+   },
+   "path": "training/tokenizer/manti-v0.1/tokenizer.json",
+   "sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956",
+   "vocab_size": 4096,
+   "longest_token_bytes": 15,
+   "mp01_bytes": 25408,
+   "mb01_bytes": 23544,
+   "pieces_over_15_bytes": 0,
+   "holdout_ids_used": 4028,
+   "reference_mismatches": 0,
+   "reference_checked": 4552,
+   "mix_tokens_per_byte": 0.37305,
+   "mix_text_bytes_per_budget": 960145420,
+   "parameters": 16521600,
+   "embedding_share": 0.0952,
+   "parameters_per_text_byte": 6163313,
+   "role": "frozen v0.1 baseline"
+  },
+  {
+   "holdout": {
+    "arc": {
+     "examples": 3546,
+     "text_bytes": 924321,
+     "tokens": 288014,
+     "tokens_per_byte": 0.3116,
+     "fit_context": 3542,
+     "fit_framed_tokens": 293955
+    },
+    "boolq": {
+     "examples": 3269,
+     "text_bytes": 1989558,
+     "tokens": 630988,
+     "tokens_per_byte": 0.31715,
+     "fit_context": 2582,
+     "fit_framed_tokens": 401359
+    },
+    "cosmopedia_khanacademy": {
+     "examples": 232,
+     "text_bytes": 848628,
+     "tokens": 270599,
+     "tokens_per_byte": 0.31887
+    },
+    "cosmopedia_v2": {
+     "examples": 659,
+     "text_bytes": 2029708,
+     "tokens": 558407,
+     "tokens_per_byte": 0.27512
+    },
+    "dolly": {
+     "examples": 320,
+     "text_bytes": 247921,
+     "tokens": 79429,
+     "tokens_per_byte": 0.32038,
+     "fit_context": 230,
+     "fit_framed_tokens": 25393
+    },
+    "nq_open": {
+     "examples": 3609,
+     "text_bytes": 224356,
+     "tokens": 73351,
+     "tokens_per_byte": 0.32694,
+     "fit_context": 3609,
+     "fit_framed_tokens": 80569
+    },
+    "oasst2": {
+     "examples": 662,
+     "text_bytes": 773851,
+     "tokens": 246362,
+     "tokens_per_byte": 0.31836,
+     "fit_context": 291,
+     "fit_framed_tokens": 37554
+    },
+    "simplestories": {
+     "examples": 21281,
+     "text_bytes": 26372990,
+     "tokens": 6670686,
+     "tokens_per_byte": 0.25294
+    },
+    "squad": {
+     "examples": 10570,
+     "text_bytes": 9108965,
+     "tokens": 2808199,
+     "tokens_per_byte": 0.30829,
+     "fit_context": 5755,
+     "fit_framed_tokens": 1149098
+    },
+    "wikipedia_simple": {
+     "examples": 2432,
+     "text_bytes": 2903999,
+     "tokens": 1013470,
+     "tokens_per_byte": 0.34899
+    }
+   },
+   "pairs_train": {
+    "arc": {
+     "examples": 3370,
+     "fit_context": 3367,
+     "fit_framed_tokens": 275708
+    },
+    "boolq": {
+     "examples": 9427,
+     "fit_context": 7361,
+     "fit_framed_tokens": 1152247
+    },
+    "dolly": {
+     "examples": 14691,
+     "fit_context": 10269,
+     "fit_framed_tokens": 1117960
+    },
+    "nq_open": {
+     "examples": 87925,
+     "fit_context": 87925,
+     "fit_framed_tokens": 1936246
+    },
+    "oasst2": {
+     "examples": 12303,
+     "fit_context": 5219,
+     "fit_framed_tokens": 661857
+    },
+    "squad": {
+     "examples": 87598,
+     "fit_context": 49677,
+     "fit_framed_tokens": 9826363
+    }
+   },
+   "path": "data/step46/mix4096/tokenizer.json",
+   "sha256": "f5b0fa6ae3c008f87e597a43aef45ab3f225ea3e39f1482d6ca6482a390505c0",
+   "vocab_size": 4096,
+   "longest_token_bytes": 16,
+   "mp01_bytes": 23344,
+   "mb01_bytes": 23544,
+   "pieces_over_15_bytes": 1,
+   "holdout_ids_used": 4027,
+   "reference_mismatches": 0,
+   "reference_checked": 4552,
+   "mix_tokens_per_byte": 0.30586,
+   "mix_text_bytes_per_budget": 1100221317,
+   "parameters": 16521600,
+   "embedding_share": 0.0952,
+   "parameters_per_text_byte": 5053264,
+   "role": "candidate trained on the standard-plan corpus",
+   "repeat_sha256": "f5b0fa6ae3c008f87e597a43aef45ab3f225ea3e39f1482d6ca6482a390505c0",
+   "repeat_identical": true
+  },
+  {
+   "holdout": {
+    "arc": {
+     "examples": 3546,
+     "text_bytes": 924321,
+     "tokens": 251271,
+     "tokens_per_byte": 0.27184,
+     "fit_context": 3545,
+     "fit_framed_tokens": 258101
+    },
+    "boolq": {
+     "examples": 3269,
+     "text_bytes": 1989558,
+     "tokens": 546652,
+     "tokens_per_byte": 0.27476,
+     "fit_context": 2848,
+     "fit_framed_tokens": 410777
+    },
+    "cosmopedia_khanacademy": {
+     "examples": 232,
+     "text_bytes": 848628,
+     "tokens": 231867,
+     "tokens_per_byte": 0.27323
+    },
+    "cosmopedia_v2": {
+     "examples": 659,
+     "text_bytes": 2029708,
+     "tokens": 481967,
+     "tokens_per_byte": 0.23746
+    },
+    "dolly": {
+     "examples": 320,
+     "text_bytes": 247921,
+     "tokens": 69435,
+     "tokens_per_byte": 0.28007,
+     "fit_context": 241,
+     "fit_framed_tokens": 25037
+    },
+    "nq_open": {
+     "examples": 3609,
+     "text_bytes": 224356,
+     "tokens": 65329,
+     "tokens_per_byte": 0.29118,
+     "fit_context": 3609,
+     "fit_framed_tokens": 72547
+    },
+    "oasst2": {
+     "examples": 662,
+     "text_bytes": 773851,
+     "tokens": 216545,
+     "tokens_per_byte": 0.27983,
+     "fit_context": 316,
+     "fit_framed_tokens": 39228
+    },
+    "simplestories": {
+     "examples": 21281,
+     "text_bytes": 26372990,
+     "tokens": 6246803,
+     "tokens_per_byte": 0.23686
+    },
+    "squad": {
+     "examples": 10570,
+     "text_bytes": 9108965,
+     "tokens": 2408820,
+     "tokens_per_byte": 0.26444,
+     "fit_context": 7583,
+     "fit_framed_tokens": 1418002
+    },
+    "wikipedia_simple": {
+     "examples": 2432,
+     "text_bytes": 2903999,
+     "tokens": 898590,
+     "tokens_per_byte": 0.30943
+    }
+   },
+   "pairs_train": {
+    "arc": {
+     "examples": 3370,
+     "fit_context": 3369,
+     "fit_framed_tokens": 242322
+    },
+    "boolq": {
+     "examples": 9427,
+     "fit_context": 8154,
+     "fit_framed_tokens": 1184957
+    },
+    "dolly": {
+     "examples": 14691,
+     "fit_context": 10957,
+     "fit_framed_tokens": 1149463
+    },
+    "nq_open": {
+     "examples": 87925,
+     "fit_context": 87925,
+     "fit_framed_tokens": 1749466
+    },
+    "oasst2": {
+     "examples": 12303,
+     "fit_context": 5827,
+     "fit_framed_tokens": 733516
+    },
+    "squad": {
+     "examples": 87598,
+     "fit_context": 63399,
+     "fit_framed_tokens": 11746352
+    }
+   },
+   "path": "data/step46/mix8192/tokenizer.json",
+   "sha256": "6b660047016e662c1fc58029af0f1a30c4be1ccff97ef9fd14c52a73ffab47c3",
+   "vocab_size": 8192,
+   "longest_token_bytes": 32,
+   "mp01_bytes": 52429,
+   "mb01_bytes": 48120,
+   "pieces_over_15_bytes": 5,
+   "holdout_ids_used": 8104,
+   "reference_mismatches": 0,
+   "reference_checked": 4552,
+   "mix_tokens_per_byte": 0.27214,
+   "mix_text_bytes_per_budget": 1231560931,
+   "parameters": 18094464,
+   "embedding_share": 0.1739,
+   "parameters_per_text_byte": 4924303,
+   "role": "candidate trained on the standard-plan corpus",
+   "repeat_sha256": "6b660047016e662c1fc58029af0f1a30c4be1ccff97ef9fd14c52a73ffab47c3",
+   "repeat_identical": true
+  }
+ ]
+}
