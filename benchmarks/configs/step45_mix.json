@@ -1,0 +1,160 @@
+{
+ "status": "accepted 2026-12-30: owner chose the standard plan; no training authorized",
+ "chosen": "standard",
+ "step": 45,
+ "budget_targets": 330432000,
+ "budget_basis": "20 predictions per parameter for the 16,521,600-parameter decoder, as planned in Step 33",
+ "context_positions": 256,
+ "max_epochs": 3,
+ "record": "benchmarks/results/2026-12-30_step45_sources.json",
+ "rules": {
+  "document": "pack framed documents into 256-position windows, as Step 34 packed stories",
+  "pair": "keep a question-answer or instruction example only if BOS + text + EOS fits 256 positions; never cut it",
+  "protected": "drop any document that matches benchmarks/configs/step44.json under training/data/decontaminate.py",
+  "cosmopedia_v2": "planned share assumes an audience filter to children, young_children, middle_school_students and general; the filter is not yet measured"
+ },
+ "declared_licenses": {
+  "simplestories": "mit",
+  "wikipedia_simple": "cc-by-sa-3.0, gfdl",
+  "cosmopedia_khanacademy": "apache-2.0",
+  "cosmopedia_stories": "apache-2.0",
+  "cosmopedia_wikihow": "apache-2.0",
+  "cosmopedia_v2": "odc-by",
+  "fineweb_edu_10bt": "odc-by",
+  "squad": "cc-by-sa-4.0",
+  "nq_open": "cc-by-sa-3.0",
+  "boolq": "cc-by-sa-3.0",
+  "arc": "cc-by-sa-4.0",
+  "dolly": "cc-by-sa-3.0",
+  "oasst2": "apache-2.0"
+ },
+ "excluded": [
+  "tatsu-lab/alpaca",
+  "HuggingFaceH4/no_robots",
+  "allenai/sciq",
+  "mandarjoshi/trivia_qa",
+  "stanfordnlp/web_questions",
+  "allenai/openbookqa",
+  "HuggingFaceTB/smol-smoltalk",
+  "HuggingFaceTB/smoltalk",
+  "allenai/tulu-3-sft-mixture",
+  "roneneldan/TinyStoriesInstruct"
+ ],
+ "plans": {
+  "standard": {
+   "note": "Accepts share-alike sources. Most question-answer and instruction coverage.",
+   "sources": [
+    {
+     "source": "squad",
+     "kind": "pair",
+     "targets": 17144028,
+     "epochs": 3.0,
+     "share": 0.0519
+    },
+    {
+     "source": "nq_open",
+     "kind": "pair",
+     "targets": 6997374,
+     "epochs": 3.0,
+     "share": 0.0212
+    },
+    {
+     "source": "boolq",
+     "kind": "pair",
+     "targets": 3051573,
+     "epochs": 3.0,
+     "share": 0.0092
+    },
+    {
+     "source": "arc",
+     "kind": "pair",
+     "targets": 927456,
+     "epochs": 3.0,
+     "share": 0.0028
+    },
+    {
+     "source": "dolly",
+     "kind": "pair",
+     "targets": 3244605,
+     "epochs": 3.0,
+     "share": 0.0098
+    },
+    {
+     "source": "oasst2",
+     "kind": "pair",
+     "targets": 1798650,
+     "epochs": 3.0,
+     "share": 0.0054
+    },
+    {
+     "source": "wikipedia_simple",
+     "kind": "document",
+     "targets": 125923188,
+     "epochs": 1.0,
+     "share": 0.3811
+    },
+    {
+     "source": "cosmopedia_khanacademy",
+     "kind": "document",
+     "targets": 35042039,
+     "epochs": 1.0,
+     "share": 0.106
+    },
+    {
+     "source": "simplestories",
+     "kind": "document",
+     "targets": 90000000,
+     "epochs": 0.145,
+     "share": 0.2724
+    },
+    {
+     "source": "cosmopedia_v2",
+     "kind": "document",
+     "targets": 46303087,
+     "epochs": 0.001,
+     "share": 0.1401
+    }
+   ]
+  },
+  "permissive": {
+   "note": "No share-alike sources. Almost no question-answer pairs.",
+   "sources": [
+    {
+     "source": "oasst2",
+     "kind": "pair",
+     "targets": 1798650,
+     "epochs": 3.0,
+     "share": 0.0054
+    },
+    {
+     "source": "simplestories",
+     "kind": "document",
+     "targets": 90000000,
+     "epochs": 0.145,
+     "share": 0.2724
+    },
+    {
+     "source": "cosmopedia_khanacademy",
+     "kind": "document",
+     "targets": 35042039,
+     "epochs": 1.0,
+     "share": 0.106
+    },
+    {
+     "source": "fineweb_edu_10bt",
+     "kind": "document",
+     "targets": 100000000,
+     "epochs": 0.005,
+     "share": 0.3026
+    },
+    {
+     "source": "cosmopedia_v2",
+     "kind": "document",
+     "targets": 103591311,
+     "epochs": 0.002,
+     "share": 0.3135
+    }
+   ]
+  }
+ }
+}

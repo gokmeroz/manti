@@ -514,6 +514,17 @@ Agent review found 0/4 satisfactory explanations and 0/4 coherent continuations.
 See the [method and review](docs/step44.md) and [transcript](benchmarks/results/2026-12-30_step44_language.json).
 The physical verification requirements remain open.
 
+**2026-12-30 desktop Step 45 data review (standard mix selected).** Twelve pinned sources
+were measured with the frozen tokenizer. Encyclopedia text costs 0.466
+tokens per byte against 0.239 for stories. Only 11.05M tokens of
+question-answer and instruction pairs fit 256 positions. Three documents
+copy Step 44 prompts. The owner chose the standard mix in
+[ADR 0011](docs/decisions/0011-general-training-data.md). See [Step 45](docs/step45.md) and
+the [record](benchmarks/results/2026-12-30_step45_sources.json).
+The [2027-01-01 overlap audit](benchmarks/results/2027-01-01_step45_overlap.json)
+leaves 11,054,303 framed pair tokens before the Dolly holdout. Recalculate
+the allocation before training. No training is authorized.
+
 ### Cost control
 
 Planning estimates from prior discussion: initial small custom model $5–15, text model experiments around $25–100, broader multimodal experiments $50–230 or more. These are unverified estimates, not budget authorization or provider quotes. Oracle Free Tier may support CPU preprocessing/builds, but free GPU access/trial credit eligibility must be verified before use; Kaggle or other free resources may be quota-limited. Prefer local/free infrastructure until a measured pilot demonstrates the need for paid GPU time.
