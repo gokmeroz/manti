@@ -1,0 +1,61 @@
+{
+  "step": 45,
+  "plan": "standard",
+  "mix_sha256": "d23d0eb07d3636886cb968df0e014147b7d216b717d12c7ad48b6c58b3f81c9f",
+  "survey_sha256": "2c51afa08de7b55fc918e732e3a8f093e08cd7a298dc5f8f6b31c4fc356df6a4",
+  "before_dolly_holdout": true,
+  "pairs": {
+    "squad": {
+      "matches": [
+        {
+          "prompts": [
+            "fact07"
+          ],
+          "framed_tokens": 177
+        }
+      ],
+      "remaining_framed_tokens": 5714499,
+      "shortfall": 531
+    },
+    "nq_open": {
+      "matches": [],
+      "remaining_framed_tokens": 2332458,
+      "shortfall": 0
+    },
+    "boolq": {
+      "matches": [],
+      "remaining_framed_tokens": 1017191,
+      "shortfall": 0
+    },
+    "arc": {
+      "matches": [],
+      "remaining_framed_tokens": 309152,
+      "shortfall": 0
+    },
+    "dolly": {
+      "matches": [],
+      "remaining_framed_tokens": 1081535,
+      "shortfall": 0
+    },
+    "oasst2": {
+      "matches": [
+        {
+          "prompts": [
+            "fact03"
+          ],
+          "framed_tokens": 29
+        },
+        {
+          "prompts": [
+            "fact01"
+          ],
+          "framed_tokens": 53
+        }
+      ],
+      "remaining_framed_tokens": 599468,
+      "shortfall": 246
+    }
+  },
+  "remaining_framed_tokens": 11054303,
+  "shortfall": 777
+}

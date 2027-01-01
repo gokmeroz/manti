@@ -1,0 +1,626 @@
+{
+ "step": 45,
+ "date": "2026-12-30",
+ "tokenizer": {
+  "path": "training/tokenizer/manti-v0.1/tokenizer.json",
+  "sha256": "2474d1bd73f90984801b74c652c946339acdecbda26b3b3afb94c0669655b956"
+ },
+ "context_positions": 256,
+ "protected_prompts": {
+  "file": "benchmarks/configs/step44.json",
+  "sha256": "2fe237747e663eee5e966df5d0becc7b2c550141c382abaeb5bd30282ad02976",
+  "cases": 24,
+  "window_words": 8,
+  "threshold": 0.5
+ },
+ "sources": {
+  "wikipedia_simple": {
+   "repo": "wikimedia/wikipedia",
+   "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+   "mode": "full",
+   "files": [
+    {
+     "path": "20231101.simple/train-00000-of-00001.parquet",
+     "bytes": 156885218,
+     "sha256": "31bded16768a47c286becd292079122f5d7d4397a17b87d4250a00ccd581e6f0"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 241787,
+     "text_bytes": 269034242,
+     "tokens": 125439614,
+     "framed_tokens": 125923188,
+     "tokens_per_byte": 0.46626,
+     "mean_framed_tokens": 520.8,
+     "median_framed_tokens": 236,
+     "fit_context": 130524,
+     "fit_context_fraction": 0.5398,
+     "fit_framed_tokens": 17452656,
+     "non_ascii_examples": 103419,
+     "text_sha256": "287a5faa16119d4dec9c07ff2ad53fc01d8479dd467803675b298f5b5abeedc9",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "cosmopedia_khanacademy": {
+   "repo": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "mode": "full",
+   "files": [
+    {
+     "path": "data/khanacademy/train-00000-of-00001.parquet",
+     "bytes": 49139761,
+     "sha256": "193141996fe9609c8fd98e984991c554007c4167014f4c99b7e4e1f10013152c"
+    }
+   ],
+   "audience": {
+    "general": 24123
+   },
+   "splits": {
+    "train": {
+     "examples": 24123,
+     "text_bytes": 88648493,
+     "tokens": 34993793,
+     "framed_tokens": 35042039,
+     "tokens_per_byte": 0.39475,
+     "mean_framed_tokens": 1452.64,
+     "median_framed_tokens": 1372,
+     "fit_context": 687,
+     "fit_context_fraction": 0.0285,
+     "fit_framed_tokens": 84255,
+     "non_ascii_examples": 15429,
+     "text_sha256": "886d575de3c5f2ec5331f618a02474b1269ab9a4615aeed5076270a28e733c29",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "cosmopedia_stories": {
+   "repo": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "mode": "sample",
+   "files": [
+    {
+     "path": "data/stories/train-00000-of-00043.parquet",
+     "bytes": 276785609,
+     "sha256": "c0c658bbe65657c4e03f4dd593e224ecf763c0a64a6dbe468b3cc3deacfc7a3c"
+    }
+   ],
+   "sample": {
+    "row_group": 0,
+    "rows": 1000,
+    "first_file_rows": 116116,
+    "shards": 43,
+    "estimated_rows": 4992988,
+    "estimated_tokens": 4098104747
+   },
+   "audience": {
+    "general": 773,
+    "young_children": 227
+   },
+   "splits": {
+    "train": {
+     "examples": 1000,
+     "text_bytes": 2736937,
+     "tokens": 820772,
+     "framed_tokens": 822772,
+     "tokens_per_byte": 0.29989,
+     "mean_framed_tokens": 822.77,
+     "median_framed_tokens": 806.0,
+     "fit_context": 3,
+     "fit_context_fraction": 0.003,
+     "fit_framed_tokens": 600,
+     "non_ascii_examples": 701,
+     "text_sha256": "da8eba2c9d57f4be18fccd0d563d9b673bf6c83ae7cf13658e1403284d6450f2",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "cosmopedia_wikihow": {
+   "repo": "HuggingFaceTB/cosmopedia",
+   "revision": "0ae6ec63f91742bd2d1eaef4f02232c55d719385",
+   "mode": "sample",
+   "files": [
+    {
+     "path": "data/wikihow/train-00000-of-00002.parquet",
+     "bytes": 250990566,
+     "sha256": "409f601f1c8eb559ca1173816eb48f2b6f6a6ab3e562a7111e78a6229ca7e152"
+    }
+   ],
+   "sample": {
+    "row_group": 0,
+    "rows": 1000,
+    "first_file_rows": 89596,
+    "shards": 2,
+    "estimated_rows": 179192,
+    "estimated_tokens": 291782276
+   },
+   "audience": {
+    "general": 1000
+   },
+   "splits": {
+    "train": {
+     "examples": 1000,
+     "text_bytes": 4536981,
+     "tokens": 1628322,
+     "framed_tokens": 1630322,
+     "tokens_per_byte": 0.3589,
+     "mean_framed_tokens": 1630.32,
+     "median_framed_tokens": 1566.5,
+     "fit_context": 0,
+     "fit_context_fraction": 0.0,
+     "fit_framed_tokens": 0,
+     "non_ascii_examples": 460,
+     "text_sha256": "f9780903da84b9a360d0e4e9108482427a7ae07c351dd76e9e2b0ea4222d40a7",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "cosmopedia_v2": {
+   "repo": "HuggingFaceTB/smollm-corpus",
+   "revision": "3ba9d605774198c5868892d7a8deda78031a781f",
+   "mode": "sample",
+   "files": [
+    {
+     "path": "cosmopedia-v2/train-00000-of-00104.parquet",
+     "bytes": 1174424341,
+     "sha256": "5a25721146377d6e7f288c244e991df93e672b8cc3e535fd4aac5da4cdb1491d"
+    }
+   ],
+   "sample": {
+    "row_group": 0,
+    "rows": 1000,
+    "first_file_rows": 376289,
+    "shards": 104,
+    "estimated_rows": 39134056,
+    "estimated_tokens": 50870007188
+   },
+   "audience": {
+    "alien": 15,
+    "children": 61,
+    "college_students": 326,
+    "general": 137,
+    "high_school_studnets": 9,
+    "middle_school_students": 419,
+    "requires_details": 6,
+    "researchers": 5,
+    "young_children": 22
+   },
+   "splits": {
+    "train": {
+     "examples": 1000,
+     "text_bytes": 3790948,
+     "tokens": 1299891,
+     "framed_tokens": 1301891,
+     "tokens_per_byte": 0.34289,
+     "mean_framed_tokens": 1301.89,
+     "median_framed_tokens": 1144.5,
+     "fit_context": 5,
+     "fit_context_fraction": 0.005,
+     "fit_framed_tokens": 812,
+     "non_ascii_examples": 708,
+     "text_sha256": "6e2bf862b15947db6afc8ff99af30c868ab72ffb7f782e81463cf217dfbf3231",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "fineweb_edu_10bt": {
+   "repo": "HuggingFaceFW/fineweb-edu",
+   "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+   "mode": "sample",
+   "files": [
+    {
+     "path": "sample/10BT/000_00000.parquet",
+     "bytes": 2152819114,
+     "sha256": "b1ba7b2ce4cb5ea6ef42dca40263eabb85f37700d01693a68e9b30a31d78e871"
+    }
+   ],
+   "sample": {
+    "row_group": 0,
+    "rows": 1000,
+    "first_file_rows": 726000,
+    "shards": 14,
+    "estimated_rows": 10164000,
+    "estimated_tokens": 18190571784
+   },
+   "splits": {
+    "train": {
+     "examples": 1000,
+     "text_bytes": 4910435,
+     "tokens": 1789706,
+     "framed_tokens": 1791706,
+     "tokens_per_byte": 0.36447,
+     "mean_framed_tokens": 1791.71,
+     "median_framed_tokens": 1019.5,
+     "fit_context": 44,
+     "fit_context_fraction": 0.044,
+     "fit_framed_tokens": 9059,
+     "non_ascii_examples": 631,
+     "text_sha256": "f5fa05b9ac500a660edc8f8c9719ddbedeab9667fe31cf4e1d903e8e9626add6",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "squad": {
+   "repo": "rajpurkar/squad",
+   "revision": "7b6d24c440a36b6815f21b70d25016731768db1f",
+   "mode": "full",
+   "files": [
+    {
+     "path": "plain_text/train-00000-of-00001.parquet",
+     "bytes": 14458314,
+     "sha256": "ea7f52bac024f6b1bdc7aaa2a4ee302cba8c2fdc8d4a235cf18a9a5196b6175b"
+    },
+    {
+     "path": "plain_text/validation-00000-of-00001.parquet",
+     "bytes": 1819889,
+     "sha256": "8c6646d36bd5a95061e076788cf3161d11f6f3e7d625dac7a83bbed0a49f69f7"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 87599,
+     "text_bytes": 73351325,
+     "tokens": 27676497,
+     "framed_tokens": 27851695,
+     "tokens_per_byte": 0.37731,
+     "mean_framed_tokens": 317.95,
+     "median_framed_tokens": 296,
+     "fit_context": 27620,
+     "fit_context_fraction": 0.3153,
+     "fit_framed_tokens": 5714676,
+     "non_ascii_examples": 27150,
+     "text_sha256": "51b85472462167b45daeacdb4301cb71ed23a5f77deb58d497e2f0307ea65d7b",
+     "prompt_overlap": {
+      "documents": 1,
+      "by_prompt": {
+       "fact07": 1
+      },
+      "contiguous_by_prompt": {
+       "fact07": 1
+      }
+     }
+    },
+    "validation": {
+     "examples": 10570,
+     "text_bytes": 9108965,
+     "tokens": 3408112,
+     "framed_tokens": 3429252,
+     "tokens_per_byte": 0.37415,
+     "mean_framed_tokens": 324.43,
+     "median_framed_tokens": 300.0,
+     "fit_context": 3151,
+     "fit_context_fraction": 0.2981,
+     "fit_framed_tokens": 651500,
+     "non_ascii_examples": 3650,
+     "text_sha256": "3874a406204a557bb8ee8a6a2517eb843e1145945df5b9c7e702276eb4a26737",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   },
+   "repeated_heldout_questions": {
+    "validation": 8
+   }
+  },
+  "nq_open": {
+   "repo": "google-research-datasets/nq_open",
+   "revision": "5dd9790a83002ad084ddeb7c420dc716852c6f28",
+   "mode": "full",
+   "files": [
+    {
+     "path": "nq_open/train-00000-of-00001.parquet",
+     "bytes": 4464642,
+     "sha256": "25d3a544324f900b31ebc05a3a5686bdd5b9b42738133500675c3f20eee7d83a"
+    },
+    {
+     "path": "nq_open/validation-00000-of-00001.parquet",
+     "bytes": 213603,
+     "sha256": "b074bed0bccb56fa1551a8ac1c9c51ce89bc11c7fbb6a9c713b2c33a98531e12"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 87925,
+     "text_bytes": 5355960,
+     "tokens": 2156608,
+     "framed_tokens": 2332458,
+     "tokens_per_byte": 0.40266,
+     "mean_framed_tokens": 26.53,
+     "median_framed_tokens": 26,
+     "fit_context": 87925,
+     "fit_context_fraction": 1.0,
+     "fit_framed_tokens": 2332458,
+     "non_ascii_examples": 3720,
+     "text_sha256": "fe173126f3cd89e0aa67cd7a2cc6b5289901ea63adbb0275e9d50e3b70504f35",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    },
+    "validation": {
+     "examples": 3610,
+     "text_bytes": 224427,
+     "tokens": 89223,
+     "framed_tokens": 96443,
+     "tokens_per_byte": 0.39756,
+     "mean_framed_tokens": 26.72,
+     "median_framed_tokens": 26.0,
+     "fit_context": 3610,
+     "fit_context_fraction": 1.0,
+     "fit_framed_tokens": 96443,
+     "non_ascii_examples": 146,
+     "text_sha256": "1a9df6372cf45eb0cc0b37747f591115f25c57087d6f60590d22fb51f676bf23",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   },
+   "repeated_heldout_questions": {
+    "validation": 2
+   }
+  },
+  "boolq": {
+   "repo": "google/boolq",
+   "revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+   "mode": "full",
+   "files": [
+    {
+     "path": "data/train-00000-of-00001.parquet",
+     "bytes": 3685146,
+     "sha256": "4f028e992c0bd4df30b9f056f4946b64f5c23028034ff0ed5ea467d8538cc623"
+    },
+    {
+     "path": "data/validation-00000-of-00001.parquet",
+     "bytes": 1257630,
+     "sha256": "52355d11524b4b874a9b9dcc278feb10f672d52c4f4eff9872e695ede59820f8"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 9427,
+     "text_bytes": 5805998,
+     "tokens": 2204348,
+     "framed_tokens": 2223202,
+     "tokens_per_byte": 0.37967,
+     "mean_framed_tokens": 235.83,
+     "median_framed_tokens": 217,
+     "fit_context": 6060,
+     "fit_context_fraction": 0.6428,
+     "fit_framed_tokens": 1017191,
+     "non_ascii_examples": 1043,
+     "text_sha256": "449f691a86273875ea600b873d2d007a5ca7904b7d714db6f885fcdc79eabf12",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    },
+    "validation": {
+     "examples": 3270,
+     "text_bytes": 1989996,
+     "tokens": 755429,
+     "framed_tokens": 761969,
+     "tokens_per_byte": 0.37961,
+     "mean_framed_tokens": 233.02,
+     "median_framed_tokens": 211.0,
+     "fit_context": 2170,
+     "fit_context_fraction": 0.6636,
+     "fit_framed_tokens": 364529,
+     "non_ascii_examples": 372,
+     "text_sha256": "8d69acb3f0ad99510eaec569304a5b2b935bf33530a5f5d5f99aabd86c28afb6",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   },
+   "repeated_heldout_questions": {
+    "validation": 1
+   }
+  },
+  "arc": {
+   "repo": "allenai/ai2_arc",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "mode": "full",
+   "files": [
+    {
+     "path": "ARC-Easy/train-00000-of-00001.parquet",
+     "bytes": 330598,
+     "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5"
+    },
+    {
+     "path": "ARC-Easy/test-00000-of-00001.parquet",
+     "bytes": 346257,
+     "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177"
+    },
+    {
+     "path": "ARC-Challenge/train-00000-of-00001.parquet",
+     "bytes": 189909,
+     "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb"
+    },
+    {
+     "path": "ARC-Challenge/test-00000-of-00001.parquet",
+     "bytes": 203808,
+     "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9"
+    }
+   ],
+   "splits": {
+    "test": {
+     "examples": 3548,
+     "text_bytes": 924706,
+     "tokens": 325426,
+     "framed_tokens": 332522,
+     "tokens_per_byte": 0.35192,
+     "mean_framed_tokens": 93.72,
+     "median_framed_tokens": 86.0,
+     "fit_context": 3534,
+     "fit_context_fraction": 0.9961,
+     "fit_framed_tokens": 328473,
+     "non_ascii_examples": 55,
+     "text_sha256": "cf9e8075da4ac17cdeb701b689fcd1a7bff723cad3ca648ec60d556c76694619",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    },
+    "train": {
+     "examples": 3370,
+     "text_bytes": 865477,
+     "tokens": 304445,
+     "framed_tokens": 311185,
+     "tokens_per_byte": 0.35177,
+     "mean_framed_tokens": 92.34,
+     "median_framed_tokens": 85.0,
+     "fit_context": 3363,
+     "fit_context_fraction": 0.9979,
+     "fit_framed_tokens": 309152,
+     "non_ascii_examples": 53,
+     "text_sha256": "250e385b2896e404784adba9e4c73aa3811a9cd978d9c90218d09aa85a77852e",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "dolly": {
+   "repo": "databricks/databricks-dolly-15k",
+   "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+   "mode": "full",
+   "files": [
+    {
+     "path": "databricks-dolly-15k.jsonl",
+     "bytes": 13085339,
+     "sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 15011,
+     "text_bytes": 11798033,
+     "tokens": 4443260,
+     "framed_tokens": 4473282,
+     "tokens_per_byte": 0.37661,
+     "mean_framed_tokens": 298.0,
+     "median_framed_tokens": 166,
+     "fit_context": 9656,
+     "fit_context_fraction": 0.6433,
+     "fit_framed_tokens": 1081535,
+     "non_ascii_examples": 2974,
+     "text_sha256": "b26818645f119b089223fc55eefd0b41a2d109cca017e97b2037383778d0d5d1",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  },
+  "oasst2": {
+   "repo": "OpenAssistant/oasst2",
+   "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+   "mode": "full",
+   "files": [
+    {
+     "path": "data/train-00000-of-00001-88ba0162028a73fc.parquet",
+     "bytes": 63494018,
+     "sha256": "9638227b41b0a4fb69afa5d5c4b52e3fb6abfd56c9870d81bae32c9981e769b1"
+    },
+    {
+     "path": "data/validation-00000-of-00001-1deeef95c3248fe0.parquet",
+     "bytes": 3180111,
+     "sha256": "fd46c63babc0756909a957ee40975bcf5610d58c5d1ab5ff2c57c0f57be1f273"
+    }
+   ],
+   "splits": {
+    "train": {
+     "examples": 12305,
+     "text_bytes": 14515529,
+     "tokens": 5332439,
+     "framed_tokens": 5357049,
+     "tokens_per_byte": 0.36736,
+     "mean_framed_tokens": 435.36,
+     "median_framed_tokens": 360,
+     "fit_context": 4671,
+     "fit_context_fraction": 0.3796,
+     "fit_framed_tokens": 599550,
+     "non_ascii_examples": 1362,
+     "text_sha256": "53656d9b75aed15cc8df18d8729edb830f93cf014245f36ad3d2141bee78f696",
+     "prompt_overlap": {
+      "documents": 2,
+      "by_prompt": {
+       "fact01": 1,
+       "fact03": 1
+      },
+      "contiguous_by_prompt": {
+       "fact01": 1,
+       "fact03": 1
+      }
+     }
+    },
+    "validation": {
+     "examples": 662,
+     "text_bytes": 773851,
+     "tokens": 286041,
+     "framed_tokens": 287365,
+     "tokens_per_byte": 0.36963,
+     "mean_framed_tokens": 434.09,
+     "median_framed_tokens": 350.0,
+     "fit_context": 260,
+     "fit_context_fraction": 0.3927,
+     "fit_framed_tokens": 34099,
+     "non_ascii_examples": 65,
+     "text_sha256": "318c36f2900345e60c84b63e871047c9311a489e6a18a8b15e8403decd70a541",
+     "prompt_overlap": {
+      "documents": 0,
+      "by_prompt": {},
+      "contiguous_by_prompt": {}
+     }
+    }
+   }
+  }
+ },
+ "simplestories_train": {
+  "file": "data/simplestories/splits/train.jsonl",
+  "sha256": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44",
+  "stories": 2094387,
+  "prompt_overlap": {
+   "documents": 0,
+   "by_prompt": {},
+   "contiguous_by_prompt": {}
+  }
+ }
+}
