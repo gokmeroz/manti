@@ -1,6 +1,6 @@
 # Mantı — Project specification and coding-agent instructions
 
-**Status:** G0–G4 passed / Two typed stories observed on PSP, ID checks and timing trials pending
+**Status:** G0–G4 passed / Two typed stories observed on PSP, ID checks and timing trials pending / Step 49 mix recount awaits owner review
 
 **Last updated:** 2027-01-02
 
@@ -546,6 +546,14 @@ All 35 UTF-8 cases matched Hugging Face and four binary cases round-tripped
 in Python. See [Step 48](docs/step48.md) and the [record](benchmarks/results/2027-01-02_step48_tokenizer.json).
 Keep v0.1 with the existing checkpoint and PSP app. Native v0.2 support,
 physical checks and model training remain pending.
+
+**2027-01-02 desktop Step 49 mix recount.** Pairs use BOS, prompt, a
+newline, answer and EOS, kept whole within 256 positions. After held-out
+protection, 179,504 pairs fit with 16,618,864 all-position targets, but
+only 2,317,418 answer targets. Three passes leave the unchanged 330,432,000
+plan short by 2,226,258 targets (NQ-Open and ARC). See [Step 49](docs/step49.md)
+and the [record](benchmarks/results/2027-01-02_step49_mix.json).
+The budget adjustment and pair loss policy await the owner. No training is authorized.
 
 ### Cost control
 
