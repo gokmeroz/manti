@@ -1,0 +1,634 @@
+{
+ "step": 49,
+ "date": "2027-01-02",
+ "status": "planning only; no training authorized",
+ "inputs": {
+  "tokenizer": {
+   "path": "training/tokenizer/manti-v0.2/tokenizer.json",
+   "sha256": "6b660047016e662c1fc58029af0f1a30c4be1ccff97ef9fd14c52a73ffab47c3",
+   "version": "manti-v0.2",
+   "vocab_size": 8192,
+   "tokenizers": "0.23.3"
+  },
+  "mix": {
+   "path": "benchmarks/configs/step45_mix.json",
+   "sha256": "d23d0eb07d3636886cb968df0e014147b7d216b717d12c7ad48b6c58b3f81c9f",
+   "plan": "standard",
+   "unchanged_since_step46": true
+  },
+  "protected_prompts": {
+   "file": "benchmarks/configs/step44.json",
+   "sha256": "2fe237747e663eee5e966df5d0becc7b2c550141c382abaeb5bd30282ad02976",
+   "cases": 24,
+   "window_words": 8,
+   "threshold": 0.5
+  },
+  "records": {
+   "2026-12-25_step30_tokenizer.json": "cd3cba586309b763f1048e58a6f66fee6ba0c965e672714fb9afcfe4d416735c",
+   "2027-01-01_step46_tokenizers.json": "64fc8768830159696944a5b4f0814920c8ee9fab8480bad88c57ca177f286e25",
+   "2027-01-02_step48_tokenizer.json": "76fc337649eec1fe8fd8e76deb235a48f4ac35c6dea3fece339241f00ce84856"
+  },
+  "step46_corpus": {
+   "holdout": "743e9a9745d72401bf12c13a90efdeea5bfaf4db39c843657f9226949106c4a0",
+   "train": "07c85fb9303c0aff257f3b0674bfd20b8f50d7cc745de178052aab74b54f9fec"
+  },
+  "simplestories_train_sha256": "1410847c0843819dd126b61748badc18ddf3197b0fcc6b41eaa058648791be44",
+  "holdout_salt": "manti-step46-holdout-v1",
+  "holdout_per_mille": {
+   "wikipedia_simple": 10,
+   "cosmopedia_khanacademy": 10,
+   "dolly": 20
+  }
+ },
+ "framing": {
+  "pair": "BOS + prompt + separator + answer + EOS, kept whole or dropped",
+  "separator": "\n",
+  "separator_ids": [
+   200
+  ],
+  "bos_id": 0,
+  "eos_id": 1,
+  "context_positions": 256,
+  "fields": {
+   "squad": {
+    "prompt": [
+     "context",
+     "question"
+    ],
+    "answer": "answers.text[0]"
+   },
+   "nq_open": {
+    "prompt": [
+     "question"
+    ],
+    "answer": "answer[0]"
+   },
+   "boolq": {
+    "prompt": [
+     "passage",
+     "question + '?'"
+    ],
+    "answer": "'yes' or 'no'"
+   },
+   "arc": {
+    "prompt": [
+     "question",
+     "lettered choices"
+    ],
+    "answer": "text of the correct choice"
+   },
+   "dolly": {
+    "prompt": [
+     "instruction",
+     "context"
+    ],
+    "answer": "response"
+   },
+   "oasst2": {
+    "prompt": [
+     "English prompter message"
+    ],
+    "answer": "first-ranked English assistant reply"
+   }
+  },
+  "targets_all": "positions 0 to n-2 predict IDs 1 to n-1: prompt, separator, answer and EOS",
+  "targets_answer": "positions from the last separator ID to n-2 predict the answer and EOS",
+  "document": "BOS + text + EOS packed end to end into 256-position windows; targets = framed IDs"
+ },
+ "protection": {
+  "rules": [
+   "step44_prompt",
+   "heldout_text",
+   "heldout_question"
+  ],
+  "heldout_rows": 46586,
+  "private_test_set": "not yet written; apply the same rules once it exists"
+ },
+ "holdouts": {
+  "squad": {
+   "rows": 10570,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "nq_open": {
+   "rows": 3610,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "boolq": {
+   "rows": 3270,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "arc": {
+   "rows": 3548,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "dolly": {
+   "rows": 320,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "oasst2": {
+   "rows": 662,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "wikipedia_simple": {
+   "rows": 2432,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "cosmopedia_khanacademy": {
+   "rows": 233,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "simplestories": {
+   "rows": 21281,
+   "step44_prompt_dropped": 0,
+   "matches_step46": true
+  },
+  "cosmopedia_v2": {
+   "rows": 660,
+   "step44_prompt_dropped": null,
+   "matches_step46": null,
+   "note": "taken from the Step 46 corpus file"
+  }
+ },
+ "step46_reproduction": {
+  "squad": {
+   "examples": 87598,
+   "fit_context": 63399,
+   "fit_framed_tokens": 11746352,
+   "matches_step46": true
+  },
+  "nq_open": {
+   "examples": 87925,
+   "fit_context": 87925,
+   "fit_framed_tokens": 1749466,
+   "matches_step46": true
+  },
+  "boolq": {
+   "examples": 9427,
+   "fit_context": 8154,
+   "fit_framed_tokens": 1184957,
+   "matches_step46": true
+  },
+  "arc": {
+   "examples": 3370,
+   "fit_context": 3369,
+   "fit_framed_tokens": 242322,
+   "matches_step46": true
+  },
+  "dolly": {
+   "examples": 14691,
+   "fit_context": 10957,
+   "fit_framed_tokens": 1149463,
+   "matches_step46": true
+  },
+  "oasst2": {
+   "examples": 12303,
+   "fit_context": 5827,
+   "fit_framed_tokens": 733516,
+   "matches_step46": true
+  }
+ },
+ "pairs": {
+  "squad": {
+   "train_rows": 87599,
+   "excluded": {
+    "step44_prompt": 1,
+    "heldout_text": 0,
+    "heldout_question": 8
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 24194,
+   "fitting_examples": 63396,
+   "framed_tokens": 11745740,
+   "prompt_tokens": 11163660,
+   "answer_tokens": 391892,
+   "targets_all": 11682344,
+   "targets_answer": 455288
+  },
+  "nq_open": {
+   "train_rows": 87925,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 1,
+    "heldout_question": 1
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 0,
+   "fitting_examples": 87923,
+   "framed_tokens": 1749427,
+   "prompt_tokens": 1056681,
+   "answer_tokens": 428977,
+   "targets_all": 1661504,
+   "targets_answer": 516900
+  },
+  "boolq": {
+   "train_rows": 9427,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 1,
+    "heldout_question": 0
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 1273,
+   "fitting_examples": 8153,
+   "framed_tokens": 1184823,
+   "prompt_tokens": 1152211,
+   "answer_tokens": 8153,
+   "targets_all": 1176670,
+   "targets_answer": 16306
+  },
+  "arc": {
+   "train_rows": 3370,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 2,
+    "heldout_question": 14
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 1,
+   "fitting_examples": 3353,
+   "framed_tokens": 241373,
+   "prompt_tokens": 208017,
+   "answer_tokens": 23297,
+   "targets_all": 238020,
+   "targets_answer": 26650
+  },
+  "dolly": {
+   "train_rows": 14691,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 0,
+    "heldout_question": 53
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 3714,
+   "fitting_examples": 10924,
+   "framed_tokens": 1145481,
+   "prompt_tokens": 412749,
+   "answer_tokens": 699960,
+   "targets_all": 1134557,
+   "targets_answer": 710884
+  },
+  "oasst2": {
+   "train_rows": 12305,
+   "excluded": {
+    "step44_prompt": 2,
+    "heldout_text": 0,
+    "heldout_question": 72
+   },
+   "empty_prompt_or_answer": 0,
+   "too_long": 6476,
+   "fitting_examples": 5755,
+   "framed_tokens": 731524,
+   "prompt_tokens": 128624,
+   "answer_tokens": 585635,
+   "targets_all": 725769,
+   "targets_answer": 591390
+  }
+ },
+ "pair_totals": {
+  "fitting_examples": 179504,
+  "framed_tokens": 16798368,
+  "prompt_tokens": 14121942,
+  "answer_tokens": 2137914,
+  "targets_all": 16618864,
+  "targets_answer": 2317418
+ },
+ "human_instructions": {
+  "fitting_examples": 16679,
+  "framed_tokens": 1877005,
+  "prompt_tokens": 541373,
+  "answer_tokens": 1285595,
+  "targets_all": 1860326,
+  "targets_answer": 1302274
+ },
+ "documents": {
+  "wikipedia_simple": {
+   "train_rows": 239355,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 0
+   },
+   "documents": 239355,
+   "text_bytes": 266130243,
+   "tokens": 81133946,
+   "framed_tokens": 81612656,
+   "tokens_per_byte": 0.30487,
+   "targets": 81612656,
+   "local_sample_only": false
+  },
+  "cosmopedia_khanacademy": {
+   "train_rows": 23890,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 0
+   },
+   "documents": 23890,
+   "text_bytes": 87798832,
+   "tokens": 23570504,
+   "framed_tokens": 23618284,
+   "tokens_per_byte": 0.26846,
+   "targets": 23618284,
+   "local_sample_only": false
+  },
+  "simplestories": {
+   "train_rows": 2094387,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 0
+   },
+   "documents": 2094387,
+   "text_bytes": 2586961206,
+   "tokens": 612801929,
+   "framed_tokens": 616990703,
+   "tokens_per_byte": 0.23688,
+   "targets": 616990703,
+   "local_sample_only": false
+  },
+  "cosmopedia_v2": {
+   "train_rows": 46939,
+   "excluded": {
+    "step44_prompt": 0,
+    "heldout_text": 2
+   },
+   "documents": 46937,
+   "text_bytes": 145374139,
+   "tokens": 34426934,
+   "framed_tokens": 34520808,
+   "tokens_per_byte": 0.23682,
+   "targets": 34520808,
+   "local_sample_only": true
+  }
+ },
+ "parity": {
+  "reference": "training/tokenizer/bpe.py",
+  "checked": {
+   "arc": 200,
+   "boolq": 200,
+   "cosmopedia_khanacademy": 200,
+   "cosmopedia_v2": 200,
+   "dolly": 200,
+   "nq_open": 200,
+   "oasst2": 200,
+   "simplestories": 200,
+   "squad": 200,
+   "wikipedia_simple": 200
+  },
+  "mismatches": 0
+ },
+ "budget": {
+  "basis": "20 predictions per parameter for the 16,521,600-parameter decoder, as planned in Step 33",
+  "targets_per_parameter": 20,
+  "parameters": {
+   "v0.1": 16521600,
+   "manti-v0.2": 18094464
+  },
+  "supply_policy": "pairs: targets_all per pass; documents: framed IDs per pass",
+  "open_sources": {
+   "cosmopedia_v2": "local Step 46 sample only; no cap applied"
+  },
+  "plan": {
+   "budget_targets": 330432000,
+   "max_passes": 3,
+   "sources": [
+    {
+     "source": "squad",
+     "kind": "pair",
+     "planned_targets": 17144028,
+     "one_pass_targets": 11682344,
+     "cap_targets": 35047032,
+     "passes_needed": 1.4675,
+     "shortfall": 0,
+     "adjusted_targets": 17262373,
+     "adjusted_passes": 1.4776
+    },
+    {
+     "source": "nq_open",
+     "kind": "pair",
+     "planned_targets": 6997374,
+     "one_pass_targets": 1661504,
+     "cap_targets": 4984512,
+     "passes_needed": 4.2115,
+     "shortfall": 2012862,
+     "adjusted_targets": 4984512,
+     "adjusted_passes": 3.0
+    },
+    {
+     "source": "boolq",
+     "kind": "pair",
+     "planned_targets": 3051573,
+     "one_pass_targets": 1176670,
+     "cap_targets": 3530010,
+     "passes_needed": 2.5934,
+     "shortfall": 0,
+     "adjusted_targets": 3072638,
+     "adjusted_passes": 2.6113
+    },
+    {
+     "source": "arc",
+     "kind": "pair",
+     "planned_targets": 927456,
+     "one_pass_targets": 238020,
+     "cap_targets": 714060,
+     "passes_needed": 3.8965,
+     "shortfall": 213396,
+     "adjusted_targets": 714060,
+     "adjusted_passes": 3.0
+    },
+    {
+     "source": "dolly",
+     "kind": "pair",
+     "planned_targets": 3244605,
+     "one_pass_targets": 1134557,
+     "cap_targets": 3403671,
+     "passes_needed": 2.8598,
+     "shortfall": 0,
+     "adjusted_targets": 3267002,
+     "adjusted_passes": 2.8795
+    },
+    {
+     "source": "oasst2",
+     "kind": "pair",
+     "planned_targets": 1798650,
+     "one_pass_targets": 725769,
+     "cap_targets": 2177307,
+     "passes_needed": 2.4783,
+     "shortfall": 0,
+     "adjusted_targets": 1811066,
+     "adjusted_passes": 2.4954
+    },
+    {
+     "source": "wikipedia_simple",
+     "kind": "document",
+     "planned_targets": 125923188,
+     "one_pass_targets": 81612656,
+     "cap_targets": 244837968,
+     "passes_needed": 1.5429,
+     "shortfall": 0,
+     "adjusted_targets": 126792432,
+     "adjusted_passes": 1.5536
+    },
+    {
+     "source": "cosmopedia_khanacademy",
+     "kind": "document",
+     "planned_targets": 35042039,
+     "one_pass_targets": 23618284,
+     "cap_targets": 70854852,
+     "passes_needed": 1.4837,
+     "shortfall": 0,
+     "adjusted_targets": 35283933,
+     "adjusted_passes": 1.4939
+    },
+    {
+     "source": "simplestories",
+     "kind": "document",
+     "planned_targets": 90000000,
+     "one_pass_targets": 616990703,
+     "cap_targets": 1850972109,
+     "passes_needed": 0.1459,
+     "shortfall": 0,
+     "adjusted_targets": 90621268,
+     "adjusted_passes": 0.1469
+    },
+    {
+     "source": "cosmopedia_v2",
+     "kind": "document",
+     "planned_targets": 46303087,
+     "one_pass_targets": 34520808,
+     "cap_targets": null,
+     "passes_needed": 1.3413,
+     "shortfall": 0,
+     "adjusted_targets": 46622716,
+     "adjusted_passes": 1.3506
+    }
+   ],
+   "shortfall": 2226258,
+   "adjusted_total": 330432000
+  },
+  "alternative": {
+   "budget_targets": 361889280,
+   "max_passes": 3,
+   "sources": [
+    {
+     "source": "squad",
+     "kind": "pair",
+     "planned_targets": 18776148,
+     "one_pass_targets": 11682344,
+     "cap_targets": 35047032,
+     "passes_needed": 1.6072,
+     "shortfall": 0,
+     "adjusted_targets": 18944254,
+     "adjusted_passes": 1.6216
+    },
+    {
+     "source": "nq_open",
+     "kind": "pair",
+     "planned_targets": 7663527,
+     "one_pass_targets": 1661504,
+     "cap_targets": 4984512,
+     "passes_needed": 4.6124,
+     "shortfall": 2679015,
+     "adjusted_targets": 4984512,
+     "adjusted_passes": 3.0
+    },
+    {
+     "source": "boolq",
+     "kind": "pair",
+     "planned_targets": 3342084,
+     "one_pass_targets": 1176670,
+     "cap_targets": 3530010,
+     "passes_needed": 2.8403,
+     "shortfall": 0,
+     "adjusted_targets": 3372006,
+     "adjusted_passes": 2.8657
+    },
+    {
+     "source": "arc",
+     "kind": "pair",
+     "planned_targets": 1015750,
+     "one_pass_targets": 238020,
+     "cap_targets": 714060,
+     "passes_needed": 4.2675,
+     "shortfall": 301690,
+     "adjusted_targets": 714060,
+     "adjusted_passes": 3.0
+    },
+    {
+     "source": "dolly",
+     "kind": "pair",
+     "planned_targets": 3553493,
+     "one_pass_targets": 1134557,
+     "cap_targets": 3403671,
+     "passes_needed": 3.1321,
+     "shortfall": 149822,
+     "adjusted_targets": 3403671,
+     "adjusted_passes": 3.0
+    },
+    {
+     "source": "oasst2",
+     "kind": "pair",
+     "planned_targets": 1969882,
+     "one_pass_targets": 725769,
+     "cap_targets": 2177307,
+     "passes_needed": 2.7142,
+     "shortfall": 0,
+     "adjusted_targets": 1987519,
+     "adjusted_passes": 2.7385
+    },
+    {
+     "source": "wikipedia_simple",
+     "kind": "document",
+     "planned_targets": 137911134,
+     "one_pass_targets": 81612656,
+     "cap_targets": 244837968,
+     "passes_needed": 1.6898,
+     "shortfall": 0,
+     "adjusted_targets": 139145873,
+     "adjusted_passes": 1.705
+    },
+    {
+     "source": "cosmopedia_khanacademy",
+     "kind": "document",
+     "planned_targets": 38378057,
+     "one_pass_targets": 23618284,
+     "cap_targets": 70854852,
+     "passes_needed": 1.6249,
+     "shortfall": 0,
+     "adjusted_targets": 38721661,
+     "adjusted_passes": 1.6395
+    },
+    {
+     "source": "simplestories",
+     "kind": "document",
+     "planned_targets": 98568042,
+     "one_pass_targets": 616990703,
+     "cap_targets": 1850972109,
+     "passes_needed": 0.1598,
+     "shortfall": 0,
+     "adjusted_targets": 99450536,
+     "adjusted_passes": 0.1612
+    },
+    {
+     "source": "cosmopedia_v2",
+     "kind": "document",
+     "planned_targets": 50711163,
+     "one_pass_targets": 34520808,
+     "cap_targets": null,
+     "passes_needed": 1.469,
+     "shortfall": 0,
+     "adjusted_targets": 51165188,
+     "adjusted_passes": 1.4822
+    }
+   ],
+   "shortfall": 3130527,
+   "adjusted_total": 361889280
+  }
+ }
+}
