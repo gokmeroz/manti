@@ -1,6 +1,7 @@
 # ADR 0012 · Tokenizer for the standard-mix checkpoint
 
-**Status:** Proposed on 2026-12-30. Comparison reviewed 2027-01-01. The owner has not chosen a tokenizer. Measurements are in [Step 46](../step46.md).
+**Status:** Accepted by the owner on 2027-01-02 in [Step 48](../step48.md).
+Applies to the next standard-mix checkpoint only.
 
 ## Context
 
@@ -10,16 +11,23 @@ SimpleStories alone. It chose 4,096 over 8,192 because 8,192 saved only
 ([ADR 0011](0011-general-training-data.md)). On that mix, v0.1 spends 0.373
 tokens per byte, and 0.481 on Simple English Wikipedia.
 
-## Decision (proposed)
+## Decision
 
-Consider the **8,192-piece candidate trained on the standard-mix corpus**
-(SHA-256 `6b660047016e662c1fc58029af0f1a30c4be1ccff97ef9fd14c52a73ffab47c3`)
-as `manti-v0.2` pending the owner's choice. Keep the Step 30 split rule,
-byte alphabet and specials.
+Freeze **Mix 8,192** as [manti-v0.2](../../training/tokenizer/manti-v0.2/)
+for the next checkpoint. The [Step 48 record](../../benchmarks/results/2027-01-02_step48_tokenizer.json)
+pins the vocabulary and configuration. Keep the Step 30 split rule,
+byte alphabet and special IDs.
+
+[Step 46](../step46.md) measured 0.272 plan-weighted tokens per byte
+against 0.306 for Mix 4,096 and 0.373 for v0.1. With a 256-position
+context, Mix 8,192 fits 179,631 training pairs against 163,818 and
+139,078 respectively. The decision prioritizes that coverage despite
+the larger tied table and uncertain throughput advantage.
 
 The [Step 47 desktop pilot](../step47.md) on 2027-01-02 found 10.2% higher
 median source bytes/s for Mix 8,192 at a cost of 53.25 MiB more median
-peak RSS. Pooled throughput favored Mix 4,096. The short trials leave
+peak RSS. Median targets/s fell from 3,118 to 3,036. Pooled throughput
+favored Mix 4,096. The short trials leave
 sustained training speed uncertain.
 
 ## Alternatives
@@ -35,7 +43,7 @@ sustained training speed uncertain.
 
 ## Consequences
 
-- The decoder grows from 16,521,600 to 18,094,464 parameters.
+- At the same decoder dimensions, the parameter count grows from 16,521,600 to 18,094,464 parameters.
 - `runtime/src/pieces.c` and `runtime/src/encoder.c` need new sizes, a
   32-byte piece limit and new CRC pins, with parity tests like Step 37.
 - PSP memory and decode speed must be measured again with the new export.

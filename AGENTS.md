@@ -540,6 +540,13 @@ higher median peak RSS than Mix 4,096. Pooled bytes/s favored Mix 4,096.
 See the [method](docs/step47.md) and [record](benchmarks/results/2027-01-02_step47_pilot.json).
 The tokenizer choice remains open. No further training is authorized.
 
+**2027-01-02 desktop Step 48 tokenizer decision.** The owner selected
+Mix 8,192 as `manti-v0.2` for the next checkpoint in [ADR 0012](docs/decisions/0012-mix-tokenizer.md).
+All 35 UTF-8 cases matched Hugging Face and four binary cases round-tripped
+in Python. See [Step 48](docs/step48.md) and the [record](benchmarks/results/2027-01-02_step48_tokenizer.json).
+Keep v0.1 with the existing checkpoint and PSP app. Native v0.2 support,
+physical checks and model training remain pending.
+
 ### Cost control
 
 Planning estimates from prior discussion: initial small custom model $5–15, text model experiments around $25–100, broader multimodal experiments $50–230 or more. These are unverified estimates, not budget authorization or provider quotes. Oracle Free Tier may support CPU preprocessing/builds, but free GPU access/trial credit eligibility must be verified before use; Kaggle or other free resources may be quota-limited. Prefer local/free infrastructure until a measured pilot demonstrates the need for paid GPU time.
