@@ -2,7 +2,7 @@
 
 **Status:** G0–G4 passed / Two typed stories observed on PSP, ID checks and timing trials pending
 
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 
 **Primary target:** Sony PSP-3006 (real hardware)  
 **Project name:** Mantı (ASCII repository/package slug: `manti`)  
@@ -532,6 +532,13 @@ overlapping rows, all three tokenizers matched the Python reference on
 deployment. [ADR 0012](docs/decisions/0012-mix-tokenizer.md) proposes 8,192
 and awaits the owner. See [Step 46](docs/step46.md) and the
 [record](benchmarks/results/2027-01-01_step46_tokenizers.json).
+
+**2027-01-02 desktop Step 47 training pilot.** The owner approved six
+disposable M1 CPU trials. On the same 24,200 bytes, Mix 8,192 had 10.2%
+higher median source bytes/s, 2.6% lower median targets/s and 53.25 MiB
+higher median peak RSS than Mix 4,096. Pooled bytes/s favored Mix 4,096.
+See the [method](docs/step47.md) and [record](benchmarks/results/2027-01-02_step47_pilot.json).
+The tokenizer choice remains open. No further training is authorized.
 
 ### Cost control
 

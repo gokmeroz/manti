@@ -14,8 +14,13 @@ tokens per byte, and 0.481 on Simple English Wikipedia.
 
 Consider the **8,192-piece candidate trained on the standard-mix corpus**
 (SHA-256 `6b660047016e662c1fc58029af0f1a30c4be1ccff97ef9fd14c52a73ffab47c3`)
-as `manti-v0.2`, after an owner-approved desktop pilot compares training
-speed with Mix 4,096 and the owner confirms the choice. Keep the Step 30 split rule, byte alphabet and specials.
+as `manti-v0.2` pending the owner's choice. Keep the Step 30 split rule,
+byte alphabet and specials.
+
+The [Step 47 desktop pilot](../step47.md) on 2027-01-02 found 10.2% higher
+median source bytes/s for Mix 8,192 at a cost of 53.25 MiB more median
+peak RSS. Pooled throughput favored Mix 4,096. The short trials leave
+sustained training speed uncertain.
 
 ## Alternatives
 
